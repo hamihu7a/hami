@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-03-508"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-03-509"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -25593,11 +25593,9 @@ function buildFilledWeightMap() {
 }
 
 // ==================== 主面板体重记录卡片 ====================
-// v475：称前/称后如厕状态——默认从全局如厕记录推导（有记录→称后），手动覆盖（weightToilet）优先
+// v509：称前/称后只认主人手动标记（体重修改弹窗里的勾选，存 weightToilet），不再从全局如厕记录默认推导——称体重在早上，当天如厕时间与称重无关
 function getWeightToiletState(dateStr) {
  let _b = false, _a = false;
- const hasGlobal = (store.toiletRecords || []).some(function (r) { return r && r.date === dateStr && (r.count != null ? r.count : 0) > 0; });
- if (hasGlobal) _a = true; // 称体重多在清晨，如厕记录多为午后 → 默认记「称后」
  const ov = (store.weightToilet || []).find(function (r) { return r && r.date === dateStr; });
  if (ov) { if (ov.before != null) _b = !!ov.before; if (ov.after != null) _a = !!ov.after; }
  return { before: _b, after: _a };
@@ -25621,7 +25619,7 @@ function renderDesktopWeight() {
  // v433：如厕记录映射（date → count），取代原三运动圆点；只读判断，绝不改动数据
  const toiletMap = {};
  (store.toiletRecords || []).forEach(r => { if (r && r.date) toiletMap[r.date] = (r.count != null ? r.count : 1); });
-  // v475：称前/称后改由 getWeightToiletState 统一推导（全局如厕记录→称后 + 手动覆盖），不再单独建 map
+  // v509：称前/称后由 getWeightToiletState 统一读取（只认手动标记），不再单独建 map
  // 没打卡的日子按「沿用最近一次真实体重」补出来的序列（只用于显示）
  const filledMap = buildFilledWeightMap();
 
@@ -25655,7 +25653,7 @@ function renderDesktopWeight() {
  if (lastW != null && firstW != null) {
  const change = (lastW - firstW).toFixed(1);
  const cn = parseFloat(change);
- if (cn > 0) { monthChange = '↑' + change + '斤'; monthChangeColor = '#C0808C'; }
+ if (cn > 0) { monthChange = '↑' + change + '斤'; monthChangeColor = '#A93648'; }
  else if (cn < 0) { monthChange = '↓' + Math.abs(cn) + '斤'; monthChangeColor = '#8CBC9E'; }
  else { monthChange = '持平'; }
  }
