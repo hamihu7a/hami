@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-08-517"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-08-518"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -17725,32 +17725,36 @@ function renderIncome() {
 let _simDet = '';
 if (__simStatKey === 'mtotal') {
  const _rows = [];
- monthOrders.filter(o => o.status === 'done').forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: o.desc || '定制单', a: '+' + fmtMoney(o.amount) }));
- ledgerCustomRows.forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: r.note || '定制单(账本)', a: '+' + fmtMoney(r.amount) }));
- monthBeauty.forEach(b => _rows.push({ fd: b.date || '', d: (b.date || '').slice(5), n: (b.note || '美化档') + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
+ monthOrders.filter(o => o.status === 'done').forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: statCleanText(o.desc, '定制单'), a: '+' + fmtMoney(o.amount) }));
+ ledgerCustomRows.forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statCleanText(r.note, '定制单(账本)'), a: '+' + fmtMoney(r.amount) }));
+ monthBeauty.forEach(b => _rows.push({ fd: b.date || '', d: (b.date || '').slice(5), n: (statCleanText(b.note, '美化档')) + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
  _rows.sort((x, y) => (y.fd || '').localeCompare(x.fd || ''));
  _simDet = statDetailRows('月总收入明细', _rows);
 } else if (__simStatKey === 'today') {
  const _rows = [];
- monthOrders.filter(o => o.date === today).forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: (o.desc || '定制单') + (o.status === 'done' ? '' : '（未交付）'), a: '+' + fmtMoney(parseFloat(o.amount) || 0) }));
- monthBeauty.filter(b => b.date === today).forEach(b => _rows.push({ fd: b.date || '', d: (b.date || '').slice(5), n: (b.note || '美化档') + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
- ledgerCustomRows.filter(r => r.date === today).forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: r.note || '定制单(账本)', a: '+' + fmtMoney(r.amount) }));
+ monthOrders.filter(o => o.date === today).forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: (statCleanText(o.desc, '定制单')) + (o.status === 'done' ? '' : '（未交付）'), a: '+' + fmtMoney(parseFloat(o.amount) || 0) }));
+ monthBeauty.filter(b => b.date === today).forEach(b => _rows.push({ fd: b.date || '', d: (b.date || '').slice(5), n: (statCleanText(b.note, '美化档')) + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
+ ledgerCustomRows.filter(r => r.date === today).forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statCleanText(r.note, '定制单(账本)'), a: '+' + fmtMoney(r.amount) }));
  _rows.sort((x, y) => (y.fd || '').localeCompare(x.fd || ''));
  _simDet = statDetailRows('今日收入明细', _rows);
 } else if (__simStatKey === 'custom') {
  const _rows = [];
- monthOrders.filter(o => o.status === 'done').forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: o.desc || '定制单', a: '+' + fmtMoney(o.amount) }));
- ledgerCustomRows.forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: r.note || '定制单(账本)', a: '+' + fmtMoney(r.amount) }));
+ monthOrders.filter(o => o.status === 'done').forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: statCleanText(o.desc, '定制单'), a: '+' + fmtMoney(o.amount) }));
+ ledgerCustomRows.forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statCleanText(r.note, '定制单(账本)'), a: '+' + fmtMoney(r.amount) }));
  _rows.sort((x, y) => (y.fd || '').localeCompare(x.fd || ''));
  _simDet = statDetailRows('定制单收入明细', _rows);
 } else if (__simStatKey === 'beauty') {
- const _rows = monthBeauty.map(b => ({ fd: b.date || '', d: (b.date || '').slice(5), n: (b.note || '美化档') + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
+ const _rows = monthBeauty.map(b => ({ fd: b.date || '', d: (b.date || '').slice(5), n: (statCleanText(b.note, '美化档')) + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
  _rows.sort((x, y) => (y.fd || '').localeCompare(x.fd || ''));
  _simDet = statDetailRows('美化档收入明细', _rows);
 }
-document.getElementById('income-stats').innerHTML = `
+var _sdScrollTop = 0;
+ try { var _sdOldSim = document.querySelector('#income-stats .stat-detail'); if (_sdOldSim) _sdScrollTop = _sdOldSim.scrollTop; } catch (e) {}
+ document.getElementById('income-stats').innerHTML = `
  <div class="stat-card stat-click${__simStatKey==='mtotal'?' stat-active':''}" onclick="simStatToggle('mtotal')"><div class="label">月总收入</div><div class="label">最后更新：${lastMD}</div><div class="value green">¥${totalIncome}</div></div><div class="stat-card stat-click${__simStatKey==='today'?' stat-active':''}" onclick="simStatToggle('today')"><div class="label"> 今日收入</div><div class="label">最后更新：${lastMD}</div><div class="value green">¥${fmtMoney(todayIncSim)}</div></div><div class="stat-card stat-click${__simStatKey==='custom'?' stat-active':''}" onclick="simStatToggle('custom')"><div class="label">定制单收入</div><div class="label">最后更新：${lastMD}</div><div class="value" style="color:#b48bf2;">¥${customIncome}</div></div><div class="stat-card stat-click${__simStatKey==='beauty'?' stat-active':''}" onclick="simStatToggle('beauty')"><div class="label">美化档收入</div><div class="label">最后更新：${lastMD}</div><div class="value" style="color:#F2C4D4;">¥${modIncome}</div></div>${_simDet}<div class="ad-expense-card"><div class="ad-head"><span class="ad-icon">${ICON_SVGS.media || ''}</span><span class="ad-title">自媒体广告支出</span><span class="ad-sub">本月 <span class="ad-chip">${adCount} 笔</span> · ${adRatioText}</span></div><div class="ad-cols"><div class="ad-col"><div class="ad-v ad-v-out">−¥${fmtMoney(monthAdExpense)}</div><div class="ad-l">广告支出</div></div><div class="ad-sep"></div><div class="ad-col"><div class="ad-v ${netIncome < 0 ? 'ad-v-out' : 'ad-v-net'}">${netIncome < 0 ? '−' : ''}¥${fmtMoney(Math.abs(netIncome))}</div><div class="ad-l">扣除广告后实际收入</div></div></div></div>
  `;
+ // v518：重渲染后恢复副业明细滚动位置
+ if (_sdScrollTop > 0) { try { var _sd2 = document.querySelector('#income-stats .stat-detail'); if (_sd2) _sd2.scrollTop = _sdScrollTop; } catch (e) {} }
 
  // v2026-09-06-28 按"定制完成日期"（deadline）升序：已废弃——v2026-09-20-113 起改为按「记录日期」降序，最新记录在最上面
  const _orderList = store.customOrders
@@ -21291,18 +21295,41 @@ function accResetPages() { accountFlowPage = 0; accountTimelinePage = 0; account
 var __accStatKey = null, __simStatKey = null;
 function accStatToggle(k) { __accStatKey = (__accStatKey === k) ? null : k; try { renderAccount(); } catch (e) {} }
 function simStatToggle(k) { __simStatKey = (__simStatKey === k) ? null : k; try { renderIncome(); } catch (e) {} }
-(function () {
+ (function () {
  if (window.__statOutClickBound) return; window.__statOutClickBound = true;
+ // v518：记录按下坐标——拖动明细滚动条/滑动页面后浏览器补发的 click 不是「点外面」，不能折叠明细
+ var _sdDownX = 0, _sdDownY = 0;
+ document.addEventListener('pointerdown', function (e) { _sdDownX = e.clientX || 0; _sdDownY = e.clientY || 0; }, true);
+ document.addEventListener('touchstart', function (e) { if (e.touches && e.touches[0]) { _sdDownX = e.touches[0].clientX || 0; _sdDownY = e.touches[0].clientY || 0; } }, true);
  document.addEventListener('click', function (e) {
  if (__accStatKey == null && __simStatKey == null) return;
+ if (e.detail > 0 && (Math.abs((e.clientX || 0) - _sdDownX) > 8 || Math.abs((e.clientY || 0) - _sdDownY) > 8)) return;
  var t = e.target;
- if (t && t.closest && t.closest('.stat-card,.stat-detail')) return;
+ if (t && t.closest && t.closest('.stat-card,.stat-detail,#account-stats,#income-stats')) return;
  var need = false;
  if (__accStatKey != null) { __accStatKey = null; need = true; }
  if (__simStatKey != null) { __simStatKey = null; need = true; }
  if (need) setTimeout(function () { try { renderAccount(); } catch (err) {} try { renderIncome(); } catch (err) {} }, 0);
  }, true);
-})();
+ })();
+// v518：明细显示名——清掉语音/智能记账带进来的首尾标点；备注空时用分类中文名，绝不露英文 key
+function statCleanText(v, fallback) {
+ var s = (v == null) ? '' : String(v);
+ s = s.replace(/^[\s,，。.、;；:：!！?？\-—~～]+/, '').replace(/[\s,，。.、;；:：!！?？\-—~～]+$/, '');
+ return s || fallback;
+}
+function statDetName(r, fallback) {
+ var s = statCleanText(r && r.note, '');
+ s = s.replace(/[，,]\s*钱\s*$/, '').replace(/\s+钱\s*$/, '');
+ // 备注本身是英文分类 key（智能记账写入的），转成中文名，绝不露英文
+ if (s && /^[a-zA-Z][a-zA-Z0-9_]*$/.test(s)) {
+  var byKey = getCategoryInfo(s, r && r.type);
+  if (byKey && byKey.name && byKey.name !== s) s = byKey.name;
+ }
+ if (s) return s;
+ var ci = getCategoryInfo(r && r.category, r && r.type);
+ return (ci && ci.name && ci.name !== r.category) ? ci.name : (fallback || '记录');
+}
 function statDetailRows(title, rows) {
  var h = '<div class="stat-detail"><div class="sd-title">' + title + ' · ' + rows.length + ' 笔</div>';
  if (!rows.length) h += '<div class="sd-empty">本期暂无记录</div>';
@@ -21402,14 +21429,14 @@ function renderAccount() {
 let _detHtml = '';
 if (__accStatKey === 'inc') {
  const _rows = [];
- inMonth.filter(r => r.type === 'income' && r.category !== 'custom').forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: r.note || r.category || '收入', a: '+' + fmtMoney(r.amount) })); // v508：排除账本定制单（下面 ledgerCustomAll 行列出）
- ordersAll.filter(o => o.status === 'done').forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: o.desc || '定制单', a: '+' + fmtMoney(o.amount) }));
- ledgerCustomAll.forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: r.note || '定制单(账本)', a: '+' + fmtMoney(r.amount) }));
- beautyAll.forEach(b => _rows.push({ fd: b.date || '', d: (b.date || '').slice(5), n: (b.note || '美化档') + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
+ inMonth.filter(r => r.type === 'income' && r.category !== 'custom').forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statDetName(r, '收入'), a: '+' + fmtMoney(r.amount) })); // v508：排除账本定制单（下面 ledgerCustomAll 行列出）
+ ordersAll.filter(o => o.status === 'done').forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: statCleanText(o.desc, '定制单'), a: '+' + fmtMoney(o.amount) }));
+ ledgerCustomAll.forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statCleanText(r.note, '定制单(账本)'), a: '+' + fmtMoney(r.amount) }));
+ beautyAll.forEach(b => _rows.push({ fd: b.date || '', d: (b.date || '').slice(5), n: (statCleanText(b.note, '美化档')) + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
  _rows.sort((x, y) => (y.fd || '').localeCompare(x.fd || ''));
  _detHtml = statDetailRows(periodLabel + '收入明细', _rows);
 } else if (__accStatKey === 'exp') {
- const _rows = inMonth.filter(r => r.type === 'expense').map(r => ({ fd: r.date || '', d: (r.date || '').slice(5), n: r.note || r.category || '支出', a: '−' + fmtMoney(r.amount), out: true }));
+ const _rows = inMonth.filter(r => r.type === 'expense').map(r => ({ fd: r.date || '', d: (r.date || '').slice(5), n: statDetName(r, '支出'), a: '−' + fmtMoney(r.amount), out: true }));
  _rows.sort((x, y) => (y.fd || '').localeCompare(x.fd || ''));
  _detHtml = statDetailRows(periodLabel + '支出明细', _rows);
 } else if (__accStatKey === 'bal') {
@@ -21420,17 +21447,21 @@ if (__accStatKey === 'inc') {
  ]);
 } else if (__accStatKey === 'tinc') {
  const _rows = [];
- records.filter(r => r.date === _today && r.type === 'income' && r.category !== 'custom').forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: r.note || r.category || '收入', a: '+' + fmtMoney(r.amount) })); // v508：排除账本定制单
- (store.customOrders || []).filter(o => o.date === _today && o.status === 'done').forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: o.desc || '定制单', a: '+' + fmtMoney(o.amount) }));
- ledgerCustomIncomeRows(null).filter(r => r.date === _today).forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: r.note || '定制单(账本)', a: '+' + fmtMoney(r.amount) }));
- (store.beautyRecords || []).filter(b => b.date === _today).forEach(b => _rows.push({ fd: b.date || '', d: (b.date || '').slice(5), n: (b.note || '美化档') + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
+ records.filter(r => r.date === _today && r.type === 'income' && r.category !== 'custom').forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statDetName(r, '收入'), a: '+' + fmtMoney(r.amount) })); // v508：排除账本定制单
+ (store.customOrders || []).filter(o => o.date === _today && o.status === 'done').forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: statCleanText(o.desc, '定制单'), a: '+' + fmtMoney(o.amount) }));
+ ledgerCustomIncomeRows(null).filter(r => r.date === _today).forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statCleanText(r.note, '定制单(账本)'), a: '+' + fmtMoney(r.amount) }));
+ (store.beautyRecords || []).filter(b => b.date === _today).forEach(b => _rows.push({ fd: b.date || '', d: (b.date || '').slice(5), n: (statCleanText(b.note, '美化档')) + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
  _rows.sort((x, y) => (y.fd || '').localeCompare(x.fd || ''));
  _detHtml = statDetailRows('今日收入明细', _rows);
 }
 const statsEl = document.getElementById('account-stats');
+ var _sdScrollTop = 0;
+ if (statsEl) { try { var _sdOld = statsEl.querySelector('.stat-detail'); if (_sdOld) _sdScrollTop = _sdOld.scrollTop; } catch (e) {} }
  if (statsEl) statsEl.innerHTML = `
  <div class="stat-card stat-click${__accStatKey==='inc'?' stat-active':''}" onclick="accStatToggle('inc')"><div class="label"> ${periodLabel}收入</div><div class="label">最后更新：${lastMD}</div><div class="value green">¥${fmtMoney(totalIncome)}</div></div><div class="stat-card stat-click${__accStatKey==='exp'?' stat-active':''}" onclick="accStatToggle('exp')"><div class="label"> ${periodLabel}支出</div><div class="label">最后更新：${lastMD}</div><div class="value red">¥${fmtMoney(totalExpense)}</div></div><div class="stat-card stat-click${__accStatKey==='bal'?' stat-active':''}" onclick="accStatToggle('bal')"><div class="label"> ${periodLabel}结余</div><div class="label">最后更新：${lastMD}</div><div class="value ${balance >= 0 ? 'green' : 'red'}">¥${fmtMoney(balance)}</div></div><div class="stat-card stat-click${__accStatKey==='tinc'?' stat-active':''}" onclick="accStatToggle('tinc')"><div class="label"> 今日收入</div><div class="label">最后更新：${lastMD}</div><div class="value green">¥${fmtMoney(todayIncome)}</div></div>${_detHtml}<div class="income-breakdown" style="grid-column:1/-1;"><div class="ib-row ib-title"><span class="ib-ico"></span>模拟人生自动联动</div><div class="ib-row"><span class="ib-k">定制单：</span><span class="ib-v">¥${fmtMoney(customIncomeAll)}</span><span class="ib-c">共 ${customCountAll} 单</span></div><div class="ib-row"><span class="ib-k">美化档：</span><span class="ib-v">¥${fmtMoney(beautyIncome)}</span><span class="ib-c">共 ${beautyAll.length} 笔</span></div><div class="ib-row ib-sum"><span class="ib-eq">定制单 ¥${fmtMoney(customIncomeAll)} + 美化档 ¥${fmtMoney(beautyIncome)} =</span><span class="ib-total">¥${fmtMoney(customIncomeAll + beautyIncome)}</span></div></div>
  `;
+ // v518：重渲染后恢复明细滚动位置，防止同步拉取时自动跳回顶部
+ if (statsEl) { try { var _sd = statsEl.querySelector('.stat-detail'); if (_sd && _sdScrollTop > 0) _sd.scrollTop = _sdScrollTop; } catch (e) {} }
 
  // v32 恢复：时间线 + 消费日期（原来的两个混合账本）
  renderAccountTimeline();
