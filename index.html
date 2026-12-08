@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-08-516"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-08-517"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -21263,7 +21263,7 @@ function accFlowGo(delta) {
 function accTimelineGo(delta) {
  const monthEl = document.getElementById('account-month');
  const month = monthEl ? monthEl.value : todayStr().substring(0, 7);
- const pool = (store.accountRecords || []).filter(r => month === 'all' || (r.date && r.date.startsWith(month)));
+ const pool = (store.accountRecords || []).slice();
  const maxPage = Math.max(0, Math.ceil(pool.length / ACC_PAGE) - 1);
  accountTimelinePage = Math.max(0, Math.min((accountTimelinePage || 0) + delta, maxPage));
  try { renderAccount(); } catch (e) {}
@@ -21512,7 +21512,7 @@ function renderAccountTimeline() {
  if (!el) return;
  const monthEl = document.getElementById('account-month');
  const month = monthEl ? monthEl.value : todayStr().substring(0, 7);
- const tlAll = (store.accountRecords || []).filter(r => month === 'all' || (r.date && r.date.startsWith(month))).slice().sort((a, b) => {
+ const tlAll = (store.accountRecords || []).slice().sort((a, b) => {
  const at = (a.ts || 0), bt = (b.ts || 0);
  if (bt !== at) return bt - at;
  const d = (b.date || '').localeCompare(a.date || '');
