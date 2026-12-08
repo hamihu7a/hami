@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-03-509"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-08-510"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -1504,6 +1504,19 @@
  background: #fff7fa; border: 1px solid #f3d3df;
  flex-shrink: 0; white-space: nowrap;
  font-size: 12px; font-weight: 700; line-height: 1.35;
+ }
+ /* v510：两条增减同排，单字标签+箭头数字，细分隔线，绝不换行 */
+ .weight-cal-badge-updown { display: inline-flex; align-items: center; gap: 5px; }
+ .wc-ud-sep { width: 1px; height: 10px; background: #e9ced9; display: inline-block; flex-shrink: 0; }
+ /* v510：手机端极简——隐藏「斤」、收紧间距，保证两条同排不越界（含 y2k 主题覆盖） */
+ .wc-ud-unit { font-style: normal; }
+ @media (max-width:768px){
+  .weight-cal-header { gap: 3px !important; }
+  #home-weight-cal .weight-cal-badge { padding: 1px 3px !important; }
+  .weight-cal-badge-updown { gap: 3px !important; padding: 1px 3px !important; font-size: 10px !important; }
+  body.theme-y2k .weight-cal-badge-updown,
+  body.theme-y2k #home-weight-cal .weight-cal-badge-updown { gap: 3px !important; padding: 1px 3px !important; font-size: 10px !important; }
+  .wc-ud-unit { display: none !important; }
  }
  .weight-cal-weekdays {
  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
@@ -25648,24 +25661,39 @@ function renderDesktopWeight() {
  if (_v != null) __dispSeries.push(_v);
  }
  let monthChange = '—', monthChangeColor = '#7d4a5a';
- if (__dispSeries.length >= 2) {
+if (__dispSeries.length >= 2) {
  const lastW = __dispSeries[__dispSeries.length - 1], firstW = __dispSeries[0];
  if (lastW != null && firstW != null) {
  const change = (lastW - firstW).toFixed(1);
  const cn = parseFloat(change);
- if (cn > 0) { monthChange = '↑' + change + '斤'; monthChangeColor = '#A93648'; }
- else if (cn < 0) { monthChange = '↓' + Math.abs(cn) + '斤'; monthChangeColor = '#8CBC9E'; }
+ if (cn > 0) { monthChange = '↑' + change; monthChangeColor = '#A93648'; }
+ else if (cn < 0) { monthChange = '↓' + Math.abs(cn); monthChangeColor = '#8CBC9E'; }
  else { monthChange = '持平'; }
  }
+}
+// v510 第二条：最近一次记录日 较 前一日（显示体重），极简只给箭头+数字
+let dayChange = '—', dayChangeColor = '#7d4a5a';
+const __dispW = (ds) => {
+ if (filledMap[ds] != null) return filledMap[ds];
+ const _r = (store.weightRecords || []).find(w => w && w.date === ds);
+ return _r ? getW(_r) : null;
+};
+const __lastRec = monthWeights[monthWeights.length - 1];
+if (__lastRec) {
+ const _dt = new Date(__lastRec.date + 'T00:00:00'); _dt.setDate(_dt.getDate() - 1);
+ const _prevDs = _dt.getFullYear() + '-' + String(_dt.getMonth() + 1).padStart(2, '0') + '-' + String(_dt.getDate()).padStart(2, '0');
+ const _a = getW(__lastRec), _b = __dispW(_prevDs);
+ if (_a != null && _b != null) {
+ const _v = (_a - _b).toFixed(1), _n = parseFloat(_v);
+ if (_n > 0) { dayChange = '↑' + _v; dayChangeColor = '#A93648'; }
+ else if (_n < 0) { dayChange = '↓' + Math.abs(_n); dayChangeColor = '#8CBC9E'; }
+ else { dayChange = '持平'; }
  }
-
-// v457：占据原「打卡 N/M 天」徽章的位置，改显示「本月增减了多少斤」；文案收紧保证手机端单行不转行；暂无数据显示「增减 —」
-const updownText = (monthWeights.length >= 2 && monthChange && monthChange !== '—')
-? (monthChange === '持平' ? '持平'
-: monthChange.startsWith('↑') ? '↑增' + monthChange.slice(1)
-: '↓减' + monthChange.slice(1))
-: '增减 —';
-const updownHtml = `<div class="weight-cal-badge-updown" style="color:${monthChangeColor};" title="本月增减了多少斤（最新 − 本月1日，1日为基准无增减）">${updownText}</div>`;
+}
+// v510：两条同排极简「月… │ 日…」，不再用长文案和换行
+const _upOK = monthWeights.length >= 2 && monthChange && monthChange !== '—';
+const _dayOK = dayChange && dayChange !== '—';
+const updownHtml = `<div class="weight-cal-badge-updown" title="左：较本月1日 · 右：最近记录较前一日（斤）"><span class="wc-ud-seg" style="color:${_upOK ? monthChangeColor : '#7d4a5a'};">月${_upOK ? monthChange : '—'}<em class="wc-ud-unit">斤</em></span><i class="wc-ud-sep"></i><span class="wc-ud-seg" style="color:${_dayOK ? dayChangeColor : '#7d4a5a'};">日${_dayOK ? dayChange : '—'}<em class="wc-ud-unit">斤</em></span></div>`;
 // v467：徽章极简「打卡 总天数/打卡天数」（主人嫌「共X天 打卡Y天」啰嗦）；完整说明保留在 title
 const checkinHtml = `<div class="weight-cal-badge" title="本月共 ${totalDays} 天，已打卡 ${recordDays} 天">打卡 ${totalDays}/${recordDays}</div>`;
 
