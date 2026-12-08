@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-08-513"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-08-514"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -29973,15 +29973,16 @@ button.pq-item.wait .pq-state,button.pq-item.off .pq-state{color:#B08A9C;backgro
 /* v511：两条增减靠右，覆盖 v478-2 的 margin-left:0 */
 body.theme-y2k .weight-cal-badge-updown,
 body.theme-y2k #home-weight-cal .weight-cal-badge-updown{margin-left:auto !important;}
-/* v513：体重日历顶栏三段（月份 / 打卡 / 增减）等距；覆盖 500px 起所有非手机窗口，头宽与格子同宽 */
+/* v514：电脑端体重日历顶栏三段紧凑靠拢（月份 / 打卡 / 增减）；仅 ≥500px，真手机端不动 */
 @media (min-width:500px){
   #home-weight-cal .weight-cal-header {
-    max-width: 560px; margin: 0 auto; justify-content: space-between;
+    max-width: 560px; margin: 0 auto; justify-content: center; gap: 10px;
   }
   #home-weight-cal .weight-cal-badge,
-  #home-weight-cal .weight-cal-badge-updown { margin-left: auto; }
+  #home-weight-cal .weight-cal-badge-updown,
   body.theme-y2k #home-weight-cal .weight-cal-badge,
-  body.theme-y2k #home-weight-cal .weight-cal-badge-updown { margin-left: auto !important; }
+  body.theme-y2k #home-weight-cal .weight-cal-badge-updown { margin-left: 0 !important; }
+  body.theme-y2k #home-weight-cal .weight-cal-header { gap: 10px !important; }
 }
 </style>
 </body></html>
