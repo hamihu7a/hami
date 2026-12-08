@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-08-514"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-08-515"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -14124,6 +14124,7 @@ const CATEGORY_ALIAS = {
  custom: ['定制单','定制'],
  side: ['副业','兼职','外快','私活'],
  redpacket: ['红包','压岁钱'],
+ family_in: ['家人','家里人','家人转账','妈妈','爸爸','父母','母亲','父亲','姐姐','哥哥','妹妹','弟弟','家用转账'],
  zz_redpacket: ['庄子红包','男朋友红包','男友红包','老公红包','男朋友转账','男友转账','对象红包','对象转账'],
  refund: ['退款','退钱'],
  invest: ['理财','收益','利息','基金','股票','分红','股息'],
@@ -20643,6 +20644,7 @@ const INCOME_CATEGORIES = [
  { key: 'custom', icon: 'palette', name: '定制单收入', color: '#b48bf2' },
  { key: 'side', icon: 'gamepad', name: '其他副业', color: '#FF9EBC' },
  { key: 'redpacket', icon: 'gift', name: '红包', color: '#e85f7a' },
+ { key: 'family_in', icon: 'people', name: '家人', color: '#FFC2D6' },
  { key: 'zz_redpacket', icon: 'heart', name: '庄子红包', color: '#ff6b9e' },
  { key: 'refund', icon: 'undo', name: '退款', color: '#9b8aff' },
  { key: 'invest', icon: 'chart', name: '理财', color: '#7A6A72' },
@@ -28253,6 +28255,18 @@ try { checkWeeklyUpdateAlert(); } catch(e) { console.log('checkWeeklyUpdateAlert
  window.addEventListener('pageshow', _clearCmd);
  } catch (e) {}
  }
+ // v515：新设备一键恢复——链接带 ?hr=访问密码 时写入本机、清隔离、当天免锁；参数立刻从地址栏抹掉
+ try {
+ var _hr = new URLSearchParams(location.search).get('hr');
+ if (_hr) { _hr = _hr.trim(); }
+ if (_hr) {
+  setSyncPassword(_hr); hamiSyncPassword = _hr;
+  try { setSyncPwdVerifier(_hr); } catch (e) {}
+  try { localStorage.setItem('hami_unlock_day', _hamiTodayStr()); } catch (e) {}
+  _syncCryptoMismatch = false;
+  try { var _u = new URL(location.href); _u.searchParams.delete('hr'); history.replaceState(null, '', _u.toString()); } catch (e) {}
+ }
+ } catch (e) {}
  // 已设密码 → 先弹密码门（v362：当天验证过一次就不再拦，直接进）；否则直接进
  if (getSyncPassword() && !_hamiUnlockedToday()) { try { hamiShowUnlock(hamiRunBoot); } catch (e) { hamiRunBoot(); } }
  else { hamiRunBoot(); }
