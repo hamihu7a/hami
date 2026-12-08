@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-08-510"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-08-511"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -1505,18 +1505,14 @@
  flex-shrink: 0; white-space: nowrap;
  font-size: 12px; font-weight: 700; line-height: 1.35;
  }
- /* v510：两条增减同排，单字标签+箭头数字，细分隔线，绝不换行 */
- .weight-cal-badge-updown { display: inline-flex; align-items: center; gap: 5px; }
- .wc-ud-sep { width: 1px; height: 10px; background: #e9ced9; display: inline-block; flex-shrink: 0; }
- /* v510：手机端极简——隐藏「斤」、收紧间距，保证两条同排不越界（含 y2k 主题覆盖） */
+ /* v511：两条增减上下排、靠右独立，不挤左侧月份与打卡 */
+ .weight-cal-badge-updown { display: flex; flex-direction: column; align-items: flex-end; gap: 0; margin-left: auto; text-align: right; }
+ .wc-ud-seg { display: block; white-space: nowrap; }
  .wc-ud-unit { font-style: normal; }
  @media (max-width:768px){
-  .weight-cal-header { gap: 3px !important; }
-  #home-weight-cal .weight-cal-badge { padding: 1px 3px !important; }
-  .weight-cal-badge-updown { gap: 3px !important; padding: 1px 3px !important; font-size: 10px !important; }
+  .weight-cal-badge-updown { padding: 1px 3px !important; font-size: 10px !important; }
   body.theme-y2k .weight-cal-badge-updown,
-  body.theme-y2k #home-weight-cal .weight-cal-badge-updown { gap: 3px !important; padding: 1px 3px !important; font-size: 10px !important; }
-  .wc-ud-unit { display: none !important; }
+  body.theme-y2k #home-weight-cal .weight-cal-badge-updown { padding: 1px 3px !important; font-size: 10px !important; }
  }
  .weight-cal-weekdays {
  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
@@ -25693,8 +25689,7 @@ if (__lastRec) {
 // v510：两条同排极简「月… │ 日…」，不再用长文案和换行
 const _upOK = monthWeights.length >= 2 && monthChange && monthChange !== '—';
 const _dayOK = dayChange && dayChange !== '—';
-const updownHtml = `<div class="weight-cal-badge-updown" title="左：较本月1日 · 右：最近记录较前一日（斤）"><span class="wc-ud-seg" style="color:${_upOK ? monthChangeColor : '#7d4a5a'};">月${_upOK ? monthChange : '—'}<em class="wc-ud-unit">斤</em></span><i class="wc-ud-sep"></i><span class="wc-ud-seg" style="color:${_dayOK ? dayChangeColor : '#7d4a5a'};">日${_dayOK ? dayChange : '—'}<em class="wc-ud-unit">斤</em></span></div>`;
-// v467：徽章极简「打卡 总天数/打卡天数」（主人嫌「共X天 打卡Y天」啰嗦）；完整说明保留在 title
+const updownHtml = `<div class="weight-cal-badge-updown" title="月首：较本月1日 · 昨日：最近记录较前一日（斤）"><span class="wc-ud-seg" style="color:${_upOK ? monthChangeColor : '#7d4a5a'};">月首${_upOK ? monthChange : '—'}<em class="wc-ud-unit">斤</em></span><span class="wc-ud-seg" style="color:${_dayOK ? dayChangeColor : '#7d4a5a'};">昨日${_dayOK ? dayChange : '—'}<em class="wc-ud-unit">斤</em></span></div>`;// v467：徽章极简「打卡 总天数/打卡天数」（主人嫌「共X天 打卡Y天」啰嗦）；完整说明保留在 title
 const checkinHtml = `<div class="weight-cal-badge" title="本月共 ${totalDays} 天，已打卡 ${recordDays} 天">打卡 ${totalDays}/${recordDays}</div>`;
 
  let html = '';
@@ -29975,5 +29970,8 @@ button.pq-item.wait .pq-state,button.pq-item.off .pq-state{color:#B08A9C;backgro
 .stat-detail .sd-n { flex: 1 1 auto; min-width: 0; color: #5E4F55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stat-detail .sd-a { font-weight: 700; color: #7FA88C; flex-shrink: 0; }
 .stat-detail .sd-a.out { color: #C9849A; }
+/* v511：两条增减靠右，覆盖 v478-2 的 margin-left:0 */
+body.theme-y2k .weight-cal-badge-updown,
+body.theme-y2k #home-weight-cal .weight-cal-badge-updown{margin-left:auto !important;}
 </style>
 </body></html>
