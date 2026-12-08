@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-08-511"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-08-512"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -29973,5 +29973,15 @@ button.pq-item.wait .pq-state,button.pq-item.off .pq-state{color:#B08A9C;backgro
 /* v511：两条增减靠右，覆盖 v478-2 的 margin-left:0 */
 body.theme-y2k .weight-cal-badge-updown,
 body.theme-y2k #home-weight-cal .weight-cal-badge-updown{margin-left:auto !important;}
+/* v512：电脑端体重日历顶栏三段（月份 / 打卡 / 增减）等距；头宽与格子同宽，绝不越界 */
+@media (min-width:769px){
+  body:not(.hami-force-narrow) #home-weight-cal .weight-cal-header {
+    max-width: 560px; margin: 0 auto; justify-content: space-between;
+  }
+  body:not(.hami-force-narrow) #home-weight-cal .weight-cal-badge,
+  body:not(.hami-force-narrow) #home-weight-cal .weight-cal-badge-updown { margin-left: auto; }
+  body:not(.hami-force-narrow).theme-y2k #home-weight-cal .weight-cal-badge,
+  body:not(.hami-force-narrow).theme-y2k #home-weight-cal .weight-cal-badge-updown { margin-left: auto !important; }
+}
 </style>
 </body></html>
