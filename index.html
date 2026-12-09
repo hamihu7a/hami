@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-09-525"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-09-526"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -28781,7 +28781,7 @@ setInterval(function(){ if(document.visibilityState==='visible') updateClock(); 
 // 例：说「8月14号吃饭花了24块钱」→ 自动记到 8月14日 的餐饮支出。
 var HamiVoice = (function () {
  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
- var rec = null, want = false, finalAccum = '', btn = null, manualBase = '', silenceTimer = null;
+ var rec = null, want = false, finalAccum = '', btn = null, manualBase = '';
 
  function inputEl() { return document.getElementById('hami-cmd-input'); }
  function setUI(on) {
@@ -28797,12 +28797,7 @@ var HamiVoice = (function () {
  } catch (e) {}
  }
  function toast(msg) { try { showCmdToast(msg); } catch (e) { try { hamiToast(msg); } catch (e2) {} } }
- // v525：静音约 1.2 秒自动收——每识别到新字就重新计时，说话中途停顿不会误结束
- function clearSilence() { if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; } }
- function armSilence() {
- clearSilence();
- silenceTimer = setTimeout(function () { silenceTimer = null; if (want) finishVoice(); }, 1200);
- }
+ // v526：不再静音自动停——主人算钱会长时间停顿，改为一直收音，再点一次麦克风才结束
 
  function ensure() {
  if (rec) return rec;
@@ -28832,16 +28827,14 @@ var HamiVoice = (function () {
  el.value = base + (combined ? (base && !/[\s　]$/.test(base) ? ' ' : '') + combined : '');
  hamiCmdAutosize();
  }
- // v425：实时识别气泡——按住说话时说一个字出一个字
-  if ((finalAccum + interim).length) armSilence();
  };
  r.onerror = function (e) {
  var code = e && e.error;
  if (code === 'not-allowed' || code === 'service-not-allowed') {
- want = false; clearSilence(); setUI(false); try { r.stop(); } catch (x) {}
+ want = false; setUI(false); try { r.stop(); } catch (x) {}
  toast(' 麦克风没开：请允许本网页用麦克风后再试（iPhone：设置 → Safari → 麦克风）');
  } else if (code === 'network') {
- want = false; clearSilence(); setUI(false); try { r.stop(); } catch (x) {}
+ want = false; setUI(false); try { r.stop(); } catch (x) {}
  toast(' 语音识别要联网，请检查网络后再试~');
  } else if (code !== 'no-speech' && code !== 'aborted') {
  toast(' 语音识别有点小状况（' + code + '），打字也能记~');
@@ -28866,7 +28859,7 @@ var HamiVoice = (function () {
  if (!SR) return false;
  var r = ensure();
  if (!r) return false;
- finalAccum = ''; clearSilence();
+ finalAccum = '';
  var el = inputEl();
  manualBase = (el && el.value) || ''; // v429：保存手动基准，绝不清空已有的手动文字
  if (el) { try { el.style.userSelect = 'none'; } catch (_) {} try { if (el.blur) el.blur(); } catch (_) {} hamiCmdAutosize(); }
@@ -28885,7 +28878,6 @@ var HamiVoice = (function () {
 
  function finishVoice() {
  if (!want) return;
- clearSilence();
  want = false; setUI(false);
  try { if (rec) rec.stop(); } catch (x) {}
  var el = inputEl();
