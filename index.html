@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-08-518"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-09-519"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -8266,7 +8266,7 @@ body.theme-y2k #desktop-fortune .weather-title-lines .title-line { display: inli
  <span style="font-size:11px;font-weight:500;color:#9b6878;margin-left:4px;">按操作顺序</span><span id="account-income-flip" onclick="accIncomeGo(1)" style="margin-left:auto;font-size:12px;color:#D89CB0;cursor:pointer;user-select:none;font-weight:700;"></span></h3><div id="account-income-ledger"></div></div><div class="todo-card" style="padding:16px 14px;"><h3 style="font-size:16px;font-weight:800;color:#D89CB0;margin-bottom:6px;display:flex;align-items:center;gap:6px;"><span></span> 统计
  <span id="account-stats-tab" style="margin-left:auto;display:inline-flex;background:#fff0f5;border-radius:12px;padding:3px;gap:0;"><span class="fin-tab active" data-stype="expense" style="font-size:12px;padding:4px 12px;border-radius:9px;cursor:pointer;color:#fff;font-weight:700;background:#D89CB0;">支出</span><span class="fin-tab" data-stype="income" style="font-size:12px;padding:4px 12px;border-radius:9px;cursor:pointer;color:#7d4a5a;font-weight:700;">收入</span></span></h3><div class="ring-wrap" style="width:170px;height:170px;margin:8px auto 6px;"><svg viewBox="0 0 220 220" id="ring-svg-inline" style="width:100%;height:100%;"></svg><div class="ring-center"><div class="ring-center-label" id="ring-center-label-inline">总支出</div><div class="ring-center-value" id="ring-center-value-inline">¥0.00</div></div></div><div id="stats-inline-ranking"></div><div style="text-align:center;margin-top:10px;"><button type="button" onclick="openStatsModal()" style="padding:8px 16px;border:1.5px solid var(--c-pink-deep,#D89CB0);border-radius:999px;background:#fff;color:var(--c-pink-deep,#D89CB0);font-size:12.5px;font-weight:700;cursor:pointer;line-height:1.4;">
  查看完整分类统计
- </button></div></div><div class="todo-card" id="account-disposable-card" style="padding:16px 18px;background:linear-gradient(135deg,#fff5f8,#ffe9f1);border:1.5px solid #ffd6e3;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:nowrap;"><span style="font-size:18px;"></span><h3 style="font-size:15px;font-weight:800;color:#D89CB0;white-space:nowrap;">可支配余额</h3><button id="account-deposit-edit-btn" type="button" onclick="editDepositBalance()" title="点我修改可支配余额" style="margin-left:6px;border:none;background:#ffe1ea;color:#D89CB0;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;">️ 修改</button><button id="account-deposit-save-btn" type="button" onclick="saveDepositBalance()" title="保存" style="border:none;background:#D89CB0;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;display:none;white-space:nowrap;"> 保存</button><button id="account-deposit-unlock-btn" type="button" onclick="unlockDepositBalance()" title="解除锁定，恢复「本金 + 账单」自动联动" style="border:none;background:#e8f5ec;color:#8CBC9E;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;display:none;white-space:nowrap;"> 恢复联动</button></div><div id="account-disposable-display" style="display:flex;align-items:baseline;gap:8px;padding:10px 12px;background:#fff;border:1.5px solid #ffc2d6;border-radius:14px;"><span style="font-size:13px;color:#7d4a5a;font-weight:600;">当前可支配余额</span><span id="account-disposable-value" style="font-size:26px;font-weight:800;color:#D89CB0;line-height:1.2;">¥0.00</span><span id="account-deposit-saved-tip" style="margin-left:auto;font-size:11px;color:#8CBC9E;font-weight:700;opacity:0;transition:opacity .25s ease;">✓ 已保存</span></div><div id="account-deposit-modified-at" style="display:none;font-size:11px;color:#a8788a;margin-top:6px;line-height:1.5;"></div><div id="account-deposit-autolink-at" style="display:none;font-size:11px;color:#a8788a;margin-top:2px;line-height:1.5;"></div><div id="account-disposable-editor" style="display:none;margin-top:8px;padding:10px 12px;background:#fff;border:1.5px solid #ff7fa8;border-radius:14px;align-items:center;gap:8px;"><span style="font-size:13px;color:#7d4a5a;font-weight:600;">改成</span><span style="color:#D89CB0;font-weight:700;">¥</span><input id="account-deposit-input" type="number" inputmode="decimal" placeholder="填一个数字" style="border:none;outline:none;width:140px;font-size:16px;font-weight:700;color:#D89CB0;background:transparent;" /><button type="button" onclick="saveDepositBalance()" style="border:none;background:#D89CB0;color:#fff;font-size:12px;font-weight:700;padding:6px 14px;border-radius:999px;cursor:pointer;"> 保存</button><button type="button" onclick="cancelEditDeposit()" style="border:none;background:#f3e3e8;color:#7d4a5a;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;">取消</button></div><div data-hami-help-auto="1" style="font-size:11px;color:#a8788a;margin-top:8px;line-height:1.6;">平时它 = "本金 + 所有账单"自动算。点「️ 修改」手填后，<b style="color:#D89CB0;">就以主人填的数为准，已有账目不会再被叠加一次</b>；等<b style="color:#D89CB0;">下一次记新账</b>时，会直接从主人填的这个数上加减（也可立刻点「 恢复联动」）。</div></div><div class="todo-card" id="deposit-trend-block" style="padding:14px 16px 12px;"></div></div><!-- ==================== 完整分类统计 弹窗 ==================== --><div id="stats-modal" class="modal-mask" style="display:none;z-index:1200;" onclick="if(event.target===this)closeStatsModal()"><div class="modal-card" style="max-width:520px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeStatsModal()" aria-label="关闭"></button><div class="arm-tabs"><button class="arm-tab active" data-stype="expense">支出</button><button class="arm-tab" data-stype="income">收入</button></div><span class="arm-account" id="stats-display-mode" onclick="toggleStatsMode()" style="cursor:pointer;user-select:none;" title="切换金额 / 笔数">显示笔数 ▾</span></div><div class="ring-wrap" style="width:200px;height:200px;margin:12px auto 8px;"><svg viewBox="0 0 220 220" id="ring-svg" style="width:100%;height:100%;"></svg><div class="ring-center"><div class="ring-center-label" id="ring-center-label">总支出</div><div class="ring-center-value" id="ring-center-value">¥0.00</div></div></div><div id="stats-ranking" style="max-height:44vh;overflow:auto;"></div></div></div><!-- ==================== 分类明细 弹窗（v212）====================
+ </button></div></div><div class="todo-card v519-fin-analysis-card" id="v519-fin-analysis-card" style="padding:16px 14px;"><div id="v519-fin-analysis"></div></div><div class="todo-card" id="account-disposable-card" style="padding:16px 18px;background:linear-gradient(135deg,#fff5f8,#ffe9f1);border:1.5px solid #ffd6e3;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:nowrap;"><span style="font-size:18px;"></span><h3 style="font-size:15px;font-weight:800;color:#D89CB0;white-space:nowrap;">可支配余额</h3><button id="account-deposit-edit-btn" type="button" onclick="editDepositBalance()" title="点我修改可支配余额" style="margin-left:6px;border:none;background:#ffe1ea;color:#D89CB0;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;">️ 修改</button><button id="account-deposit-save-btn" type="button" onclick="saveDepositBalance()" title="保存" style="border:none;background:#D89CB0;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;display:none;white-space:nowrap;"> 保存</button><button id="account-deposit-unlock-btn" type="button" onclick="unlockDepositBalance()" title="解除锁定，恢复「本金 + 账单」自动联动" style="border:none;background:#e8f5ec;color:#8CBC9E;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;display:none;white-space:nowrap;"> 恢复联动</button></div><div id="account-disposable-display" style="display:flex;align-items:baseline;gap:8px;padding:10px 12px;background:#fff;border:1.5px solid #ffc2d6;border-radius:14px;"><span style="font-size:13px;color:#7d4a5a;font-weight:600;">当前可支配余额</span><span id="account-disposable-value" style="font-size:26px;font-weight:800;color:#D89CB0;line-height:1.2;">¥0.00</span><span id="account-deposit-saved-tip" style="margin-left:auto;font-size:11px;color:#8CBC9E;font-weight:700;opacity:0;transition:opacity .25s ease;">✓ 已保存</span></div><div id="account-deposit-modified-at" style="display:none;font-size:11px;color:#a8788a;margin-top:6px;line-height:1.5;"></div><div id="account-deposit-autolink-at" style="display:none;font-size:11px;color:#a8788a;margin-top:2px;line-height:1.5;"></div><div id="account-disposable-editor" style="display:none;margin-top:8px;padding:10px 12px;background:#fff;border:1.5px solid #ff7fa8;border-radius:14px;align-items:center;gap:8px;"><span style="font-size:13px;color:#7d4a5a;font-weight:600;">改成</span><span style="color:#D89CB0;font-weight:700;">¥</span><input id="account-deposit-input" type="number" inputmode="decimal" placeholder="填一个数字" style="border:none;outline:none;width:140px;font-size:16px;font-weight:700;color:#D89CB0;background:transparent;" /><button type="button" onclick="saveDepositBalance()" style="border:none;background:#D89CB0;color:#fff;font-size:12px;font-weight:700;padding:6px 14px;border-radius:999px;cursor:pointer;"> 保存</button><button type="button" onclick="cancelEditDeposit()" style="border:none;background:#f3e3e8;color:#7d4a5a;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;">取消</button></div><div data-hami-help-auto="1" style="font-size:11px;color:#a8788a;margin-top:8px;line-height:1.6;">平时它 = "本金 + 所有账单"自动算。点「️ 修改」手填后，<b style="color:#D89CB0;">就以主人填的数为准，已有账目不会再被叠加一次</b>；等<b style="color:#D89CB0;">下一次记新账</b>时，会直接从主人填的这个数上加减（也可立刻点「 恢复联动」）。</div></div><div class="todo-card" id="deposit-trend-block" style="padding:14px 16px 12px;"></div></div><!-- ==================== 完整分类统计 弹窗 ==================== --><div id="stats-modal" class="modal-mask" style="display:none;z-index:1200;" onclick="if(event.target===this)closeStatsModal()"><div class="modal-card" style="max-width:520px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeStatsModal()" aria-label="关闭"></button><div class="arm-tabs"><button class="arm-tab active" data-stype="expense">支出</button><button class="arm-tab" data-stype="income">收入</button></div><span class="arm-account" id="stats-display-mode" onclick="toggleStatsMode()" style="cursor:pointer;user-select:none;" title="切换金额 / 笔数">显示笔数 ▾</span></div><div class="ring-wrap" style="width:200px;height:200px;margin:12px auto 8px;"><svg viewBox="0 0 220 220" id="ring-svg" style="width:100%;height:100%;"></svg><div class="ring-center"><div class="ring-center-label" id="ring-center-label">总支出</div><div class="ring-center-value" id="ring-center-value">¥0.00</div></div></div><div id="stats-ranking" style="max-height:44vh;overflow:auto;"></div></div></div><!-- ==================== 分类明细 弹窗（v212）====================
  主人要求：点统计列表里任意一行（如「数码 21%」），就弹出这一类这个月里具体包含哪几笔、每笔多少钱 --><div id="cat-detail-modal" class="modal-mask" style="display:none;z-index:9500;" onclick="if(event.target===this)closeCatDetail()"><div class="modal-card" style="max-width:460px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeCatDetail()" aria-label="关闭"></button><div class="cd-title"><span class="cd-dot" id="cat-detail-dot"></span><span id="cat-detail-title">分类明细</span></div></div><div class="cd-sub" id="cat-detail-sub"></div><div class="cd-list" id="cat-detail-list"></div><div class="cd-foot" id="cat-detail-foot"></div></div></div><!-- ==================== 记一笔 弹窗 ==================== --><div id="add-record-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeAddModal()"><div class="modal-card"><div class="arm-head"><button type="button" class="arm-close" onclick="closeAddModal()" aria-label="关闭"></button><div class="arm-tabs"><button class="arm-tab active" data-type="expense">支出</button><button class="arm-tab" data-type="income">收入</button></div><!-- v324：主人不需要「默认账本」选择器，账户恒为「默认账本」，旧记录数据不受影响 --></div><div class="arm-grid" id="arm-cat-grid"></div><!-- v324：主人不需要工具行，「标签」也已移除；备注走 arm-meta-row 的「备注 ️」入口 --><div class="arm-subinput" id="arm-subinput"><div class="arm-subinput-inner"><span id="arm-sub-label" style="font-size:12px;color:#D89CB0;font-weight:600;"></span><input id="arm-sub-text" type="text" placeholder="填写说明..." /><button class="arm-tool" style="padding:4px 10px;font-size:12px;cursor:pointer;" onclick="document.getElementById('arm-subinput').classList.remove('show'); document.getElementById('arm-sub-text').value='';">收起</button></div></div><div class="arm-amount-row"><span class="arm-amount-currency">¥</span><span class="arm-amount-value empty" id="arm-amount">0.00</span></div><div class="arm-quick"><span class="arm-quick-pill active" data-d="today">今天</span><span class="arm-quick-pill" data-d="yesterday">昨天</span><span class="arm-quick-pill" data-d="-2">前天</span></div><!-- v314：主人不需要时间选择器——记录时间自动取「打开弹窗的时刻」，旧记录仍按原时间保存 --><div class="arm-meta-row"><label class="arm-date-wrap"><span class="arm-date-ico"></span><input type="date" id="arm-date" class="arm-date-input" /></label><span id="arm-note-toggle" onclick="openNoteInput()" style="cursor:pointer;color:#D89CB0;font-weight:600;font-size:12px;white-space:nowrap;">备注 ️</span></div><div class="arm-keypad" id="arm-keypad"><button class="arm-key" data-k="1">1</button><button class="arm-key" data-k="2">2</button><button class="arm-key" data-k="3">3</button><button class="arm-key op" data-k="plus">+×</button><button class="arm-key" data-k="4">4</button><button class="arm-key" data-k="5">5</button><button class="arm-key" data-k="6">6</button><button class="arm-key op" data-k="minus">−÷</button><button class="arm-key" data-k="7">7</button><button class="arm-key" data-k="8">8</button><button class="arm-key" data-k="9">9</button><button class="arm-key save" data-k="save">保存再记</button><button class="arm-key" data-k="dot">.</button><button class="arm-key" data-k="0">0</button><button class="arm-key bs" data-k="bs" title="退格">&larr;</button><button class="arm-key done" data-k="done">完成</button></div></div></div><!-- ==================== 重要日期（日期提醒）==================== --><div id="panel-reminder" class="panel"><div class="tip-box"><b>使用方法</b>：告诉我重要的日期（生日/纪念日/在一起的日子），我帮你记录并提醒~
  </div><!-- 重要日期预览（Days Matter 风格） --><div class="card"><div class="card-title" style="display:flex;align-items:center;gap:6px;"><span></span> 重要日期
  <button class="date-add-btn" onclick="openDateModal()" type="button">+ 新增日期</button></div><div id="imp-next" style="margin-bottom:12px;"></div><div id="important-dates"></div></div></div>
@@ -21482,6 +21482,8 @@ const statsEl = document.getElementById('account-stats');
  }
  renderInlineStats(_curType);
  } catch (e) {}
+ // v519：月度收支分析卡（当月未结束只给占位；已结束月份显示三行摘要）
+ try { renderFinanceAnalysis(month); } catch (e) {}
  // v222/v223：每次渲染账户模块都刷新可支配余额下方两行时间（手动修改/自动联动），确保初次加载即可见
  try { refreshDisposableDisplay(); } catch (e) {}
 }
@@ -21775,7 +21777,8 @@ function renderInlineStats(type) {
  return;
  }
  let h = '';
- cats.forEach(c => {
+ // v519：统计卡只显示前 5 项，第 6 项以后只在「查看完整分类统计」里看
+ cats.slice(0, 5).forEach(c => {
  const pct = total > 0 ? ((c.amount / total) * 100).toFixed(1) : 0;
  const sign = type === 'income' ? '+' : '-';
  // v212：整行可点 → 弹出这一类在这个月里具体几笔（主人要求）
@@ -21784,6 +21787,7 @@ function renderInlineStats(type) {
  <div class="rank-row" ${_oc}><div class="rank-icon" style="background:${c.color};">${ICON_SVGS[c.icon] || ''}</div><span class="rank-name">${catNameLines(c.name)}</span><span style="font-size:12px;color:#8a6270;min-width:32px;text-align:left;flex-shrink:0;">${pct}%</span><div class="rank-bar"><div class="rank-bar-fill" style="width:${pct}%;background:${c.color};"></div></div><span class="rank-amount" style="color:${type==='income' ? '#8CBC9E' : '#D89CB0'};">${sign}¥${fmtMoney(c.amount)}</span></div><div style="text-align:right;font-size:12px;color:#8a6270;padding:0 16px 8px;cursor:pointer;" ${_oc}>${c.count}笔</div>
  `;
  });
+ if (cats.length > 5) h += '<div class="v519-rank-more">还有 ' + (cats.length - 5) + ' 类 · 点下方看完整分类统计</div>';
  srEl.innerHTML = h;
 }
 
@@ -30062,5 +30066,169 @@ body.theme-y2k #home-weight-cal .weight-cal-badge-updown{margin-left:auto !impor
 }
 /* v516：语音原地模式——识别气泡浮在顶部指令栏下方，不再跟着底部浮层走 */
 .voice-bubble { bottom: auto; }
+/* ===== v519 财务：统计前5项提示 + 本月收支分析卡 ===== */
+.v519-rank-more{text-align:center;font-size:11px;color:#B08A9C;padding:2px 0 4px;line-height:1.5;}
+.v519-fin-analysis-card{padding:14px 14px 13px;border:1px solid #F2D9E5;border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(255,246,250,.92) 55%,rgba(248,244,255,.9));box-shadow:0 2px 8px rgba(226,168,192,.12);}
+.v519-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px;}
+.v519-title{font-size:14px;font-weight:800;color:#5E4F55;letter-spacing:.3px;line-height:1.3;}
+.v519-badge{font-size:10px;font-weight:800;color:#8E6FA8;background:#F2EAFD;border:1px solid #E2D3F7;border-radius:999px;padding:2px 8px;white-space:nowrap;}
+.v519-empty{font-size:12px;color:#A8788A;background:#FFF9FC;border:1px dashed #F2D9E5;border-radius:12px;padding:10px 12px;line-height:1.6;}
+.v519-sum{display:grid;gap:5px;background:rgba(255,255,255,.92);border:1px solid #F6E2EA;border-radius:13px;padding:9px 11px;}
+.v519-sum-line{font-size:12px;line-height:1.6;color:#5E4F55;word-break:break-word;overflow-wrap:anywhere;}
+.v519-more{display:block;margin:10px auto 0;border:1px solid #EFC0D2;border-radius:999px;background:#fff;color:#C9849A;font-family:inherit;font-size:11.5px;font-weight:800;padding:6px 14px;line-height:1.4;cursor:pointer;min-height:30px;touch-action:manipulation;}
+.v519-report{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}
+.v519-sec{min-width:0;background:rgba(255,255,255,.9);border:1px solid #F3E1EA;border-radius:12px;padding:9px 10px;}
+.v519-sec h4{margin:0 0 5px;font-size:11px;font-weight:800;color:#B47F98;letter-spacing:.2px;line-height:1.3;}
+.v519-sec p{margin:0;font-size:11.5px;line-height:1.6;color:#5E4F55;word-break:break-word;overflow-wrap:anywhere;}
+@media (max-width:768px){
+ .v519-fin-analysis-card{padding:12px 11px 11px;border-radius:15px;}
+ .v519-report{grid-template-columns:1fr;gap:7px;}
+ .v519-sec{padding:8px 9px;}
+ .v519-sec h4{font-size:10.5px;}
+ .v519-sec p{font-size:11px;line-height:1.55;}
+ .v519-sum-line{font-size:11.5px;}
+ .v519-rank-more{font-size:10.5px;}
+}
 </style>
-</body></html>
+<script id="hami-v519-fin-analysis-js">
+// v519：财务「本月收支分析」。整块可独立移除；不改账本、不写数据。
+var __v519Open = false, __v519OpenMonth = null;
+function v519Esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function v519Money0(v) { var n = Math.round(Number(v) || 0); return (n < 0 ? '-' : '') + Math.abs(n).toLocaleString('zh-CN'); }
+function v519Money2(v) { return fmtMoney(Math.abs(Number(v) || 0)); }
+function v519MonthLabel(m) { var p = String(m || '').split('-'); return p.length === 2 ? (parseInt(p[1], 10) + '月') : '本月'; }
+function v519PrevMonth(m) {
+ var p = String(m || '').split('-'); if (p.length !== 2) return null;
+ var y = parseInt(p[0], 10), mo = parseInt(p[1], 10) - 1;
+ if (mo < 1) { y--; mo = 12; }
+ return y + '-' + (mo < 10 ? '0' : '') + mo;
+}
+function v519Cat(st, key) { var c = (st && st.cats || []).find(function (x) { return x.key === key; }); return c ? c.amount : 0; }
+function v519Note(recs, re) {
+ var hit = (recs || []).filter(function (r) { return r.type === 'expense' && re.test(String(r.note || '')); });
+ return { count: hit.length, amount: hit.reduce(function (s, r) { return s + (parseFloat(r.amount) || 0); }, 0) };
+}
+function v519Data(month) {
+ var pm = v519PrevMonth(month);
+ var ex = buildCatStats('expense', month), inc = buildCatStats('income', month);
+ var pex = pm ? buildCatStats('expense', pm) : { cats: [], total: 0, totalCount: 0 };
+ var pinc = pm ? buildCatStats('income', pm) : { cats: [], total: 0, totalCount: 0 };
+ var recs = (store.accountRecords || []).filter(function (r) { return r.date && String(r.date).startsWith(month); });
+ var precs = pm ? (store.accountRecords || []).filter(function (r) { return r.date && String(r.date).startsWith(pm); }) : [];
+ var top = ex.cats[0] || { key: '', name: '支出', amount: 0, count: 0 };
+ var ptopAmount = v519Cat(pex, top.key);
+ var beautyFilter = function (r) {
+  if (r.type !== 'expense') return false;
+  if (r.category === 'skincare' || r.category === 'beauty') return true;
+  return /美白牙贴|牙贴|医美/.test(String(r.note || ''));
+ };
+ var beauty = recs.filter(beautyFilter).reduce(function (s, r) { return s + (parseFloat(r.amount) || 0); }, 0);
+ var pbeauty = precs.filter(beautyFilter).reduce(function (s, r) { return s + (parseFloat(r.amount) || 0); }, 0);
+ return {
+  month: month, pm: pm, mLabel: v519MonthLabel(month), pLabel: v519MonthLabel(pm),
+  exp: ex.total, inc: inc.total, net: inc.total - ex.total,
+  pexp: pex.total, pinc: pinc.total, pnet: pinc.total - pex.total,
+  incDelta: inc.total - pinc.total, expDelta: ex.total - pex.total,
+  top: top, topPct: ex.total > 0 ? (top.amount / ex.total * 100) : 0,
+  rest: ex.total - top.amount, prest: pex.total - ptopAmount,
+  hospital: v519Note(recs, /医院|中医院|挂号/),
+  takeout: v519Note(recs, /外卖/), ptakeout: v519Note(precs, /外卖/),
+  milk: v519Note(recs, /奶茶/), pmilk: v519Note(precs, /奶茶/),
+  dental: v519Note(recs, /美白牙贴|牙贴/),
+  mask: v519Note(recs, /面膜/),
+  beauty: beauty, pbeauty: pbeauty,
+  selfInc: v519Cat(inc, 'custom') + v519Cat(inc, 'mod'),
+  pselfInc: v519Cat(pinc, 'custom') + v519Cat(pinc, 'mod'),
+  extInc: v519Cat(inc, 'family_in') + v519Cat(inc, 'zz_redpacket') + v519Cat(inc, 'redpacket'),
+  pextInc: v519Cat(pinc, 'family_in') + v519Cat(pinc, 'zz_redpacket') + v519Cat(pinc, 'redpacket')
+ };
+}
+function v519Report(d) {
+ var out = [], pm = d.pLabel || '上月';
+ var incUp = d.incDelta > 1, incDown = d.incDelta < -1;
+ var takeUp = d.takeout.count > d.ptakeout.count, milkDown = d.milk.count < d.pmilk.count;
+ var selfDown = d.selfInc < d.pselfInc - 1;
+ var beautyUp = d.beauty - d.pbeauty > 50;
+ var restTxt = d.rest < d.prest ? ('比' + pm + '少 ¥' + v519Money0(d.prest - d.rest)) : (d.rest > d.prest ? ('比' + pm + '多 ¥' + v519Money0(d.rest - d.prest)) : ('和' + pm + '差不多'));
+ out.push(['本月判断', d.mLabel + '支出被' + d.top.name + '拉高，剔掉' + d.top.name + '后，其他支出' + restTxt + '。真正的问题不是乱花，而是收入' + (incUp ? '变多后' : '') + '没有留下。']);
+ var topTxt = v519Esc(d.top.name) + ' ¥' + v519Money2(d.top.amount) + '，占本月支出 ' + d.topPct.toFixed(1) + '%';
+ if (d.top.count) topTxt += '，共 ' + d.top.count + ' 笔';
+ topTxt += '。';
+ if (d.hospital.count) topTxt += '医院相关 ' + d.hospital.count + ' 笔 ¥' + v519Money2(d.hospital.amount) + '，是主要来源。';
+ topTxt += (d.top.key === 'medical' ? '这部分更像突发刚需，不该和日常消费一起判断。' : '这是本月最集中的支出方向。');
+ out.push(['花得最多', topTxt]);
+ var watch = [];
+ if (takeUp) watch.push('外卖从 ' + d.ptakeout.count + ' 笔变 ' + d.takeout.count + ' 笔');
+ else if (d.takeout.count < d.ptakeout.count) watch.push('外卖从 ' + d.ptakeout.count + ' 笔变 ' + d.takeout.count + ' 笔');
+ if (d.milk.count < d.pmilk.count) watch.push('奶茶从 ' + d.pmilk.count + ' 笔变 ' + d.milk.count + ' 笔');
+ if (beautyUp) watch.push('护肤美妆从 ¥' + v519Money0(d.pbeauty) + ' 变 ¥' + v519Money0(d.beauty));
+ if (!watch.length) watch.push('日常小额支出整体平稳');
+ var watchTxt = watch.join('，') + '。';
+ if (takeUp && milkDown) watchTxt += '小额消费从奶茶转到了外卖和护肤，频次更高，也更不容易察觉。';
+ else if (beautyUp) watchTxt += '美容类支出变多，这类钱单笔不一定大，但很集中。';
+ out.push(['值得留意', watchTxt]);
+ var waste = '';
+ if (d.dental.count) waste += '美白牙贴 ¥' + v519Money2(d.dental.amount) + ' 记在医疗里，其实是美容；';
+ if (d.mask.count) waste += '面膜 ' + d.mask.count + ' 笔共 ¥' + v519Money2(d.mask.amount) + '，也不是刚需；';
+ if (waste) {
+  waste += d.beauty > d.selfInc
+   ? ('护肤美妆类合计 ¥' + v519Money2(d.beauty) + '，比当月副业收入 ¥' + v519Money2(d.selfInc) + ' 还多。')
+   : ('护肤美妆类合计 ¥' + v519Money2(d.beauty) + '，金额不算大，但属于可选择的钱。');
+ } else {
+  waste = '本月没有明显需要单独拎出来的冤枉钱，弹性消费不突出。';
+ }
+ out.push(['冤枉钱', waste]);
+ var incTxt;
+ if (incUp && d.extInc > d.pextInc && selfDown) {
+  incTxt = '收入总额比' + pm + '高，但主要来自家人和红包；副业收入从 ¥' + v519Money0(d.pselfInc) + ' 降到 ¥' + v519Money0(d.selfInc) + '。收入变好看，自我造血反而变弱。';
+ } else if (selfDown) {
+  incTxt = '副业收入从 ¥' + v519Money0(d.pselfInc) + ' 降到 ¥' + v519Money0(d.selfInc) + '；家人类和外部支持相对更明显。';
+ } else if (incUp) {
+  incTxt = '收入比' + pm + '多了 ¥' + v519Money0(d.incDelta) + '，来源更分散，整体比上月稳一些。';
+ } else {
+  incTxt = '收入与' + pm + '接近，副业收入 ¥' + v519Money2(d.selfInc) + '，仍是收入结构里的关键部分。';
+ }
+ out.push(['收入', incTxt]);
+ var remember = '这个月要警惕的不是一笔大钱，而是两个变化：' + (selfDown ? '副业收入变少' : '收入结构变化') + '，' + (takeUp ? '生活型小钱变高频' : '支出结构变化') + '。';
+ out.push(['一句话记住', remember]);
+ return out;
+}
+window.v519ToggleAnalysis = function () {
+ __v519Open = !__v519Open;
+ var m = (document.getElementById('account-month') || {}).value;
+ if (typeof renderFinanceAnalysis === 'function') renderFinanceAnalysis(m);
+};
+window.renderFinanceAnalysis = function (month) {
+ var el = document.getElementById('v519-fin-analysis'); if (!el) return;
+ if (__v519OpenMonth !== month) { __v519OpenMonth = month; __v519Open = false; }
+ if (!month || month === 'all') {
+  el.innerHTML = '<div class="v519-head"><span class="v519-title">本月收支分析</span></div><div class="v519-empty">选择具体月份，再看这个月的收支分析。</div>';
+  return;
+ }
+ var isCurrent = month === todayStr().slice(0, 7);
+ if (isCurrent) {
+  el.innerHTML = '<div class="v519-head"><span class="v519-title">本月收支分析 · ' + v519MonthLabel(month) + '</span><span class="v519-badge">未结束</span></div><div class="v519-empty">本月还没结束，月底再给主人总结。</div>';
+  return;
+ }
+ var d = v519Data(month);
+ var pts = [], topName = v519Esc(d.top.name);
+ if (d.net < 0) pts.push(d.mLabel + '净流出 ¥' + v519Money0(Math.abs(d.net)) + '，收入' + (d.incDelta > 1 ? '涨了' : (d.incDelta < -1 ? '降了' : '差不多')) + '，但基本没留下。');
+ else pts.push(d.mLabel + '结余 ¥' + v519Money0(d.net) + '，收入覆盖住了支出。');
+ pts.push('最大支出是' + topName + ' ¥' + v519Money0(d.top.amount) + '，' + (d.top.key === 'medical' ? '属于突发刚需，不是乱花。' : '是本月支出主线。'));
+ var watch = [];
+ if (d.takeout.count > d.ptakeout.count) watch.push('外卖变多');
+ if (d.beauty - d.pbeauty > 50) watch.push('护肤变多');
+ if (d.selfInc < d.pselfInc - 1) watch.push('副业收入变少');
+ if (!watch.length) watch.push('支出结构与上月接近');
+ pts.push('真正要留意的是' + watch.join('、') + '。');
+ var html = '<div class="v519-head"><span class="v519-title">本月收支分析 · ' + d.mLabel + '</span><span class="v519-badge">已结束</span></div>';
+ html += '<div class="v519-sum">' + pts.map(function (s) { return '<div class="v519-sum-line">' + v519Esc(s) + '</div>'; }).join('') + '</div>';
+ html += '<button type="button" class="v519-more" onclick="v519ToggleAnalysis()">' + (__v519Open ? '收起分析' : '看完整分析') + '</button>';
+ if (__v519Open) {
+  html += '<div class="v519-report">' + v519Report(d).map(function (sec) {
+   return '<div class="v519-sec"><h4>' + v519Esc(sec[0]) + '</h4><p>' + v519Esc(sec[1]) + '</p></div>';
+  }).join('') + '</div>';
+ }
+ el.innerHTML = html;
+};
+</script></body></html>
