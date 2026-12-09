@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-09-521"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-09-522"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -947,7 +947,7 @@
  body.voice-recording .voice-bubble { display:block; }
  .voice-bubble .vb-txt {
  font-size:15px; line-height:1.5; color:#7a3f63; min-height:22px;
- max-height:110px; overflow-y:auto; word-break:break-all;
+ max-height:110px; overflow-y:auto; overflow-wrap:break-word;
  }
  .voice-bubble .vb-hint { margin-top:4px; font-size:11px; color:#c48ba9; text-align:center; }
  /* v347：主人反馈「不要一整条都跟着动」——撤销 v342 整条指令栏联动变色，
@@ -5652,7 +5652,7 @@
 .cr-tips li{ margin-bottom:2px; }
 .cr-score{ font-size:14px; color:#5a3a48; }
 .cr-score b{ color:#D89CB0; font-size:18px; }
-.cr-bad{ margin-top:6px; font-size:12px; color:#BB8D77; background:#fff3e6; border-radius:10px; padding:8px 10px; line-height:1.6; word-break:break-all; }
+.cr-bad{ margin-top:6px; font-size:12px; color:#BB8D77; background:#fff3e6; border-radius:10px; padding:8px 10px; line-height:1.6; overflow-wrap:break-word; }
 .cr-dim{ padding:10px 0; border-bottom:1px solid #ffd9e4; }
 .cr-dim:last-child{ border-bottom:none; }
 .cr-dim-top{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
@@ -5669,7 +5669,7 @@
 .cr-topic{ display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid #ffd9e4; }
 .cr-topic:last-child{ border-bottom:none; }
 .cr-topic-cat{ font-size:12px; background:#fff0f5; color:#D89CB0; border-radius:8px; padding:3px 8px; white-space:nowrap; }
-.cr-topic-name{ flex:1; font-size:13px; color:#5a3a48; word-break:break-all; }
+.cr-topic-name{ flex:1; font-size:13px; color:#5a3a48; overflow-wrap:break-word; }
 .cr-stat-row{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
 .cr-stat{ background:#fff0f5; border-radius:12px; padding:8px 12px; font-size:12px; color:#7d4a5a; }
 .cr-stat b{ color:#D89CB0; font-size:16px; margin-right:2px; }
@@ -30076,21 +30076,19 @@ body.theme-y2k #home-weight-cal .weight-cal-badge-updown{margin-left:auto !impor
 .v519-sum{display:grid;gap:5px;background:rgba(255,255,255,.92);border:1px solid #F6E2EA;border-radius:13px;padding:9px 11px;}
 .v519-sum-line{font-size:12px;line-height:1.6;color:#5E4F55;word-break:break-word;overflow-wrap:anywhere;}
 .v519-more{display:block;margin:10px auto 0;border:1px solid #EFC0D2;border-radius:999px;background:#fff;color:#C9849A;font-family:inherit;font-size:11.5px;font-weight:800;padding:6px 14px;line-height:1.4;cursor:pointer;min-height:30px;touch-action:manipulation;}
-.v519-report{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px;}
+.v519-report{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}
 .v519-sec{min-width:0;background:rgba(255,255,255,.9);border:1px solid #F3E1EA;border-radius:12px;padding:9px 10px;}
 .v519-sec h4{margin:0 0 5px;font-size:11px;font-weight:800;color:#B47F98;letter-spacing:.2px;line-height:1.3;}
-.v519-sec p{margin:0;font-size:11.5px;line-height:1.6;color:#5E4F55;word-break:break-all;}
+.v519-sec p{margin:0;font-size:11.5px;line-height:1.6;color:#5E4F55;overflow-wrap:break-word;}
 @media (max-width:768px){
  .v519-fin-analysis-card{padding:12px 11px 11px;border-radius:15px;}
  .v519-report{grid-template-columns:1fr;gap:7px;}
  .v519-sec{padding:8px 9px;}
  .v519-sec h4{font-size:10.5px;}
- .v519-sec p{font-size:11px;line-height:1.55;word-break:break-all;}
+ .v519-sec p{font-size:11px;line-height:1.55;overflow-wrap:break-word;}
  .v519-sum-line{font-size:11.5px;}
  .v519-rank-more{font-size:10.5px;}
 }
-/* v520：桌面端分析卡回到财务网格的一格，与统计卡并排，消除整行右侧大片空白 */
-div#v519-fin-analysis-card{grid-column:auto;}
 </style>
 <script id="hami-v519-fin-analysis-js">
 // v519：财务「本月收支分析」。整块可独立移除；不改账本、不写数据。
