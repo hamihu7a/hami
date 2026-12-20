@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-20-529"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-20-530"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -28399,6 +28399,7 @@ function _hamiGetToken() { try { return localStorage.getItem(HAMI_AI_TOKEN_LS) |
 function _hamiSetToken(t) { try { localStorage.setItem(HAMI_AI_TOKEN_LS, t || ''); } catch (e) {} }
 function _hamiGetKey() { try { return localStorage.getItem(HAMI_AI_KEY_LS) || ''; } catch (e) { return ''; } }
 function _hamiSetKey(k) { try { localStorage.setItem(HAMI_AI_KEY_LS, k || ''); } catch (e) {} }
+window._hamiGetKey=_hamiGetKey; window._hamiSetKey=_hamiSetKey;
 
 // 拉云端最新密文（未经本地 store 合并），用于认证解锁
 async function _hamiFetchSealed() {
@@ -28548,6 +28549,33 @@ window.HamiAPI = {
   }
 };
 
+// v530 主人侧撤销：换 DEK + 主人密码钥匙 + Hami密钥 + 令牌全换，旧的全部失效
+async function hamiOwnerRotatePass() {
+  var got = await _hamiFetchSealed();
+  if (!got) throw new Error('云端暂不可达');
+  var res;
+  try { res = await _hamiOpenPayload(got.sealed, getSyncPassword()); }
+  catch (e) { throw new Error('主人密码未能解开云端，请先确认访问密码正确'); }
+  var newKey = _b64url(crypto.getRandomValues(new Uint8Array(32)));
+  var newTok = _b64url(crypto.getRandomValues(new Uint8Array(32)));
+  var dekRaw = crypto.getRandomValues(new Uint8Array(32));
+  var sess = {
+    dekRaw: dekRaw,
+    dko: await _wrapDEK(dekRaw, getSyncPassword() || HAMI_SYNC.appSecret),
+    dkh: await _wrapDEK(dekRaw, newKey),
+    dkt: '',
+    key: newKey,
+    token: newTok
+  };
+  sess.dkt = await _wrapDEK(dekRaw, newTok);
+  var sealed = await _sealWithSession(res.payload, sess);
+  try { await _ghPut(_b64enc(sealed), got.sha, 'v530: owner rotate Hami pass'); } catch (e) { throw new Error('上传失败：' + (e && e.message ? e.message : e)); }
+  _hamiSetKey(newKey);
+  _hamiSetToken(newTok);
+  hamiAISession = sess;
+  return newKey;
+}
+window.hamiOwnerRotatePass=hamiOwnerRotatePass;
 // 撤销/重置：换 DEK + 换密钥 + 换令牌，重封上传——旧密钥、旧令牌立刻失效
 async function _hamiAIReset() {
   var got = await _hamiFetchSealed();
@@ -30585,6 +30613,62 @@ window.renderFinanceAnalysis = function (month) {
 
   // 首屏渲染（面板默认隐藏也无妨，元素已挂载）
   setTimeout(function () { try { renderInjection(); } catch (e) {} }, 400);
+})();
+</script>
+<script id="hami-v530-pass-ui-js">
+(function () {
+  function mount() {
+    var card = document.getElementById('hami-pass-card');
+    if (card) return;
+    var wrap = document.getElementById('panel-settings');
+    if (!wrap) { setTimeout(mount, 400); return; }
+    var el = document.createElement('div');
+    el.id = 'hami-pass-card';
+    el.className = 'card';
+    el.style.cssText = 'margin-bottom:16px;border:1.5px solid #F2C4D4;';
+    el.innerHTML = ''
+      + '<div class="card-title">Hami 助手通行证</div>'
+      + '<div style="font-size:12px;color:#A0919A;line-height:1.7;margin-bottom:10px;">'
+      + '这把专用密钥只给 Hami 助手。她用它进入网页同步记录，不需要你的访问密码；你的密码规则完全不变。</div>'
+      + '<div id="hami-pass-key" style="font-size:12px;color:#5E4F55;word-break:break-all;background:#FDF4F8;border:1px solid #F6E2EA;border-radius:10px;padding:9px 11px;margin-bottom:10px;min-height:18px;">读取中…</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+      + '<button type="button" id="hami-pass-copy" style="flex:1;min-width:110px;padding:9px 0;font-size:13px;font-weight:700;color:#fff;background:#DE9DB4;border:none;border-radius:10px;cursor:pointer;font-family:inherit;">复制密钥</button>'
+      + '<button type="button" id="hami-pass-reset" style="flex:1;min-width:110px;padding:9px 0;font-size:13px;font-weight:700;color:#B87C88;background:#FBE9EF;border:none;border-radius:10px;cursor:pointer;font-family:inherit;">重置 / 撤销</button>'
+      + '</div>'
+      + '<div id="hami-pass-msg" style="font-size:11.5px;color:#7FA88C;margin-top:8px;min-height:15px;"></div>';
+    // 插到访问密码卡片之后（面板首个子卡片后）
+    var first = wrap.querySelector('.card');
+    if (first && first.nextSibling) wrap.insertBefore(el, first.nextSibling);
+    else wrap.appendChild(el);
+
+    var keyEl = document.getElementById('hami-pass-key');
+    var msgEl = document.getElementById('hami-pass-msg');
+    function showKey() {
+      var k = _hamiGetKey();
+      keyEl.textContent = k ? k : '（还没有密钥：请先用访问密码打开一次网页，完成自动升级后这里会显示）';
+    }
+    showKey();
+    document.getElementById('hami-pass-copy').addEventListener('click', function () {
+      var k = _hamiGetKey();
+      if (!k) { msgEl.textContent = '还没有密钥'; return; }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(k).then(function () { msgEl.textContent = '已复制，请把密钥交给 Hami 助手'; });
+        else { var ta = document.createElement('textarea'); ta.value = k; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); msgEl.textContent = '已复制'; }
+      } catch (e) { msgEl.textContent = '复制失败，请手动选中上面文字复制'; }
+    });
+    document.getElementById('hami-pass-reset').addEventListener('click', async function () {
+      var yes = window.confirm('确定重置？重置后旧的 Hami 密钥和旧令牌会立刻失效，需要把新密钥重新交给 Hami。');
+      if (!yes) return;
+      msgEl.textContent = '正在重置…';
+      try {
+        var k = await hamiOwnerRotatePass();
+        showKey();
+        msgEl.textContent = '已重置：旧密钥和旧令牌已失效，请把新密钥交给 Hami';
+      } catch (e) { msgEl.textContent = '重置失败：' + (e && e.message ? e.message : e); }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 500); });
+  else setTimeout(mount, 500);
 })();
 </script>
 </body></html>
