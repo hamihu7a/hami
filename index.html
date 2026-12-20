@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-20-530"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-20-531"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -28519,6 +28519,58 @@ var HAMI_FIELDS = {
   bodySizes:      '围度 {date, upperArm, foreArm, chest, belly, thigh, calf}（cm）',
   beautyRecords:  '美化档 {date, count, amount, note?, status}'
 };
+// v531: HamiAPI 改/删的匹配与墓碑兜底（与网页自带删除机制一致，防跨端旧数据复活）
+function _hamiApiMatchOne(item, matcher) {
+  if (matcher == null) return true;
+  if (typeof matcher === 'string' || typeof matcher === 'number') {
+    return !!(item && String(item.id) === String(matcher));
+  }
+  if (typeof matcher === 'object') {
+    if (!item) return false;
+    var ks = Object.keys(matcher);
+    if (!ks.length) return false;
+    for (var i = 0; i < ks.length; i++) {
+      if (item[ks[i]] !== matcher[ks[i]]) return false;
+    }
+    return true;
+  }
+  return false;
+}
+function _hamiApiFindIdx(section, matcher) {
+  var arr = store[section];
+  if (!Array.isArray(arr)) return -1;
+  for (var i = 0; i < arr.length; i++) {
+    if (_hamiApiMatchOne(arr[i], matcher)) return i;
+  }
+  return -1;
+}
+function _hamiApiTombAdd(section, item) {
+  try {
+    if (typeof hamiTombAdd === 'function') { hamiTombAdd(section, item); return; }
+  } catch (e) {}
+  try {
+    if (!store.__deleted || typeof store.__deleted !== 'object') store.__deleted = {};
+    if (!Array.isArray(store.__deleted[section])) store.__deleted[section] = [];
+    var keys = (typeof _allDedupKeys === 'function') ? _allDedupKeys(section, item)
+      : [((typeof _dedupKey === 'function') ? _dedupKey(section, item) : JSON.stringify(item))];
+    keys.forEach(function (k) { if (k && store.__deleted[section].indexOf(k) < 0) store.__deleted[section].push(k); });
+  } catch (e) {}
+}
+function _hamiApiTombOld(section, oldItem, newItem) {
+  try {
+    if (typeof hamiTombOldVersion === 'function') { hamiTombOldVersion(section, oldItem, newItem); return; }
+  } catch (e) {}
+  try {
+    if (typeof _allDedupKeys !== 'function') return;
+    var newSet = {};
+    _allDedupKeys(section, newItem).forEach(function (k) { newSet[k] = 1; });
+    if (!store.__deleted || typeof store.__deleted !== 'object') store.__deleted = {};
+    if (!Array.isArray(store.__deleted[section])) store.__deleted[section] = [];
+    _allDedupKeys(section, oldItem).forEach(function (k) {
+      if (k && !newSet[k] && store.__deleted[section].indexOf(k) < 0) store.__deleted[section].push(k);
+    });
+  } catch (e) {}
+}
 window.HamiAPI = {
   isReady: function () { return _hamiApiReady(); },
   getAll: function () {
@@ -28543,6 +28595,71 @@ window.HamiAPI = {
     return (store[section] || []).filter(function (r) { return r && r.date === date; });
   },
   help: function () { return JSON.parse(JSON.stringify(HAMI_FIELDS)); },
+  update: function (section, matcher, patch) {
+    if (!_hamiApiReady()) throw new Error('未解锁：请先通过白名单进入');
+    if (!section || typeof section !== 'string') throw new Error('section 必须是板块名');
+    if (!Array.isArray(store[section])) throw new Error('板块不存在或不是列表：' + section);
+    var idx = _hamiApiFindIdx(section, matcher);
+    if (idx < 0) return null;
+    var oldRec = store[section][idx];
+    var p = (patch && typeof patch === 'object') ? patch : {};
+    var newRec = JSON.parse(JSON.stringify(oldRec));
+    Object.keys(p).forEach(function (k) { if (k !== 'id' && k !== '_uts') newRec[k] = p[k]; });
+    if (!newRec.id) newRec.id = oldRec.id;
+    newRec._uts = Date.now();
+    try { newRec.ts = Date.now(); } catch (e) {}
+    _hamiApiTombOld(section, oldRec, newRec);
+    store[section][idx] = newRec;
+    try { saveData(); } catch (e) {}
+    try { commitToCloud(); } catch (e) {}
+    try { return JSON.parse(JSON.stringify(newRec)); } catch (e) { return newRec; }
+  },
+  remove: function (section, matcher) {
+    if (!_hamiApiReady()) throw new Error('未解锁：请先通过白名单进入');
+    if (!section || typeof section !== 'string') throw new Error('section 必须是板块名');
+    if (!Array.isArray(store[section])) throw new Error('板块不存在或不是列表：' + section);
+    var idx = _hamiApiFindIdx(section, matcher);
+    if (idx < 0) return 0;
+    var oldRec = store[section][idx];
+    _hamiApiTombAdd(section, oldRec);
+    store[section].splice(idx, 1);
+    try { saveData(); } catch (e) {}
+    try { commitToCloud(); } catch (e) {}
+    return 1;
+  },
+  removeWhere: function (section, criteria) {
+    if (!_hamiApiReady()) throw new Error('未解锁：请先通过白名单进入');
+    if (!section || typeof section !== 'string') throw new Error('section 必须是板块名');
+    if (!Array.isArray(store[section])) throw new Error('板块不存在或不是列表：' + section);
+    var arr = store[section];
+    var keep = [], removed = 0;
+    arr.forEach(function (r) {
+      if (_hamiApiMatchOne(r, criteria)) { _hamiApiTombAdd(section, r); removed++; }
+      else keep.push(r);
+    });
+    if (removed) {
+      store[section] = keep;
+      try { saveData(); } catch (e) {}
+      try { commitToCloud(); } catch (e) {}
+    }
+    return removed;
+  },
+  query: function (section, criteria) {
+    if (!_hamiApiReady()) throw new Error('未解锁：请先通过白名单进入');
+    if (!Array.isArray(store[section])) return [];
+    var out = (store[section] || []).filter(function (r) { return _hamiApiMatchOne(r, criteria || {}); });
+    try { return JSON.parse(JSON.stringify(out)); } catch (e) { return out; }
+  },
+  getSection: function (section) {
+    if (!_hamiApiReady()) throw new Error('未解锁：请先通过白名单进入');
+    if (!Array.isArray(store[section])) throw new Error('板块不存在或不是列表：' + section);
+    try { return JSON.parse(JSON.stringify(store[section])); } catch (e) { return store[section]; }
+  },
+  count: function (section) {
+    if (!_hamiApiReady()) throw new Error('未解锁：请先通过白名单进入');
+    if (!Array.isArray(store[section])) throw new Error('板块不存在或不是列表：' + section);
+    return store[section].length;
+  },
   resetPass: function () {
     if (!_hamiApiReady()) throw new Error('未解锁：请先通过白名单进入');
     return _hamiAIReset();
