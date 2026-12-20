@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-20-531"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-20-532"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -16226,6 +16226,7 @@ function fireCheckinNotifications(alerts) {
 function collectCheckinAlerts() {
  const now = new Date();
  const hour = now.getHours();
+ const minute = now.getMinutes();
  const today = todayStr();
  const alerts = [];
 
@@ -16233,24 +16234,29 @@ function collectCheckinAlerts() {
  const hasExercise = store.exerciseRecords.some(e => e.date === today);
  const toiletInfo = getNextToiletInfo();
  const maskInfo = getNextMaskInfo();
+ const bodyInfo = getNextBodySizeInfo();
+ const accountInfo = getNextAccountUpdateInfo();
+ const weightCardShown = (function () { try { return localStorage.getItem('hami_weight_card_day') === today; } catch (e) { return false; } })();
 
- // 量体重提醒：早上8点起到13点前温柔提醒（每天打开都能看到）
- if (!hasWeight && _firstPullDone && hour >= 8 && hour < 13) {
+ // 体重：每天 11:30 起提醒一次；当天已记录则不提醒，当天已提醒过不再重复出卡片
+ if (!hasWeight && !weightCardShown && _firstPullDone && (hour > 11 || (hour === 11 && minute >= 30))) {
  alerts.push({ icon: '️', text: '该量体重啦！记得记录哦~', type: 'weight' });
  }
- // v499：运动打卡提醒撤出主页提醒条（主人要求）
- // 量体重未完成超时提醒：13:00 以后还没量（持续提醒，直到量了为止）
- if (!hasWeight && _firstPullDone && hour >= 13) {
- alerts.push({ icon: '️', text: '今天还没量体重！别忘了~', type: 'weight' });
- }
- // v499：运动超时提醒同步撤出主页提醒条
  // 如厕异常提醒：仅第3天没上厕所才提醒，前两天（健康/观察）不提醒
  if (toiletInfo.has && toiletInfo.state === 'alert') {
  alerts.push({ icon: '', text: '已' + toiletInfo.daysSince + '日没上厕所，务必注意！' });
  }
- // 敷面膜提醒：本周未满2次
+ // 敷面膜：周三未敷第一次提醒一次；周尾仍差一次再提醒一次；满2次不提醒
  if (maskInfo.needRemind) {
- alerts.push({ icon: '', text: '该敷面膜 ' + maskInfo.count + '/' + maskInfo.goal });
+ alerts.push({ icon: '', text: maskInfo.text, type: 'mask' });
+ }
+ // 身材围度：满一个月提醒一次；没记录过先提醒记录一次
+ if (bodyInfo.needRemind) {
+ alerts.push({ icon: '', text: bodyInfo.text, type: 'body' });
+ }
+ // 自媒体账号数据：满一个月到期提醒一次（只走卡片，不弹窗；由 Hami 助手接管更新）
+ if (accountInfo.needRemind) {
+ alerts.push({ icon: '', text: accountInfo.text, type: 'accounts' });
  }
  // 洗头提醒（v119 新增）：距上次洗头 ≥4 天（第4天起）才提醒，洗完自动消失
  const _washes = [...(store.washRecords || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -16263,9 +16269,28 @@ function collectCheckinAlerts() {
  return alerts;
 }
 
+function scheduleWeightReminder() {
+ try {
+ const n = new Date();
+ const due = new Date(n.getFullYear(), n.getMonth(), n.getDate(), 11, 30, 0, 0);
+ if (due.getTime() <= n.getTime()) due.setDate(due.getDate() + 1);
+ const ms = Math.min(2147483647, due.getTime() - n.getTime());
+ setTimeout(function () {
+ try { if (typeof renderCountdown === 'function') renderCountdown(); } catch (e) {}
+ try { if (typeof checkCheckinAlerts === 'function') checkCheckinAlerts(); } catch (e) {}
+ try { scheduleWeightReminder(); } catch (e) {}
+ }, ms);
+ } catch (e) {}
+}
+
 function checkCheckinAlerts() {
  const alerts = collectCheckinAlerts();
  const weightAlerts = (alerts || []).filter(a => a && a.type === 'weight');
+ // v532：体重提醒每天只出一次——当天 11:30 后第一次收集到体重提醒时按日期打戳；
+ // 之后重开/重渲都不再出卡片，也不再弹通知。当天已记录体重时不会进到这里。
+ if (weightAlerts.length > 0) {
+ try { localStorage.setItem('hami_weight_card_day', todayStr()); } catch (e) {}
+ }
 
  // 页面内浮层：只提示「体重打卡」，且每天第一次打开网页才弹一次（localStorage 按日期去重，关掉重开不重复弹）
  if (weightAlerts.length > 0) {
@@ -22140,7 +22165,7 @@ function renderPeriod() {
  const durs = periods.filter(p => p.start && p.end).map(p => Math.round((new Date(p.end + 'T00:00:00') - new Date(p.start + 'T00:00:00')) / 86400000) + 1);
  const avgDur = durs.length ? Math.round(durs.slice(-6).reduce((a,b)=>a+b,0) / Math.min(durs.length,6)) : 0;
  const remain = avgDur ? Math.max(0, avgDur - dayN + 1) : 0;
- const remainText = remain > 0 ? ('预计还有 ' + remain + ' 天结束') : '已到预计结束日，结束了就点下面按钮';
+ const remainText = dayN >= 7 ? '第7天了，是否已经结束了？' : (remain > 0 ? ('预计还有 ' + remain + ' 天结束') : '已到预计结束日，结束了就点下面按钮');
  predictHtml = `<div style="padding:14px;background:#ffe4ec;border-radius:12px;border:1px solid #F6DDE7;"><div style="font-size:14px;font-weight:600;color:#D89CB0;"> 本次经期第 ${dayN} 天</div><div style="font-size:13px;color:#8a6270;margin-top:6px;">开始于 ${startStr}，${remainText}。</div><div style="margin-top:10px;"><button class="period-close-btn" onclick="closeOpenPeriod()" type="button"> 结束本次</button></div></div>`;
  } else {
  const daysUntil = pinfo.daysUntilStart;
@@ -22296,7 +22321,7 @@ function renderMask() {
  const barColor = done ? '#8CBC9E' : (info.needRemind ? '#e85f7a' : '#D89CB0');
  let msg;
  if (done) msg = ' 本周任务完成，棒棒哒~';
- else if (info.needRemind) msg = (info.count === 0 && info.weekdayNum >= 3) ? '️ 到周三了还没敷面膜，赶紧安排！' : '️ 还差' + (info.goal - info.count) + '次，记得本周完成哦~';
+ else if (info.needRemind) msg = info.text;
  else msg = '本周刚起步，记得敷2次~';
  const progHtml = `
  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;"><div style="font-size:14px;font-weight:700;color:${done?'#59A66B':'#D89CB0'};">本周 ${info.count} / ${info.goal} 次</div><div style="font-size:12px;color:#8a6270;">${info.weekStart} ~ ${info.weekEnd}</div></div><div style="height:14px;background:#f3e6eb;border-radius:8px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:${barColor};border-radius:8px;transition:width .4s;"></div></div><div style="font-size:13px;color:${done?'#59A66B':'#7A6A72'};margin-top:8px;">${msg}</div>
@@ -24213,22 +24238,6 @@ function submitAccountDrawer() {
  }
 }
 
-// 周一晚9点提醒更新账号数据
-function checkWeeklyUpdateAlert() {
- const now = new Date();
- const day = now.getDay(); // 0=周日, 1=周一
- const hour = now.getHours();
- if (day === 1 && hour >= 21 && hour < 22) {
- if (!sessionStorage.getItem('weeklyAlertShown')) {
- sessionStorage.setItem('weeklyAlertShown', '1');
- setTimeout(() => {
- hamiToast(' 周一提醒：\n该更新三个账号的数据啦！\n\n• 小红书大号：sims哈弥老师\n• 小红书小号：sims哈弥（定制版）\n• 抖音：sims哈弥老师\n\n请打开小红书/抖音后台看一眼粉丝数和获赞数，报给小助理（Hami的），我来帮您写进工作台~');
- }, 1200);
- }
- // 提醒内容已合并到倒计时卡片轮播，不再显示横幅
- }
-}
-
 
 /* ===== v315：黄历内核 lunar-javascript（MIT · 作者 6tail）=====
  用途：按《协纪辨方书》规则表推算真实宜忌、值神、值宿、吉神凶煞、彭祖百忌，
@@ -25992,11 +26001,11 @@ function getNextPeriodInfo() {
  // v234：结束当天（today == end）就算「已结束」，不再算进行中——主人点了「结束本次」，卡片当天就该切到结束态
  if (todayDate >= s && todayDate < en) {
  const dayN = Math.max(1, Math.round((todayDate - s) / 86400000) + 1);
- return { date: todayDate, inProgress: true, remind: false, daysUntilStart: 0, dayN, avgCycle: 0 };
+ return { date: todayDate, inProgress: true, remind: false, daysUntilStart: 0, dayN, avgCycle: 0, needEndRemind: false };
  }
  } else {
  const dayN = Math.max(1, Math.round((todayDate - s) / 86400000) + 1);
- return { date: todayDate, inProgress: true, remind: false, daysUntilStart: 0, dayN, avgCycle: 0 };
+ return { date: todayDate, inProgress: true, remind: false, daysUntilStart: 0, dayN, avgCycle: 0, needEndRemind: dayN >= 7 };
  }
  }
  // 计算平均周期：只取 21-45 天内的合理间隔，避免异常记录拉偏
@@ -26013,7 +26022,7 @@ function getNextPeriodInfo() {
  const next = new Date(last.start + 'T00:00:00');
  next.setDate(next.getDate() + avg);
  const daysUntilStart = Math.round((next - todayDate) / 86400000);
- return { date: next, inProgress: false, remind: daysUntilStart >= 0 && daysUntilStart <= 3, daysUntilStart, avgCycle: avg };
+ return { date: next, inProgress: false, remind: daysUntilStart <= 3, daysUntilStart, avgCycle: avg, needEndRemind: false };
 }
 
 // 洗头：间隔3天，超3天即"该洗头了"
@@ -26050,8 +26059,8 @@ function getNextToiletInfo() {
  return { has: true, todayCount, daysSince, state, lastDate: recs[0].date };
 }
 
-// 敷面膜：以周一~周日为一周，统计本周次数，目标2次
-// 周三(含)起且未满2次 → 提醒；已做>=1次但未满2次 → 持续提醒直到完成
+// 敷面膜：以周一~周日为一周，目标2次
+// 周三：还没敷第一次才提醒第一次；周尾（周六/周日）：还差一次才再提醒一次；满2次不提醒
 function getNextMaskInfo() {
  const now = new Date();
  const dow = now.getDay(); // 0=周日 ... 6=周六
@@ -26066,8 +26075,61 @@ function getNextMaskInfo() {
  });
  const count = weekMasks.length;
  const goal = 2;
- const needRemind = count < goal && (weekdayNum >= 3 || count >= 1);
- return { count, goal, needRemind, weekdayNum, weekStart: monday.toISOString().split('T')[0], weekEnd: sunday.toISOString().split('T')[0] };
+ let needRemind = false, text = '';
+ if (count < goal) {
+ if (weekdayNum === 3 && count === 0) {
+ needRemind = true; text = '周三了还没敷面膜，先安排第一次~';
+ } else if (weekdayNum >= 6 && count === 1) {
+ needRemind = true; text = '本周还差一次面膜，周末补上~';
+ }
+ }
+ return { count, goal, needRemind, text, weekdayNum, weekStart: monday.toISOString().split('T')[0], weekEnd: sunday.toISOString().split('T')[0] };
+}
+
+// v532：按「上次记录日期 + 1 个月」算到期日，保留日号；月末自动落到当月最后一天（1月31日→2月28日）
+function hamiAddMonthsKeepDay(d, n) {
+ const y = d.getFullYear(), m = d.getMonth() + n, day = d.getDate();
+ const last = new Date(y, m + 1, 0).getDate();
+ return new Date(y, m, Math.min(day, last));
+}
+function hamiParseLooseDate(raw) {
+ if (!raw) return null;
+ const m = String(raw).match(/(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日/);
+ if (!m) return null;
+ const now = new Date();
+ const y = m[1] ? parseInt(m[1], 10) : now.getFullYear();
+ const mo = parseInt(m[2], 10) - 1, da = parseInt(m[3], 10);
+ const d = new Date(y, mo, da);
+ if (!m[1] && d.getTime() - new Date(now.getFullYear(), mo, da).getTime() > 86400000) d.setFullYear(y - 1);
+ return d;
+}
+function hamiToday0() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+
+// 身材围度：没记录过先提醒记录一次；有记录按上次日期满一个月到期，记录后自动顺延
+function getNextBodySizeInfo() {
+ const recs = (store.bodySizes || []).filter(r => r && r.date);
+ if (!recs.length) return { needRemind: true, text: '还没记过身材围度，先记一次吧~', due: null };
+ let last = recs[0].date;
+ recs.forEach(r => { if (r.date > last) last = r.date; });
+ const d = new Date(last + 'T00:00:00');
+ const due = hamiAddMonthsKeepDay(new Date(d.getFullYear(), d.getMonth(), d.getDate()), 1);
+ const needRemind = hamiToday0() >= due;
+ return { needRemind: needRemind, due: due, text: needRemind ? '身材围度满一个月了，该更新一次~' : '' };
+}
+
+// 自媒体账号数据：按上次更新日期满一个月到期；不用弹窗催看后台，交给 Hami 助手更新
+function getNextAccountUpdateInfo() {
+ const meta = store.accountsMeta || {};
+ let last = null;
+ if (typeof meta._lastSavedAt === 'number' && meta._lastSavedAt > 0) {
+ const d = new Date(meta._lastSavedAt);
+ if (!isNaN(d.getTime())) last = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+ }
+ if (!last) last = hamiParseLooseDate(meta.lastUpdate);
+ if (!last) return { needRemind: true, text: '账号数据还没更新过，交给 Hami 助手更新一次吧~', due: null };
+ const due = hamiAddMonthsKeepDay(last, 1);
+ const needRemind = hamiToday0() >= due;
+ return { needRemind: needRemind, due: due, text: needRemind ? '账号数据满一个月了，交给 Hami 助手更新一次~' : '' };
 }
 
 // 记录：今天洗了头
@@ -27867,10 +27929,10 @@ function renderCountdown() {
  }
  });
 
- // 3. 经期：没记录过→一直展示提醒；有记录→仅在「还没来、即将来的前3天(倒数3天)+倒数2/1天+当天」提醒；已来或正在来(inProgress)不再提醒
+ // 3. 经期：提前3天提醒；预测日过了还没记录「来了」就持续提醒；进行中第7天还没记「结束了」就问是否结束
  const periodRecords = store.periodRecords || [];
  if (periodRecords.length === 0) {
- // 没记录过任何经期：无法预测，一直展示提醒主人记录，便于后续自动预测
+ // 没记录过任何经期：一直提醒先记一次，便于后续自动预测
  alerts.push({
  icon: '',
  label: '记得记录经期哦~',
@@ -27881,16 +27943,28 @@ function renderCountdown() {
  });
  } else {
  const periodInfo = getNextPeriodInfo();
- // 已来/正在来→不提醒；只在「还没来、即将来的前3天」提醒（daysUntilStart 0~3 且非进行中）
- if (periodInfo && !periodInfo.inProgress && periodInfo.daysUntilStart >= 0 && periodInfo.daysUntilStart <= 3) {
+ if (periodInfo && periodInfo.inProgress) {
+ if (periodInfo.needEndRemind) {
+ alerts.push({
+ icon: '',
+ label: '经期第' + periodInfo.dayN + '天了，是否已经结束了？',
+ days: 0,
+ targetDate: todayDate,
+ kind: 'period',
+ hideDays: true
+ });
+ }
+ } else if (periodInfo && periodInfo.daysUntilStart <= 3) {
  const days = periodInfo.daysUntilStart;
- const txt = days === 0 ? '经期今天报到啦' : (days === 1 ? '经期明天来' : (days === 2 ? '经期后天来' : '经期快来了'));
+ const txt = days < 0 ? '经期还没记录来了，记得记一下~'
+ : (days === 0 ? '经期今天报到啦' : (days === 1 ? '经期明天来' : (days === 2 ? '经期后天来' : '经期快来了')));
  alerts.push({
  icon: '',
  label: txt,
- days: days,
- targetDate: periodInfo.date,
- kind: 'period'
+ days: Math.max(0, days),
+ targetDate: days < 0 ? todayDate : periodInfo.date,
+ kind: 'period',
+ hideDays: days < 0
  });
  }
  }
@@ -27906,19 +27980,6 @@ function renderCountdown() {
  hideDays: true
  });
  });
-
- // 5. 周一晚21点账号数据更新提醒，也走卡片轮播
- const now = new Date();
- if (now.getDay() === 1 && now.getHours() >= 21 && now.getHours() < 22) {
- alerts.push({
- icon: '',
- label: '周一提醒：去后台看一眼账号数据，报给小助理更新~',
- days: 0,
- targetDate: todayDate,
- kind: 'weekly',
- hideDays: true
- });
- }
 
  // 按紧迫度排序（days 小的更急）
  alerts.sort((a, b) => a.days - b.days);
@@ -28363,8 +28424,8 @@ try { renderReminder(); } catch(e) { console.log('renderReminder error:', e.mess
 try { renderQuotes(); } catch(e) { console.log('renderQuotes error:', e.message); }
 try { initSettingsPanel(); } catch(e) { console.log('initSettingsPanel error:', e.message); }
 try { checkCheckinAlerts(); } catch(e) { console.log('checkCheckinAlerts error:', e.message); }
+try { scheduleWeightReminder(); } catch(e) { console.log('scheduleWeightReminder error:', e.message); }
 try { requestNotifyPermission(); } catch(e) { console.log('requestNotifyPermission error:', e.message); }
-try { checkWeeklyUpdateAlert(); } catch(e) { console.log('checkWeeklyUpdateAlert error:', e.message); }
 // 页面初始化完成：此后云端拉到新数据，就可以安全地全量重渲了
  try { _hamiBootDone = true; } catch (e) {}
  // v363：启动真正完成后重测镜像比例（密码门/延迟渲染期间量到的是空壳扁条）+ 重算背景几何
