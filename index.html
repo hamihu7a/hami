@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-20-534"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-25-535"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -17812,26 +17812,26 @@ function renderIncome() {
 let _simDet = '';
 if (__simStatKey === 'mtotal') {
  const _rows = [];
- monthOrders.filter(o => o.status === 'done').forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: statCleanText(o.desc, '定制单'), a: '+' + fmtMoney(o.amount) }));
- ledgerCustomRows.forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statCleanText(r.note, '定制单(账本)'), a: '+' + fmtMoney(r.amount) }));
- monthBeauty.forEach(b => _rows.push({ fd: b.date || '', d: (b.date || '').slice(5), n: (statCleanText(b.note, '美化档')) + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
+ monthOrders.filter(o => o.status === 'done').forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: statDetLabel('定制单', o.desc, '定制单'), a: '+' + fmtMoney(o.amount), amt: Math.abs(parseFloat(o.amount) || 0) }));
+ ledgerCustomRows.forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statDetLabel('定制单', r.note, '定制单'), a: '+' + fmtMoney(r.amount), amt: Math.abs(parseFloat(r.amount) || 0) }));
+ monthBeauty.forEach(b => _rows.push({ fd: b.date || '', d: (b.date || '').slice(5), n: statDetLabel('美化档', b.note, '美化档') + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE), amt: Math.abs(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
  _rows.sort((x, y) => (y.fd || '').localeCompare(x.fd || ''));
  _simDet = statDetailRows('月总收入明细', _rows);
 } else if (__simStatKey === 'today') {
  const _rows = [];
- monthOrders.filter(o => o.date === today).forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: (statCleanText(o.desc, '定制单')) + (o.status === 'done' ? '' : '（未交付）'), a: '+' + fmtMoney(parseFloat(o.amount) || 0) }));
- monthBeauty.filter(b => b.date === today).forEach(b => _rows.push({ fd: b.date || '', d: (b.date || '').slice(5), n: (statCleanText(b.note, '美化档')) + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
- ledgerCustomRows.filter(r => r.date === today).forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statCleanText(r.note, '定制单(账本)'), a: '+' + fmtMoney(r.amount) }));
+ monthOrders.filter(o => o.date === today).forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: statDetLabel('定制单', o.desc, '定制单') + (o.status === 'done' ? '' : '（未交付）'), a: '+' + fmtMoney(parseFloat(o.amount) || 0), amt: Math.abs(parseFloat(o.amount) || 0) }));
+ monthBeauty.filter(b => b.date === today).forEach(b => _rows.push({ fd: b.date || '', d: (b.date || '').slice(5), n: statDetLabel('美化档', b.note, '美化档') + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE), amt: Math.abs(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
+ ledgerCustomRows.filter(r => r.date === today).forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statDetLabel('定制单', r.note, '定制单'), a: '+' + fmtMoney(r.amount), amt: Math.abs(parseFloat(r.amount) || 0) }));
  _rows.sort((x, y) => (y.fd || '').localeCompare(x.fd || ''));
  _simDet = statDetailRows('今日收入明细', _rows);
 } else if (__simStatKey === 'custom') {
  const _rows = [];
- monthOrders.filter(o => o.status === 'done').forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: statCleanText(o.desc, '定制单'), a: '+' + fmtMoney(o.amount) }));
- ledgerCustomRows.forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statCleanText(r.note, '定制单(账本)'), a: '+' + fmtMoney(r.amount) }));
+ monthOrders.filter(o => o.status === 'done').forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: statDetLabel('定制单', o.desc, '定制单'), a: '+' + fmtMoney(o.amount), amt: Math.abs(parseFloat(o.amount) || 0) }));
+ ledgerCustomRows.forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statDetLabel('定制单', r.note, '定制单'), a: '+' + fmtMoney(r.amount), amt: Math.abs(parseFloat(r.amount) || 0) }));
  _rows.sort((x, y) => (y.fd || '').localeCompare(x.fd || ''));
  _simDet = statDetailRows('定制单收入明细', _rows);
 } else if (__simStatKey === 'beauty') {
- const _rows = monthBeauty.map(b => ({ fd: b.date || '', d: (b.date || '').slice(5), n: (statCleanText(b.note, '美化档')) + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
+ const _rows = monthBeauty.map(b => ({ fd: b.date || '', d: (b.date || '').slice(5), n: statDetLabel('美化档', b.note, '美化档') + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE), amt: Math.abs(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
  _rows.sort((x, y) => (y.fd || '').localeCompare(x.fd || ''));
  _simDet = statDetailRows('美化档收入明细', _rows);
 }
@@ -21249,7 +21249,7 @@ function catDetailRecords(type, catKey, month) {
  if (it.source === 'acc' && it.note === '模拟人生定制单收入') return; // 与统计口径一致，避免重复
  const c = getCategoryInfo(it.catKey, 'income');
  if (c.key !== catKey) return;
- out.push({ date: it.date || '', note: it.note || it.title || c.name, amount: parseFloat(it.amount) || 0 });
+ out.push({ date: it.date || '', note: it.note || it.title || c.name, amount: parseFloat(it.amount) || 0, catKey: it.catKey, catName: getCategoryInfo(it.catKey, 'income').name });
  });
  return out;
  }
@@ -21257,9 +21257,10 @@ function catDetailRecords(type, catKey, month) {
  if (r.type !== type || !mOk(r.date)) return;
  const c = getCategoryInfo(r.category, type);
  if (c.key !== catKey) return;
- out.push({ date: r.date || '', note: r.note || r.title || c.name, amount: parseFloat(r.amount) || 0, ts: r.ts || 0, time: r.time || '' });
+ out.push({ date: r.date || '', note: r.note || r.title || c.name, amount: parseFloat(r.amount) || 0, ts: r.ts || 0, time: r.time || '', catKey: r.category, catName: c.name });
  });
  out.sort(function (a, b) {
+ if (__statSort === 'amt') return (Number(b.amount) || 0) - (Number(a.amount) || 0);
  const d = (b.date || '').localeCompare(a.date || '');
  if (d !== 0) return d;
  return (b.ts || 0) - (a.ts || 0);
@@ -21269,6 +21270,7 @@ function catDetailRecords(type, catKey, month) {
 
 function openCatDetail(type, catKey) {
  type = (type === 'income') ? 'income' : 'expense';
+ __catDetailCtx = { type: type, catKey: catKey };
  const c = getCategoryInfo(catKey, type);
  const month = currentAccountMonth();
  const recs = catDetailRecords(type, catKey, month);
@@ -21284,7 +21286,7 @@ function openCatDetail(type, catKey) {
  const monthLabel = (month === 'all') ? '全部月份'
  : (month.slice(0, 4) + ' 年 ' + parseInt(month.slice(5, 7), 10) + ' 月');
  const sub = document.getElementById('cat-detail-sub');
- if (sub) sub.innerHTML = monthLabel + ' · ' + (isIncome ? '收入' : '支出') + ' · 共 <b>' + recs.length + '</b> 笔';
+ if (sub) sub.innerHTML = '<span>' + monthLabel + ' · ' + (isIncome ? '收入' : '支出') + ' · 共 <b>' + recs.length + '</b> 笔</span>' + statSortBar();
 
  const list = document.getElementById('cat-detail-list');
  if (list) {
@@ -21296,7 +21298,7 @@ function openCatDetail(type, catKey) {
  const dstr = (r.date || '').replace(/^\d{4}-/, '').replace(/-/g, '/');
  return '<div class="cd-row">'
  + '<span class="cd-date">' + (dstr || '—') + '</span>'
- + '<span class="cd-note">' + escHtml(r.note || c.name) + '</span>'
+ + '<span class="cd-note">' + escHtml(statDetLabel(r.catName || c.name, r.note, c.name)) + '</span>'
  + '<span class="cd-amt" style="color:' + mainColor + ';">' + sign + '¥' + fmtMoney(r.amount) + '</span>'
  + '</div>';
  }).join('');
@@ -21380,6 +21382,51 @@ function accIncomeGo(delta) {
 function accResetPages() { accountFlowPage = 0; accountTimelinePage = 0; accountExpensePage = 0; accountIncomePage = 0; }
 // ==================== v508：统计卡点开明细（财务4卡 + 副业4卡） ====================
 var __accStatKey = null, __simStatKey = null;
+// v535：明细排序切换（按时间 / 从多到少）＋「分类（备注）」显示
+var __statSort = 'time'; // 'time' | 'amt'
+var __catDetailCtx = null;
+function statSortToggle(mode) {
+ __statSort = (mode === 'amt') ? 'amt' : 'time';
+ try { renderAccount(); } catch (e) {}
+ try { renderIncome(); } catch (e) {}
+ if (__catDetailCtx) { try { openCatDetail(__catDetailCtx.type, __catDetailCtx.catKey); } catch (e) {} }
+}
+function statSortBar() {
+ return '<span class="sd-sort">'
+  + '<button type="button" class="sd-sort-btn' + (__statSort === 'time' ? ' active' : '') + '" onclick="statSortToggle(\'time\')">按时间</button>'
+  + '<button type="button" class="sd-sort-btn' + (__statSort === 'amt' ? ' active' : '') + '" onclick="statSortToggle(\'amt\')">从多到少</button>'
+  + '</span>';
+}
+function statSortRows(rows) {
+ return rows.slice().sort(function (a, b) {
+  if (__statSort === 'amt') return (Number(b.amt) || 0) - (Number(a.amt) || 0);
+  return (b.fd || '').localeCompare(a.fd || '');
+ });
+}
+function statCatNameOf(r, fallback) {
+ var key = r && r.category;
+ if (key) {
+  var ci = getCategoryInfo(key, r && r.type);
+  if (ci && ci.name && ci.name !== key) return ci.name;
+ }
+ var n = statCleanText(r && r.note, '');
+ if (n && /^[a-zA-Z][a-zA-Z0-9_]*$/.test(n)) {
+  var byKey = getCategoryInfo(n, r && r.type);
+  if (byKey && byKey.name && byKey.name !== n) return byKey.name;
+ }
+ return fallback || '记录';
+}
+function statDetLabel(primary, note, fallback) {
+ var p = statCleanText(primary, fallback || '记录');
+ var n = statCleanText(note, '');
+ n = n.replace(/[，,]\s*钱\s*$/, '').replace(/\s+钱\s*$/, '');
+ if (n && /^[a-zA-Z][a-zA-Z0-9_]*$/.test(n)) {
+  var byKey = getCategoryInfo(n, (fallback === '收入') ? 'income' : 'expense');
+  if (byKey && byKey.name && byKey.name !== n) n = byKey.name;
+ }
+ if (!n || n === p || n === fallback) return p;
+ return p + '（' + n + '）';
+}
 function accStatToggle(k) { __accStatKey = (__accStatKey === k) ? null : k; try { renderAccount(); } catch (e) {} }
 function simStatToggle(k) { __simStatKey = (__simStatKey === k) ? null : k; try { renderIncome(); } catch (e) {} }
  (function () {
@@ -21392,7 +21439,7 @@ function simStatToggle(k) { __simStatKey = (__simStatKey === k) ? null : k; try 
  if (__accStatKey == null && __simStatKey == null) return;
  if (e.detail > 0 && (Math.abs((e.clientX || 0) - _sdDownX) > 8 || Math.abs((e.clientY || 0) - _sdDownY) > 8)) return;
  var t = e.target;
- if (t && t.closest && t.closest('.stat-card,.stat-detail,#account-stats,#income-stats')) return;
+ if (t && t.closest && t.closest('.stat-card,.stat-detail,#account-stats,#income-stats,#cat-detail-modal')) return;
  var need = false;
  if (__accStatKey != null) { __accStatKey = null; need = true; }
  if (__simStatKey != null) { __simStatKey = null; need = true; }
@@ -21418,9 +21465,10 @@ function statDetName(r, fallback) {
  return (ci && ci.name && ci.name !== r.category) ? ci.name : (fallback || '记录');
 }
 function statDetailRows(title, rows) {
- var h = '<div class="stat-detail"><div class="sd-title">' + title + ' · ' + rows.length + ' 笔</div>';
- if (!rows.length) h += '<div class="sd-empty">本期暂无记录</div>';
- rows.forEach(function (r) {
+ var _sorted = statSortRows(rows);
+ var h = '<div class="stat-detail"><div class="sd-title"><span>' + title + ' · ' + rows.length + ' 笔</span>' + statSortBar() + '</div>';
+ if (!_sorted.length) h += '<div class="sd-empty">本期暂无记录</div>';
+ _sorted.forEach(function (r) {
  h += '<div class="sd-row"><span class="sd-d">' + escTodo(r.d) + '</span><span class="sd-n">' + escTodo(r.n) + '</span><span class="sd-a' + (r.out ? ' out' : '') + '">' + r.a + '</span></div>';
  });
  return h + '</div>';
@@ -21516,14 +21564,14 @@ function renderAccount() {
 let _detHtml = '';
 if (__accStatKey === 'inc') {
  const _rows = [];
- inMonth.filter(r => r.type === 'income' && r.category !== 'custom').forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statDetName(r, '收入'), a: '+' + fmtMoney(r.amount) })); // v508：排除账本定制单（下面 ledgerCustomAll 行列出）
- ordersAll.filter(o => o.status === 'done').forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: statCleanText(o.desc, '定制单'), a: '+' + fmtMoney(o.amount) }));
- ledgerCustomAll.forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statCleanText(r.note, '定制单(账本)'), a: '+' + fmtMoney(r.amount) }));
- beautyAll.forEach(b => _rows.push({ fd: b.date || '', d: (b.date || '').slice(5), n: (statCleanText(b.note, '美化档')) + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
+ inMonth.filter(r => r.type === 'income' && r.category !== 'custom').forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statDetLabel(statCatNameOf(r, '收入'), r.note, '收入'), a: '+' + fmtMoney(r.amount), amt: Math.abs(parseFloat(r.amount) || 0) })); // v508：排除账本定制单（下面 ledgerCustomAll 行列出）
+ ordersAll.filter(o => o.status === 'done').forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: statDetLabel('定制单', o.desc, '定制单'), a: '+' + fmtMoney(o.amount), amt: Math.abs(parseFloat(o.amount) || 0) }));
+ ledgerCustomAll.forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statDetLabel('定制单', r.note, '定制单'), a: '+' + fmtMoney(r.amount), amt: Math.abs(parseFloat(r.amount) || 0) }));
+ beautyAll.forEach(b => _rows.push({ fd: b.date || '', d: (b.date || '').slice(5), n: statDetLabel('美化档', b.note, '美化档') + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE), amt: Math.abs(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
  _rows.sort((x, y) => (y.fd || '').localeCompare(x.fd || ''));
  _detHtml = statDetailRows(periodLabel + '收入明细', _rows);
 } else if (__accStatKey === 'exp') {
- const _rows = inMonth.filter(r => r.type === 'expense').map(r => ({ fd: r.date || '', d: (r.date || '').slice(5), n: statDetName(r, '支出'), a: '−' + fmtMoney(r.amount), out: true }));
+ const _rows = inMonth.filter(r => r.type === 'expense').map(r => ({ fd: r.date || '', d: (r.date || '').slice(5), n: statDetLabel(statCatNameOf(r, '支出'), r.note, '支出'), a: '−' + fmtMoney(r.amount), amt: Math.abs(parseFloat(r.amount) || 0), out: true }));
  _rows.sort((x, y) => (y.fd || '').localeCompare(x.fd || ''));
  _detHtml = statDetailRows(periodLabel + '支出明细', _rows);
 } else if (__accStatKey === 'bal') {
@@ -21534,10 +21582,10 @@ if (__accStatKey === 'inc') {
  ]);
 } else if (__accStatKey === 'tinc') {
  const _rows = [];
- records.filter(r => r.date === _today && r.type === 'income' && r.category !== 'custom').forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statDetName(r, '收入'), a: '+' + fmtMoney(r.amount) })); // v508：排除账本定制单
- (store.customOrders || []).filter(o => o.date === _today && o.status === 'done').forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: statCleanText(o.desc, '定制单'), a: '+' + fmtMoney(o.amount) }));
- ledgerCustomIncomeRows(null).filter(r => r.date === _today).forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statCleanText(r.note, '定制单(账本)'), a: '+' + fmtMoney(r.amount) }));
- (store.beautyRecords || []).filter(b => b.date === _today).forEach(b => _rows.push({ fd: b.date || '', d: (b.date || '').slice(5), n: (statCleanText(b.note, '美化档')) + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
+ records.filter(r => r.date === _today && r.type === 'income' && r.category !== 'custom').forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statDetLabel(statCatNameOf(r, '收入'), r.note, '收入'), a: '+' + fmtMoney(r.amount), amt: Math.abs(parseFloat(r.amount) || 0) })); // v508：排除账本定制单
+ (store.customOrders || []).filter(o => o.date === _today && o.status === 'done').forEach(o => _rows.push({ fd: o.date || '', d: (o.date || '').slice(5), n: statDetLabel('定制单', o.desc, '定制单'), a: '+' + fmtMoney(o.amount), amt: Math.abs(parseFloat(o.amount) || 0) }));
+ ledgerCustomIncomeRows(null).filter(r => r.date === _today).forEach(r => _rows.push({ fd: r.date || '', d: (r.date || '').slice(5), n: statDetLabel('定制单', r.note, '定制单'), a: '+' + fmtMoney(r.amount), amt: Math.abs(parseFloat(r.amount) || 0) }));
+ (store.beautyRecords || []).filter(b => b.date === _today).forEach(b => _rows.push({ fd: b.date || '', d: (b.date || '').slice(5), n: statDetLabel('美化档', b.note, '美化档') + ' ' + b.count + '档', a: '+' + fmtMoney(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE), amt: Math.abs(parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE) }));
  _rows.sort((x, y) => (y.fd || '').localeCompare(x.fd || ''));
  _detHtml = statDetailRows('今日收入明细', _rows);
 }
@@ -30447,6 +30495,14 @@ button.pq-item.wait .pq-state,button.pq-item.off .pq-state{color:#B08A9C;backgro
 .stat-detail .sd-n { flex: 1 1 auto; min-width: 0; color: #5E4F55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stat-detail .sd-a { font-weight: 700; color: #7FA88C; flex-shrink: 0; }
 .stat-detail .sd-a.out { color: #C9849A; }
+/* v535：明细排序切换 + 分类（备注）完整显示不裁切 */
+.stat-detail .sd-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.sd-sort { display: inline-flex; gap: 4px; flex-shrink: 0; white-space: nowrap; }
+.sd-sort-btn { font-family: inherit; font-size: 11px; padding: 2px 8px; border-radius: 8px; border: 1px solid #F3D5E2; background: #fff; color: #B87C88; cursor: pointer; white-space: nowrap; }
+.sd-sort-btn.active { background: #FBE9EF; color: #8B4A62; border-color: #EFC0D2; font-weight: 700; }
+.stat-detail .sd-row, .cd-row { align-items: flex-start; }
+.stat-detail .sd-n, .cd-note { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.45; text-wrap: pretty; }
+.cd-sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 /* v511：两条增减靠右，覆盖 v478-2 的 margin-left:0 */
 body.theme-y2k .weight-cal-badge-updown,
 body.theme-y2k #home-weight-cal .weight-cal-badge-updown{margin-left:auto !important;}
