@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-25-535"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-25-536"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -14381,6 +14381,45 @@ function normalizeCnNumbers(text) {
  });
 }
 
+// v536：语音记账备注净化——只整理显示文字，不动账目数据、金额、分类或数据结构。
+// 清掉语音识别常见的开头数字/口误/语气词、残余动词、错序词，让历史与新记录都能读得明白。
+function polishVoiceNote(v) {
+ var s = (v == null) ? '' : String(v);
+ if (!s) return '';
+ s = s.replace(/[\u3000\u00a0]/g, ' ').replace(/\s+/g, ' ').trim();
+ s = s.replace(/^[\s,，。.、;；:：!！?？\-—~～]+/, '');
+ // 1) 开头游离数字碎片（只在紧接口语词时删，避免误伤「2支牙刷」这类正常备注）
+ s = s.replace(/^(?:[0Oo]{2,}|\d+(?:\.\d+)?)\s*(?=(?:就|然后|接着|又|再|买了|买|去|嗯|啊|哦|额|呃|了|那个|这个|就是|花|付|交|充|订))[\s,，、。.:：]*/, '');
+ // 2) 开头堆叠的语气词/连接词/残字
+ var lead = /^(?:嗯|啊|哦|诶|哎|额|呃|那个|这个|然后|接着|就是|就|了|啦|呀|嘛|咯|哈|滴|em|erm|oh|ah|嗯哼)[\s,，、。.:：!！?？\-—~～]*/i;
+ var prev;
+ for (var i = 0; i < 6; i++) { prev = s; s = s.replace(lead, '').trim(); if (s === prev) break; }
+ // 2.5) 开头「花了58」这类动词+金额碎片
+ s = s.replace(/^(?:就|然后|接着|又|再)?(?:花了|花|付了|付|交了|交)\s*\d+(?:\.\d+)?\s*(?:元|块|块钱)?\s*/, '');
+ // 3) 开头残余动作词（「买了马桶」→「马桶」、「去退货」→「退货」）
+ var act = /^(?:就|然后|接着|又|再)?(?:去买了|去买|买了个|买了|买|花了|花|付了|付|交了|交|订了|订|充了|充|去)[\s,，、。]*/;
+ for (var j = 0; j < 2; j++) { prev = s; s = s.replace(act, '').trim(); if (s === prev) break; }
+ s = s.replace(/^(?:的|了)\s*/, '');
+ // 4) 语音识别常见错序词纠正（按具体短语，不泛化改写）
+ var fixes = [
+  ['插的板面插头', '插线板、面板插头'],
+  ['板面插头', '面板插头'],
+  ['插的板', '插线板'],
+  ['插线板面', '插线板、面板']
+ ];
+ for (var k = 0; k < fixes.length; k++) s = s.split(fixes[k][0]).join(fixes[k][1]);
+ // 5) 重复叠字（ASR 常输出「000」「嗯嗯嗯」）
+ s = s.replace(/([\u4e00-\u9fa5])\1{2,}/g, '$1');
+ // 6) 尾部语气词（含语音断尾词）
+ s = s.replace(/(?:了|啦|呀|啊|呢|嘛|哦|哈|滴|嗯|诶|哎|额|呃|那个|这个|然后|就是|就|的钱|钱)[\s,，。.、;；:：!！?？\-—~～]*$/, '');
+ // 7) 特定口语逗号合并：「退货，运费」→「退货运费」
+ s = s.replace(/退货\s*[，,]\s*运费/g, '退货运费').replace(/运费\s*[，,]\s*退货/g, '退货运费');
+ s = s.replace(/^[\s,，。.、;；:：!！?？\-—~～¥￥]+|[\s,，。.、;；:：!！?？\-—~～¥￥]+$/g, '');
+ // 8) 纯金额/数字/日期/符号残留不当备注
+ s = s.replace(/^[\d.]+\s*(?:元|块|块钱|¥|￥)?\s*$/, '');
+ if (!/[A-Za-z\u4e00-\u9fa5]/.test(s)) return '';
+ return s;
+}
 // 清洗记账备注：去掉金额数字和日期词，只保留"买了啥/给谁"这类可读描述
 function cleanExpenseNote(raw, amt, dateToken) {
  if (!raw) return '';
@@ -14395,7 +14434,7 @@ function cleanExpenseNote(raw, amt, dateToken) {
  s = s.replace(/^(?:花|付|用|交|充|买|给|报销|送|随|包|抢|赊|借|缴|还|订|续费)\s*/, '');
  s = s.replace(/(?:了|啦|呀|啊|呢|嘛|哦|哈|滴|的|这|那)\s*$/g, '');
  s = s.replace(/\s+/g, ' ').trim();
- return s || raw.trim();
+ return polishVoiceNote(s || '');
 }
 
 // ============ 意图解析（纯函数，不直接写数据，便于测试与复用）============
@@ -21418,7 +21457,7 @@ function statCatNameOf(r, fallback) {
 }
 function statDetLabel(primary, note, fallback) {
  var p = statCleanText(primary, fallback || '记录');
- var n = statCleanText(note, '');
+ var n = polishVoiceNote(statCleanText(note, ''));
  n = n.replace(/[，,]\s*钱\s*$/, '').replace(/\s+钱\s*$/, '');
  if (n && /^[a-zA-Z][a-zA-Z0-9_]*$/.test(n)) {
   var byKey = getCategoryInfo(n, (fallback === '收入') ? 'income' : 'expense');
@@ -21453,7 +21492,7 @@ function statCleanText(v, fallback) {
  return s || fallback;
 }
 function statDetName(r, fallback) {
- var s = statCleanText(r && r.note, '');
+ var s = polishVoiceNote(statCleanText(r && r.note, ''));
  s = s.replace(/[，,]\s*钱\s*$/, '').replace(/\s+钱\s*$/, '');
  // 备注本身是英文分类 key（智能记账写入的），转成中文名，绝不露英文
  if (s && /^[a-zA-Z][a-zA-Z0-9_]*$/.test(s)) {
