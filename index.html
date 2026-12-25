@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-25-536"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-25-537"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -8856,6 +8856,28 @@ function hamiHistoryReset() {
 // v2026-10-27：存盘时给「本次真正改动的字段」盖字段级时间戳，供跨设备合并时标量「后者赢」判定。
 // 用 _hamiHistBaseline（上一次存盘后的快照）做差量比对，只给变化字段盖戳；未变化的字段时间戳不动，
 // 这样「本机没动过的字段」不会盖掉云端更晚的修改（避免并发编辑互相覆盖）。
+// v537：可支配余额 5 字段整组原子合并——组版本取 5 字段最大 _fieldTs，
+// 旧组绝不覆盖新组，杜绝「余额回滚 + 最后修改时间回滚」的半新半旧事故。
+var DEPOSIT_GROUP_FIELDS = [
+ 'depositBalance', 'depositLocked', 'depositLockedShown',
+ 'depositLockModifiedAt', 'depositLockNetSnapshot'
+];
+var _lastVerifiedDepositGroupTs = 0; // v537：上次回读云端校验通过的余额组版本
+function _hamiDepositGroupTs(s) {
+ var m = 0;
+ if (!s || !s._fieldTs || typeof s._fieldTs !== 'object') return m;
+ DEPOSIT_GROUP_FIELDS.forEach(function (k) {
+  var v = Number(s._fieldTs[k]) || 0;
+  if (v > m) m = v;
+ });
+ return m;
+}
+function _hamiStampDepositGroup() {
+ if (!store._fieldTs || typeof store._fieldTs !== 'object') store._fieldTs = {};
+ var t = Math.max(Date.now(), _hamiDepositGroupTs(store) + 1);
+ DEPOSIT_GROUP_FIELDS.forEach(function (k) { store._fieldTs[k] = t; });
+ return t;
+}
 function _stampFieldTs() {
  try {
  if (!store._fieldTs || typeof store._fieldTs !== 'object') store._fieldTs = {};
@@ -8866,13 +8888,13 @@ function _stampFieldTs() {
  if (!prev) {
  // 没有基线（首次存盘）：给所有字段盖戳（后续合并以实际存盘先后为准）
  keys.forEach(function (k) {
- if (k === '_fieldTs' || k === '_lastSavedAt') return;
+ if (k === '_fieldTs' || k === '_lastSavedAt' || DEPOSIT_GROUP_FIELDS.indexOf(k) >= 0) return; // v537：余额5字段只由 _hamiStampDepositGroup 显式盖戳
  if (store._fieldTs[k] == null) store._fieldTs[k] = now;
  });
  return;
  }
  keys.forEach(function (k) {
- if (k === '_fieldTs' || k === '_lastSavedAt') return;
+ if (k === '_fieldTs' || k === '_lastSavedAt' || DEPOSIT_GROUP_FIELDS.indexOf(k) >= 0) return; // v537：余额5字段不随普通保存虚高组版本
  let changed = true;
  try {
  if (k in prev) changed = JSON.stringify(prev[k]) !== JSON.stringify(store[k]);
@@ -11269,6 +11291,20 @@ function mergeStoreInto(local, remote) {
  /* patch-sync v3.4（v495）：userTodos 由 todos-v4 通道独占，原生云同步 hami-store
     的旧快照与删除墓碑一律不碰待办，否则权威 20 条会被墓碑剔成 15 条并反复闪烁。*/
  if (!remote || typeof remote !== 'object') return local;
+ // v537：可支配余额 5 字段整组原子合并（组版本后者赢，旧组不覆盖新组）
+ try {
+  var _lGT = _hamiDepositGroupTs(local), _rGT = _hamiDepositGroupTs(remote);
+  if (_rGT > _lGT) {
+   if (!local._fieldTs || typeof local._fieldTs !== 'object') local._fieldTs = {};
+   DEPOSIT_GROUP_FIELDS.forEach(function (k) {
+    if (k in remote) local[k] = remote[k];
+    local._fieldTs[k] = _rGT;
+   });
+  } else if (_rGT === _lGT && _lGT > 0) {
+   if (!local._fieldTs || typeof local._fieldTs !== 'object') local._fieldTs = {};
+   DEPOSIT_GROUP_FIELDS.forEach(function (k) { local._fieldTs[k] = _lGT; });
+  }
+ } catch (e) {}
  // v481：身材围度按日期并集（本地同日优先）；v483：按日期墓碑剔除，删除/改日期跨端不复活
  try {
   if (Array.isArray(remote.bodySizes) || Array.isArray(local.bodySizes)) {
@@ -11488,6 +11524,8 @@ function mergeStoreInto(local, remote) {
  if (k === '_lastSavedAt' || k === '__deleted' || k === '__revoked' || k === '__forceRecover'
  || k === 'weightJinFixV205' || k === 'weightUnitJinV1'
  || k === '_fieldTs'
+ || k === 'depositBalance' || k === 'depositLocked' || k === 'depositLockedShown'
+ || k === 'depositLockModifiedAt' || k === 'depositLockNetSnapshot'
  || k === 'weightSeedV1Applied' || k === 'screenshotSeedV1Applied' || k === 'tripSeedV1Applied'
  || k === '_toiletSeedPurgedV1' || k === 'migratedGradDesign' || k === 'userTodos') return; /* patch-sync v3.4 */
  const rv = remote[k];
@@ -12208,6 +12246,44 @@ async function pushNow() {
  upSha = got ? got.sha : null;
  }
  await _ghPut(ct, upSha, 'hami sync ' + new Date().toISOString());
+ // v537：余额改动推送后回读云端校验，发现冲突明确提示，绝不只显示「已同步」
+ try {
+  var _depTsNow = _hamiDepositGroupTs(store);
+  if (_depTsNow > (_lastVerifiedDepositGroupTs || 0)) {
+   var _chkGot = await _ghGet();
+   var _chkRemote = null;
+   if (_chkGot && _chkGot.content) {
+    try { _chkRemote = await decryptStore(_chkGot.content.replace(/\s+/g, ''), ''); }
+    catch (eC1) { try { _chkRemote = await decryptStore(_chkGot.content.replace(/\s+/g, ''), hamiSyncPassword); } catch (eC2) {} }
+   }
+   var _chkStore = _chkRemote && _chkRemote.store;
+   if (!_chkStore) {
+    var _m0 = '余额同步冲突：推送后回读云端失败，暂不能确认已同步，请刷新重试';
+    cloudStatus('⚠ ' + _m0, '#D89CB0');
+    try { syncBadgeShow('⚠ 余额同步冲突', false); } catch (eB) {}
+    try { hamiToast(_m0); } catch (eT) {}
+    try { _syncLogPush('push', false, '余额回读失败'); } catch (eL) {}
+    throw new Error(_m0);
+   }
+   var _chkRGT = _hamiDepositGroupTs(_chkStore);
+   var _conflict = (_chkRGT < _depTsNow)
+    || (String(_chkStore.depositLockedShown) !== String(store.depositLockedShown))
+    || (String(_chkStore.depositLockModifiedAt) !== String(store.depositLockModifiedAt));
+   if (_conflict) {
+    var _m1 = '余额同步冲突：云端仍是旧值（云端 ¥' + _chkStore.depositLockedShown + ' / 本机 ¥' + store.depositLockedShown + '），已停止标记「已同步」，请刷新重试';
+    cloudStatus('⚠ ' + _m1, '#D89CB0');
+    try { syncBadgeShow('⚠ 余额同步冲突', false); } catch (eB) {}
+    try { hamiToast(_m1); } catch (eT) {}
+    try { _syncLogPush('push', false, '余额回读冲突'); } catch (eL) {}
+    throw new Error(_m1);
+   }
+   _lastVerifiedDepositGroupTs = _depTsNow;
+  }
+ } catch (eVerify) {
+  if (eVerify && eVerify.message && String(eVerify.message).indexOf('余额同步冲突') === 0) throw eVerify;
+  cloudStatus('⚠ 余额同步待核实：推送成功但回读云端失败，请刷新确认', '#D89CB0');
+  try { hamiToast('余额同步待核实：请刷新确认余额是否上云'); } catch (eT) {}
+ }
  _lastSyncAt = Date.now(); _persistLastSync();
  _syncDirtyClear(); // v353：推送成功，清脟脟的"哪个板块多少条没同步"记录
  cloudStatus('️ 已同步到云端（' + new Date().toLocaleTimeString('zh-CN') + '）', '#8CBC9E');
@@ -17491,7 +17567,7 @@ function renderDepositTrend(curVal) {
     var prev = Array.isArray(store.depositHistory) ? store.depositHistory : [];
     var changed = (prev.length !== fullSeries.length) || fullSeries.some(function (s, i) { return !prev[i] || prev[i].ym !== s.ym || Math.abs((parseFloat(prev[i].v) || 0) - (parseFloat(s.v) || 0)) > 0.005; });
     store.depositHistory = fullSeries;
-    if (changed && typeof saveData === 'function') { try { saveData(); } catch (e) {} }
+    // v537：渲染函数只更新内存序列，绝不触发普通保存/云推送（防旧余额回滚）；由业务保存随 store 一起落盘
     var series = fullSeries.slice(-12);
     if (series.length === 0) { el.innerHTML = ''; return; }
     var vals = series.map(function (h) { return parseFloat(h.v) || 0; });
@@ -17737,12 +17813,16 @@ function saveDepositBalance() {
  }
  // v160 主人要求：手动改完后锁定——以主人填的数为准，不随账单增减；
  // 直到「记了新的账」（新增/修改/删除账目或定制单）时自动解锁，恢复「本金 + 账单」联动。
+ // v537：基线必须是修改前快照，绝不用已改过的数据作基线导致差量检测漏盖时间戳
+ _hamiHistBaseline = _hamiStoreSnap();
+ try { renderDepositTrend(v); } catch (e) {} // 只更新内存 depositHistory，不保存不推送
  const net = calcAccountNetForDeposit();
  store.depositBalance = v - net; // 反算本金：解锁瞬间数值不变，之后随账单浮动
  store.depositLocked = true; // 标记「主人手填的最终值」
  store.depositLockedShown = v; // 锁定期显示的值（就是主人填的这个数）
  store.depositLockModifiedAt = _nowLocalISO(); // v218：记下手动修改的最新时间，作为联动基准日
  store.depositLockNetSnapshot = calcAccountNetGated(store.depositLockModifiedAt); // v218：基准日当下门控净额，之后只按增量联动
+ _hamiStampDepositGroup(); // v537：5 字段显式写入同一组新 _fieldTs，不依赖差量检测
  try { saveData(); } catch (e) {}
  try { refreshDisposableDisplay(); } catch (e) {}
  if (editor) editor.style.display = 'none';
@@ -17770,6 +17850,7 @@ function unlockDepositBalance() {
  ? (calcAccountNetGated(store.depositLockModifiedAt) - (store.depositLockNetSnapshot != null ? store.depositLockNetSnapshot : 0))
  : 0;
  store.depositBalance = (showed + _gatedDelta) - calcAccountNetForDeposit();
+ _hamiStampDepositGroup(); // v537：解锁也升组版本，整组原子生效
  try { saveData(); } catch (e) {}
  try { refreshDisposableDisplay(); } catch (e) {}
  try { renderAccount(); } catch (e) {}
