@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-29-543"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-29-544"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -11306,6 +11306,7 @@ function mergeStoreInto(local, remote) {
   }
  } catch (e) {}
  try { migrateDepositLockV538(); } catch (e) {}
+ try { migrateDrinkSplitV544(); } catch (e) {} // v544：云端旧「饮料」记录并进来后立刻重新归类
  // v481：身材围度按日期并集（本地同日优先）；v483：按日期墓碑剔除，删除/改日期跨端不复活
  try {
   if (Array.isArray(remote.bodySizes) || Array.isArray(local.bodySizes)) {
@@ -14272,7 +14273,8 @@ const CATEGORY_ALIAS = {
  sibling: ['弟妹','妹妹','弟弟','家人','给家人','压岁钱','给妹妹','给弟弟','给外甥','给侄子','给娃','给小孩','外甥','侄子'],
  sanitary: ['卫生巾','姨妈巾','巾','经期','生理期','日用巾'],
  travel: ['旅游','旅行','出游','景点','机票','酒店','民宿','度假','行李','门票','跟团','攻略','行李箱'],
- drink: ['饮料','奶茶','咖啡','饮品','喝水','茶','果汁','啤酒','酒','酸奶','拿铁','果茶','可乐','雪碧','矿泉水','白酒','红酒','气泡水','椰汁'],
+ coffee: ['咖啡','拿铁','美式','浓缩','澳白','卡布奇诺','摩卡','手冲','冷萃','星巴克','瑞幸','manner','espresso','latte','americano','意式','黑咖','奶咖','玛奇朵','馥芮白','flat white','coffee'],
+ milk_tea: ['奶茶','饮料','饮品','喝水','茶','果汁','啤酒','酒','酸奶','果茶','可乐','雪碧','矿泉水','白酒','红酒','气泡水','椰汁','茶叶包','柠檬茶','蜜雪','喜茶','霸王茶姬','茶百道','沪上阿姨','古茗','一点点','珍珠','波霸','奶盖','冰茶','瓶装水','豆奶','养乐多'],
  snack: ['零食','薯片','薯','坚果','饼干','辣条','糖果','巧克力','瓜子','膨化','小吃','果冻','蜜饯','锅巴','海苔','奥利奥'],
  media_ad: ['自媒体','小红书','抖音','视频','博主','创作','拍摄','道具','灯光','补光灯','三脚架','相机配件','直播间','投流','推广费','推广','投放','薯条','加热','巨量','抖加','千川','拍摄场地','模特','提词器','运镜','剪辑','后期','自媒体设备','买粉','涨粉','自媒体投放','视频投放','抖音投放','小红书推广','投流费','推广费','自媒体广告','广告','广告费','广告投放','投广告','打广告','买广告','广告位','信息流广告','广告推广','投放广告','薯条推广','抖加投放','千川投放'],
  mahjong: ['打麻将','麻将','搓麻将','打牌','搓牌','牌局','麻将输','输麻将','麻将钱','输钱','麻将馆','棋牌','搓麻'],
@@ -20923,6 +20925,8 @@ function renderInspire() {
 // ==================== 记账（支出与总收入）- 全新版本 ====================
 // 22个支出分类的SVG图标库（参考图1/图2）
 const ICON_SVGS = {
+  coffee: '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M9 14 H25 V23 A6 6 0 0 1 19 29 H15 A6 6 0 0 1 9 23 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M25 16 H28 A3 3 0 0 1 28 22 H25" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 10 Q16 8 14 6 M19 10 Q21 8 19 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  bubbletea: '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M11 12 H25 L23 29 H13 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 12 H26" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 12 L24 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="24" r="1.6" fill="currentColor"/><circle cx="20" cy="25" r="1.6" fill="currentColor"/><circle cx="18" cy="20" r="1.4" fill="currentColor"/></svg>',
  egg: '<svg viewBox="0 0 36 36" aria-hidden="true"><ellipse cx="18" cy="20" rx="13" ry="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="22" cy="16" r="3.5" fill="#fff"/></svg>',
  bowl: '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 16 Q7 28 18 28 Q29 28 29 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 16 L31 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11 14 Q13 16 14 18 M25 14 Q23 16 22 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
  cart: '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M9 11 L13 11 L15.5 22 L26 22 L29 14 L14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="26" r="2" fill="#fff"/><circle cx="25" cy="26" r="2" fill="#fff"/></svg>',
@@ -20963,7 +20967,8 @@ const ICON_SVGS = {
 const EXPENSE_CATEGORIES = [
  { key: 'buy_vege', icon: 'bowl', name: '买菜', color: '#FF8FA3' },
  { key: 'food3meal', icon: 'egg', name: '三餐', color: '#FFB6C1' },
- { key: 'drink', icon: 'juice', name: '饮料', color: '#A5DEE4' },
+ { key: 'coffee', icon: 'coffee', name: '咖啡', color: '#C89B7B' },
+ { key: 'milk_tea', icon: 'bubbletea', name: '奶茶', color: '#E7B7CE' },
  { key: 'snack', icon: 'burger', name: '零食', color: '#FFAB91' },
  { key: 'beauty', icon: 'lip', name: '美妆', color: '#FFC4D6' },
  { key: 'skincare', icon: 'bottle', name: '护肤', color: '#DE9DB4' },
@@ -21021,6 +21026,29 @@ let accountIdx = 0;
 let addModalState = null;
 let addModalSaveAndContinue = false;
 
+// v544：饮料拆成「咖啡 / 奶茶」——按备注关键词把历史 drink 记录重新归类
+function hamiDrinkCatOfV544(r) {
+  var t = String((r && r.note) || '');
+  if (/咖啡|拿铁|美式|浓缩|澳白|卡布奇诺|摩卡|手冲|冷萃|星巴克|瑞幸|manner|espresso|latte|americano|意式|黑咖|奶咖|玛奇朵|馥芮白/i.test(t)) return 'coffee';
+  return 'milk_tea';
+}
+function migrateDrinkSplitV544() {
+  var arr = (typeof store !== 'undefined' && store && Array.isArray(store.accountRecords)) ? store.accountRecords : null;
+  if (!arr) return 0;
+  var n2 = 0, ts = Date.now();
+  arr.forEach(function (r) {
+    if (!r || r.category !== 'drink' || r.type === 'income') return;
+    r.category = hamiDrinkCatOfV544(r);
+    r._uts = ts; // 记录级时间戳：云端旧 drink 快照合并时不再覆盖回来
+    n2++;
+  });
+  if (n2) {
+    try { store._fieldTs = store._fieldTs || {}; store._fieldTs.accountRecords = ts; } catch (e) {}
+    try { store.__drinkSplitV544 = ts; } catch (e) {}
+  }
+  return n2;
+}
+
 function getCategoryInfo(key, type) {
  let cats;
  if (type === 'income') cats = INCOME_CATEGORIES;
@@ -21029,7 +21057,7 @@ function getCategoryInfo(key, type) {
  for (const c of cats) if (c.key === key) return c;
  // 旧数据兼容
  const oldMap = {
- food: 'food3meal', takeout: 'food3meal', snack: 'snack', drink: 'drink',
+ food: 'food3meal', takeout: 'food3meal', snack: 'snack', drink: 'milk_tea',
  transport: 'transport', home: 'home', digital: 'digital',
  fun: 'fun', other: 'social', clothing: 'clothing', medical: 'medical', study: 'study',
  cc_material: 'work', promotion: 'work'
@@ -28612,6 +28640,7 @@ ensureDefaults();
 autoDedupeImportantDates();
 try { hamiMediaHeal(true); } catch (e) {} // v502：自媒体数据开机自愈并延迟推云端
 try { migrateDepositLockV538(); } catch (e) {} // v538：旧锁定期快照一次性迁移，显示值零跳变
+try { migrateDrinkSplitV544(); } catch (e) {} // v544：历史饮料账目拆成咖啡 / 奶茶，随后 saveData 落盘推云
 saveData();
 
 // 打开网页：体重日历一律定位到「今天所在月」（像日历软件一样，打开即回到本月；
@@ -31947,4 +31976,282 @@ body.theme-y2k .desktop-hero.has-custom-bg {
   background-image: linear-gradient(to bottom, rgba(28,14,24,0) 0%, rgba(28,14,24,0.10) 45%, rgba(28,14,24,0.78) 100%) !important;
 }
 </style>
+<style id="hami-v544-datepicker-css">
+/* v544 全站精美日期选择器 · 终局样式（必须放在 </body> 前压过历史 !important） */
+#hamiDatePicker.hdp-mask {
+  position: fixed !important; inset: 0 !important; z-index: 99999 !important;
+  display: none !important; align-items: center !important; justify-content: center !important;
+  padding: 16px !important; box-sizing: border-box !important;
+  background: rgba(58, 32, 44, 0.36) !important;
+  -webkit-backdrop-filter: blur(4px) !important; backdrop-filter: blur(4px) !important;
+  font-family: inherit !important;
+}
+#hamiDatePicker.hdp-mask.show { display: flex !important; animation: hdpFade .18s ease both !important; }
+@keyframes hdpFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hdpPop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+#hamiDatePicker .hdp-card {
+  width: min(340px, 92vw) !important; box-sizing: border-box !important;
+  background: linear-gradient(160deg, #fffafd 0%, #ffffff 52%, #fff5f9 100%) !important;
+  border: 1px solid #F3D6E2 !important; border-radius: 22px !important;
+  box-shadow: 0 24px 60px rgba(180,100,135,.28), 0 4px 14px rgba(180,100,135,.12) !important;
+  padding: 16px 16px 14px !important; animation: hdpPop .22s cubic-bezier(.2,.9,.3,1.1) both !important;
+  max-height: 92vh !important; overflow-y: auto !important;
+}
+#hamiDatePicker .hdp-head { display: flex !important; align-items: flex-start !important; justify-content: space-between !important; gap: 8px !important; }
+#hamiDatePicker .hdp-title { font-size: 15px !important; font-weight: 800 !important; color: #5E4F55 !important; letter-spacing: .5px !important; }
+#hamiDatePicker .hdp-sub { font-size: 10.5px !important; font-weight: 600 !important; color: #B79AA8 !important; margin-top: 3px !important; }
+#hamiDatePicker .hdp-close {
+  flex: 0 0 auto !important; width: 28px !important; height: 28px !important; border-radius: 50% !important;
+  border: 1px solid #F3D6E2 !important; background: #FFF3F8 !important; color: #C9849A !important;
+  font-size: 18px !important; line-height: 1 !important; cursor: pointer !important; padding: 0 !important;
+}
+#hamiDatePicker .hdp-monthbar {
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  gap: 8px !important; margin: 14px 0 8px !important;
+}
+#hamiDatePicker .hdp-nav {
+  flex: 0 0 auto !important; width: 32px !important; height: 32px !important; border-radius: 11px !important;
+  border: 1px solid #F3D6E2 !important; background: #FFF7FA !important; color: #C9849A !important;
+  font-size: 19px !important; font-weight: 700 !important; line-height: 1 !important; cursor: pointer !important; padding: 0 !important;
+}
+#hamiDatePicker .hdp-nav:active, #hamiDatePicker .hdp-close:active { background: #F7DDE8 !important; transform: scale(.96) !important; }
+#hamiDatePicker .hdp-month {
+  flex: 1 1 auto !important; min-width: 0 !important; border: none !important; background: transparent !important;
+  color: #A8577C !important; font-size: 14px !important; font-weight: 800 !important; letter-spacing: .5px !important;
+  cursor: pointer !important; padding: 4px 0 !important; white-space: nowrap !important;
+}
+#hamiDatePicker .hdp-week {
+  display: grid !important; grid-template-columns: repeat(7, 1fr) !important; gap: 3px !important;
+  margin: 6px 0 4px !important; text-align: center !important;
+}
+#hamiDatePicker .hdp-week span { font-size: 10.5px !important; font-weight: 700 !important; color: #B79AA8 !important; }
+#hamiDatePicker .hdp-grid { display: grid !important; grid-template-columns: repeat(7, 1fr) !important; gap: 3px !important; }
+#hamiDatePicker .hdp-cell {
+  position: relative !important; height: 38px !important; border: none !important; background: transparent !important;
+  border-radius: 11px !important; color: #5E4F55 !important; font-size: 12.5px !important; font-weight: 700 !important;
+  cursor: pointer !important; padding: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important;
+}
+#hamiDatePicker .hdp-cell:hover { background: #FFF0F6 !important; }
+#hamiDatePicker .hdp-cell.out { color: #D8C6CE !important; font-weight: 600 !important; }
+#hamiDatePicker .hdp-cell.today { box-shadow: inset 0 0 0 1.5px #E9A8BE !important; color: #C07A96 !important; }
+#hamiDatePicker .hdp-cell.sel {
+  background: linear-gradient(145deg, #E9A8BE 0%, #D98CA9 100%) !important; color: #fff !important;
+  box-shadow: 0 4px 10px rgba(217,140,169,.38) !important; font-weight: 800 !important;
+}
+#hamiDatePicker .hdp-cell.sel.today { box-shadow: 0 4px 10px rgba(217,140,169,.38) !important; }
+#hamiDatePicker .hdp-dot {
+  position: absolute !important; bottom: 4px !important; left: 50% !important; transform: translateX(-50%) !important;
+  width: 3px !important; height: 3px !important; border-radius: 50% !important; background: #C9849A !important;
+}
+#hamiDatePicker .hdp-cell.sel .hdp-dot { background: #fff !important; }
+#hamiDatePicker .hdp-ympanel {
+  display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 7px !important;
+  margin: 6px 0 2px !important;
+}
+#hamiDatePicker .hdp-ymhead {
+  grid-column: 1 / -1 !important; display: flex !important; align-items: center !important; justify-content: space-between !important;
+  margin-bottom: 2px !important;
+}
+#hamiDatePicker .hdp-ymtitle { font-size: 13.5px !important; font-weight: 800 !important; color: #A8577C !important; }
+#hamiDatePicker .hdp-ymcell {
+  height: 40px !important; border-radius: 12px !important; border: 1px solid #F3D6E2 !important;
+  background: #FFF7FA !important; color: #8A6270 !important; font-size: 12px !important; font-weight: 700 !important;
+  cursor: pointer !important; padding: 0 !important;
+}
+#hamiDatePicker .hdp-ymcell.on { background: linear-gradient(145deg, #E9A8BE, #D98CA9) !important; color: #fff !important; border-color: transparent !important; }
+#hamiDatePicker .hdp-foot { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; margin-top: 12px !important; }
+#hamiDatePicker .hdp-fbtn {
+  position: relative !important; height: 36px !important; border-radius: 12px !important; font-size: 12.5px !important; font-weight: 800 !important;
+  cursor: pointer !important; padding: 0 !important; border: 1px solid transparent !important;
+}
+#hamiDatePicker .hdp-fbtn.hdp-ghost { background: #fff !important; border-color: #F3D6E2 !important; color: #B79AA8 !important; }
+#hamiDatePicker .hdp-fbtn.hdp-soft { background: #FFF0F6 !important; color: #C07A96 !important; }
+#hamiDatePicker .hdp-fbtn.hdp-primary { background: linear-gradient(145deg, #E9A8BE, #D98CA9) !important; color: #fff !important; box-shadow: 0 4px 12px rgba(217,140,169,.3) !important; }
+#hamiDatePicker .hdp-fbtn:active { transform: scale(.97) !important; }
+#hamiDatePicker .hdp-hidden { display: none !important; }
+input[type="date"]::-webkit-calendar-picker-indicator { opacity: .7 !important; cursor: pointer !important; }
+</style>
+<script id="hami-v544-datepicker-js">
+/* v544 全站精美日期选择器：统一接管所有 input[type=date]，保持原有 value / onchange 逻辑不变 */
+(function () {
+  var WK = ['日', '一', '二', '三', '四', '五', '六'];
+  var MON = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+  var ST = { input: null, y: 0, m: 0, sel: '', mode: 'day' };
+  var mask = null;
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(y, m, d) { return y + '-' + pad(m) + '-' + pad(d); }
+  function todayStr() {
+    var d = new Date();
+    return iso(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  }
+  function parse(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+    if (!m) return null;
+    return { y: +m[1], m: +m[2], d: +m[3] };
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  function recordDays() {
+    var set = {};
+    try {
+      var arr = (typeof store !== 'undefined' && store && store.accountRecords) || [];
+      for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].date) set[arr[i].date] = 1;
+    } catch (e) {}
+    return set;
+  }
+
+  function build() {
+    mask = document.createElement('div');
+    mask.id = 'hamiDatePicker';
+    mask.className = 'hdp-mask';
+    mask.innerHTML =
+      '<div class="hdp-card" role="dialog" aria-label="选择日期">' +
+        '<div class="hdp-head">' +
+          '<div><div class="hdp-title">选择日期</div><div class="hdp-sub">选一个记得清清楚楚的日子</div></div>' +
+          '<button type="button" class="hdp-close" data-act="close" aria-label="关闭">×</button>' +
+        '</div>' +
+        '<div class="hdp-monthbar">' +
+          '<button type="button" class="hdp-nav" data-act="prev" aria-label="上个月">‹</button>' +
+          '<button type="button" class="hdp-month" data-act="ym" title="点这里快速跳年月"></button>' +
+          '<button type="button" class="hdp-nav" data-act="next" aria-label="下个月">›</button>' +
+        '</div>' +
+        '<div class="hdp-week">' + WK.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>' +
+        '<div class="hdp-grid"></div>' +
+        '<div class="hdp-ympanel hdp-hidden"></div>' +
+        '<div class="hdp-foot">' +
+          '<button type="button" class="hdp-fbtn hdp-ghost" data-act="clear">清除</button>' +
+          '<button type="button" class="hdp-fbtn hdp-soft" data-act="today">今天</button>' +
+          '<button type="button" class="hdp-fbtn hdp-primary" data-act="ok">完成</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(mask);
+    mask.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!b && e.target !== mask) {
+        var cell = e.target.closest ? e.target.closest('.hdp-cell[data-d]') : null;
+        if (cell) { commit(cell.getAttribute('data-d')); return; }
+        return;
+      }
+      if (!b) { close(); return; }
+      var act = b.getAttribute('data-act');
+      if (act === 'close') close();
+      else if (act === 'ok') close();
+      else if (act === 'clear') commit('');
+      else if (act === 'today') commit(todayStr());
+      else if (act === 'prev' || act === 'next') {
+        var d = act === 'prev' ? -1 : 1;
+        ST.m += d;
+        if (ST.m < 1) { ST.m = 12; ST.y--; }
+        if (ST.m > 12) { ST.m = 1; ST.y++; }
+        render();
+      } else if (act === 'ym') {
+        ST.mode = ST.mode === 'day' ? 'ym' : 'day';
+        render();
+      } else if (act === 'yprev' || act === 'ynext') {
+        ST.y += (act === 'yprev' ? -1 : 1);
+        render();
+      } else if (act === 'pickmonth') {
+        ST.m = Number(b.getAttribute('data-m'));
+        ST.mode = 'day';
+        render();
+      }
+    });
+  }
+
+  function render() {
+    if (!mask) return;
+    var q = function (s) { return mask.querySelector(s); };
+    q('.hdp-month').textContent = ST.y + ' 年 ' + pad(ST.m) + ' 月' + (ST.mode === 'ym' ? ' · 选月份' : '');
+    var grid = q('.hdp-grid'), ym = q('.hdp-ympanel'), week = q('.hdp-week');
+    if (ST.mode === 'ym') {
+      grid.classList.add('hdp-hidden');
+      week.classList.add('hdp-hidden');
+      ym.classList.remove('hdp-hidden');
+      var h = '<div class="hdp-ymhead"><button type="button" class="hdp-nav" data-act="yprev" aria-label="上一年">‹</button>'
+        + '<span class="hdp-ymtitle">' + ST.y + ' 年</span>'
+        + '<button type="button" class="hdp-nav" data-act="ynext" aria-label="下一年">›</button></div>';
+      for (var i = 1; i <= 12; i++) {
+        var on = (i === ST.m) ? ' on' : '';
+        h += '<button type="button" class="hdp-ymcell' + on + '" data-act="pickmonth" data-m="' + i + '">' + MON[i - 1] + '</button>';
+      }
+      ym.innerHTML = h;
+      return;
+    }
+    grid.classList.remove('hdp-hidden');
+    week.classList.remove('hdp-hidden');
+    ym.classList.add('hdp-hidden');
+    var first = new Date(ST.y, ST.m - 1, 1);
+    var start = new Date(ST.y, ST.m - 1, 1 - first.getDay());
+    var tstr = todayStr(), dots = recordDays();
+    var html = '';
+    for (var k = 0; k < 42; k++) {
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + k);
+      var s = iso(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      var out = d.getMonth() + 1 !== ST.m;
+      var cls = 'hdp-cell' + (out ? ' out' : '') + (s === ST.sel ? ' sel' : '') + (s === tstr ? ' today' : '');
+      html += '<button type="button" class="' + cls + '" data-d="' + s + '"><span>' + d.getDate() + '</span>'
+        + (dots[s] ? '<i class="hdp-dot"></i>' : '') + '</button>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function open(inp) {
+    if (!mask) build();
+    ST.input = inp;
+    ST.sel = inp.value || '';
+    var p = parse(ST.sel) || parse(todayStr());
+    ST.y = p.y; ST.m = p.m; ST.mode = 'day';
+    render();
+    mask.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  function close() {
+    if (!mask) return;
+    mask.classList.remove('show');
+    document.body.style.overflow = '';
+    ST.input = null;
+  }
+  function commit(v) {
+    var inp = ST.input;
+    if (inp) {
+      try { inp.value = v; } catch (e) {}
+      try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+      try { inp.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+      try { inp.blur(); } catch (e) {}
+    }
+    close();
+  }
+
+  function isDateInput(t) {
+    if (!t || t.nodeType !== 1) return false;
+    if (t.closest && t.closest('#hamiDatePicker')) return false;
+    return t.tagName === 'INPUT' && t.type === 'date';
+  }
+  function onDown(e) {
+    var t = e.target;
+    if (!isDateInput(t)) return;
+    e.preventDefault();
+    open(t);
+  }
+  document.addEventListener('mousedown', onDown, true);
+  document.addEventListener('touchstart', function (e) {
+    var t = e.target;
+    if (!isDateInput(t)) return;
+    e.preventDefault();
+    open(t);
+  }, { capture: true, passive: false });
+  document.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (!isDateInput(t)) return;
+    try { t.blur(); } catch (err) {}
+    open(t);
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && mask && mask.classList.contains('show')) { e.preventDefault(); close(); }
+  }, true);
+
+  window.hamiOpenDatePicker = open;
+})();
+</script>
 </body></html>
