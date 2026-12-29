@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-29-538"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-29-539"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -8551,6 +8551,8 @@ const WEEKLY_GOAL = 6; // 每周健身目标天数
 // ==================== 数据 ====================
 let store = {
  injectionRecords: [], // v529 打针记录 v533扩展 {id, drug:身体补剂, dose, date, site, nextDate, shotIndex:第几针, penTotal:本支总针数默认4, weight:当天体重斤可空, note:备注(不适/下次部位建议)}
+ injectionChanges: [], // v539 每针身体变化 {id, date, shotNo, dose, level, tags:[], weight, note, ts, _uts}
+ injectionPlan: {}, // v539 替尔泊肽方案参数 {startDate, intervalDays, stepWeeks, penTotal}
  moodNotes: [], // v468 心境便签 { id,text,cat,paper,ts,fav }——随 store 全量云同步
  weightToilet: [], // v474 体重日历独立如厕打卡（称前/称后）
  _lastSavedAt: 0, // 本地保存时间戳，用于与 IndexedDB 备份比较新旧
@@ -11332,6 +11334,18 @@ function mergeStoreInto(local, remote) {
     if (r && r.id && !_m[r.id]) _m[r.id] = r;
    });
    local.injectionRecords = Object.keys(_m).map(function (k) { return _m[k]; });
+  }
+ } catch (e) {}
+ // v539：身体变化记录同样按 id 并集，避免整表覆盖丢记录
+ try {
+  if (Array.isArray(remote.injectionChanges) || Array.isArray(local.injectionChanges)) {
+   const _a2 = Array.isArray(local.injectionChanges) ? local.injectionChanges : [];
+   const _m2 = {};
+   _a2.forEach(function (r) { if (r && r.id) _m2[r.id] = r; });
+   (Array.isArray(remote.injectionChanges) ? remote.injectionChanges : []).forEach(function (r) {
+    if (r && r.id && !_m2[r.id]) _m2[r.id] = r;
+   });
+   local.injectionChanges = Object.keys(_m2).map(function (k) { return _m2[k]; });
   }
  } catch (e) {}
  // v199：云端若仍是「公斤」口径（没有体重单位哨兵），先 ×2 换算成斤再合并，
@@ -15230,8 +15244,8 @@ if (p.height != null) store.height = p.height; // v500 身高随存档/云同步
  // 会把云端真实数据顶掉，于是打卡怎么点都回到从前。
  // 修法：统一按类型校验后整块恢复，以后新加模块只需往这张表里加一行。
  var _RESTORE_ARR = ['moodNotes', 'planHabits', 'planGoals', 'planSkills', 'growthLogs', 'bodyRecords', 'bodySizes',
- 'benchmarkNotes', 'publishSchedule', 'accountDeleted', 'weightToilet', 'injectionRecords'];
- var _RESTORE_OBJ = ['studyPlan'];
+ 'benchmarkNotes', 'publishSchedule', 'accountDeleted', 'weightToilet', 'injectionRecords', 'injectionChanges'];
+var _RESTORE_OBJ = ['studyPlan', 'injectionPlan'];
  _RESTORE_ARR.forEach(function (k) {
  if (Array.isArray(p[k])) store[k] = p[k];
  });
@@ -28775,6 +28789,8 @@ var HAMI_FIELDS = {
   weightRecords:  '体重 {date:YYYY-MM-DD, weight:斤, after?:0|1, note?:文字}',
   periodRecords:  '经期 {start:YYYY-MM-DD, end?:YYYY-MM-DD, ...}',
   injectionRecords:'打针 {id, drug:身体补剂, dose:剂量, date:YYYY-MM-DD, site:部位, nextDate:YYYY-MM-DD, shotIndex:第几针数字, penTotal:本支总针数默认4, weight:当天体重斤可空, note?:备注(不适反应/下次部位建议)}',
+  injectionChanges:'打针后身体变化 {id, date:YYYY-MM-DD, shotNo?:第几针, dose?:剂量, level:none|mild|moderate|severe, tags?:症状标签数组, weight?:当天体重斤, note?:感受}',
+  injectionPlan:'打针方案 {startDate?:首针日, intervalDays?:间隔天数默认7, stepWeeks?:每档周数默认4, penTotal?:每支针数默认4}',
   moodNotes:      '心境便签 {id, text, cat, paper, ts, fav}',
   growthLogs:     '成长记录 {id, date, text, cat?, minutes?}',
   userTodos:      '待办 {date, text, done}',
@@ -30851,18 +30867,15 @@ window.renderFinanceAnalysis = function (month) {
  }
  el.innerHTML = html;
 };
-</script><script id="hami-v529-injection-js">
+</script><script id="hami-v539-injection-js">
 (function () {
-  // v533：统一按「身体补剂」记录；新增 shotIndex / penTotal / weight；顶部 4 个小框 + 历史卡片分行
+  // v539：替尔泊肽（减重针）专属管理面板
+  // 保留 store.injectionRecords 字段与云同步协议，新增 injectionChanges（每针身体变化）与 injectionPlan（方案参数）
+  var ROOT_ID = 'inj-v539-root';
   var panel = document.createElement('div');
   panel.id = 'panel-injection';
   panel.className = 'panel';
-  panel.innerHTML = ''
-    + '<div class="tip-box"><b>使用说明</b>：统一按「身体补剂」记录。记一针会自动算好第几针、下次日期和当天体重，你只需确认部位和备注；不适反应、下次部位建议都写在备注里。</div>'
-    + '<div id="inj-buy-tip" class="inj-buy-tip"></div>'
-    + '<div class="stats-grid" id="injection-stats"></div>'
-    + '<div class="card"><div class="card-title"><span class="ct-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4"/><path d="M15 5l4 4-9 9-4 1 1-4z"/><path d="M6 18l-3 3"/></svg></span> 打针记录<button class="row-add" type="button" onclick="injOpenModal()">记一针</button></div>'
-    + '<div id="injection-list"></div></div>';
+  panel.innerHTML = '<div id="' + ROOT_ID + '"></div>';
   function mount() {
     var main = document.querySelector('.main');
     var mask = document.getElementById('panel-mask');
@@ -30875,81 +30888,182 @@ window.renderFinanceAnalysis = function (month) {
   else mount();
 
   var css = document.createElement('style');
-  css.textContent = ''
-    + '#panel-injection .card{padding:12px 14px;}'
-    + '#panel-injection .row-add{float:right;font-size:12px;padding:5px 11px;border:none;border-radius:9px;background:#DE9DB4;color:#fff;cursor:pointer;font-family:inherit;}'
-    + '#injection-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px;}'
-    + '#injection-stats .stat-card{padding:10px 11px;border-radius:13px;background:rgba(255,255,255,.9);border:1px solid #F6E2EA;min-width:0;}'
-    + '#injection-stats .stat-card .label{font-size:11.5px;color:#A0919A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}'
-    + '#injection-stats .stat-card .value{font-size:19px;font-weight:800;color:#5E4F55;line-height:1.35;white-space:nowrap;}'
-    + '#injection-stats .stat-card .sub{font-size:11px;color:#B9A6B0;line-height:1.5;}'
-    + '#injection-stats .stat-card.due .value{color:#C9849A;}'
-    + '.inj-buy-tip{display:none;margin-bottom:10px;padding:9px 12px;border-radius:11px;background:#FDEEF4;border:1px solid #F2C4D4;color:#B87C88;font-size:12.5px;font-weight:700;line-height:1.5;}'
-    + '.inj-card{position:relative;padding:11px 12px;padding-bottom:10px;border:1px solid #F6E2EA;border-radius:12px;margin-bottom:9px;background:rgba(255,255,255,.86);}'
-    + '.inj-card .inj-l1{font-size:14px;font-weight:800;color:#5E4F55;line-height:1.4;white-space:nowrap;}'
-    + '.inj-card .inj-l1 .idx{color:#C9849A;}'
-    + '.inj-card .inj-l2{font-size:12.5px;color:#8E7F86;line-height:1.6;margin-top:3px;}'
-    + '.inj-card .inj-l3{font-size:12.5px;color:#B87C88;line-height:1.6;margin-top:2px;padding-right:38px;}'
-    + '.inj-card .inj-note{font-size:11px;color:#A0919A;line-height:1.55;margin-top:4px;word-break:break-all;padding-right:38px;}'
-    + '.inj-card .inj-del{position:absolute;right:8px;bottom:8px;font-size:10px;padding:3px 7px;border:none;border-radius:7px;background:#FBE9EF;color:#C9849A;cursor:pointer;font-family:inherit;}'
-    + '.inj-empty{font-size:12.5px;color:#B9A6B0;text-align:center;padding:14px 0;}'
-    + '#inj-modal{position:fixed;inset:0;z-index:100300;display:none;align-items:center;justify-content:center;background:rgba(94,79,85,.3);}'
-    + '#inj-modal .card{width:min(92vw,420px);box-sizing:border-box;background:#fff;border-radius:18px;padding:20px 20px 18px;box-shadow:0 14px 40px rgba(94,79,85,.18);}'
-    + '#inj-modal .card-title{font-size:16px;font-weight:800;color:#5E4F55;margin-bottom:10px;}'
-    + '#inj-modal .inj-auto{font-size:11.5px;color:#A0919A;background:#FDF4F7;border-radius:9px;padding:8px 10px;margin:8px 0;line-height:1.65;}'
-    + '#inj-modal .inj-auto b{color:#C9849A;}'
-    + '#inj-modal label{display:block;font-size:12px;color:#8E7F86;margin:8px 0 3px;}'
-    + '#inj-modal input{width:100%;box-sizing:border-box;padding:10px 11px;font-size:14px;border:1.5px solid #F0DDE7;border-radius:10px;outline:none;font-family:inherit;color:#5E4F55;}'
-    + '#inj-modal .btn-row{display:flex;gap:9px;margin-top:16px;}'
-    + '#inj-modal .btn-row button{flex:1;padding:11px 0;font-size:14px;font-weight:700;border:none;border-radius:10px;cursor:pointer;font-family:inherit;}'
-    + '#inj-modal .btn-save{background:#DE9DB4;color:#fff;}'
-    + '#inj-modal .btn-cancel{background:#F6EAF0;color:#8E7F86;}';
+  css.id = 'inj-v539-css';
+  css.textContent = [
+    '#panel-injection{padding:2px 0 14px;color:#5a3a48;}',
+    '#panel-injection .card:hover{transform:none;}',
+    '#inj-v539-root{display:flex;flex-direction:column;gap:10px;}',
+    '#inj-v539-root *{box-sizing:border-box;}',
+    '.inj5-hero{position:relative;overflow:hidden;border-radius:20px;padding:16px 16px 14px;background:linear-gradient(135deg,#fff3f7 0%,#ffe8f0 52%,#fde3ea 100%);border:1px solid #f5cfdd;box-shadow:0 4px 18px rgba(216,156,176,.13);}',
+    '.inj5-hero:after{content:"";position:absolute;right:-28px;top:-38px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.72),rgba(255,255,255,0) 70%);pointer-events:none;}',
+    '.inj5-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;position:relative;z-index:1;}',
+    '.inj5-hero h2{margin:0;font-size:18px;font-weight:800;color:#7a4056;letter-spacing:.5px;display:flex;align-items:center;gap:7px;}',
+    '.inj5-hero h2 .inj5-ico{width:26px;height:26px;border-radius:9px;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:#d486a0;box-shadow:0 2px 6px rgba(216,156,176,.18);flex:none;}',
+    '.inj5-hero h2 .inj5-ico svg{width:16px;height:16px;}',
+    '.inj5-hero-sub{margin:5px 0 0;font-size:11.5px;color:#a57487;line-height:1.55;}',
+    '.inj5-hero-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none;}',
+    '.inj5-btn{border:none;border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;transition:transform .15s,filter .15s;display:inline-flex;align-items:center;gap:4px;}',
+    '.inj5-btn:active{transform:scale(.97);}',
+    '.inj5-btn-main{background:linear-gradient(135deg,#df8fab,#d27c9b);color:#fff;box-shadow:0 3px 9px rgba(210,124,155,.28);}',
+    '.inj5-btn-soft{background:#fff;color:#a35f79;border:1px solid #f2cddb;}',
+    '.inj5-btn-ghost{background:rgba(255,255,255,.65);color:#9c7082;border:1px solid #f2d6e1;}',
+    '.inj5-stage{margin-top:12px;position:relative;z-index:1;background:rgba(255,255,255,.78);border:1px solid #f6dce6;border-radius:14px;padding:9px 11px;}',
+    '.inj5-stage-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#8b5c6f;flex-wrap:wrap;}',
+    '.inj5-stage-top b{color:#7a4056;font-weight:800;}',
+    '.inj5-stage-bar{height:7px;border-radius:99px;background:#f8e5ec;overflow:hidden;margin-top:7px;}',
+    '.inj5-stage-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#f0b3c6,#d988a6);transition:width .35s;}',
+    '.inj5-stage-meta{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:#b18b99;margin-top:5px;}',
+    '.inj5-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}',
+    '.inj5-kpi{background:rgba(255,255,255,.92);border:1px solid #f5e0e8;border-radius:16px;padding:11px 12px;box-shadow:0 2px 10px rgba(216,156,176,.08);min-width:0;position:relative;overflow:hidden;}',
+    '.inj5-kpi:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:#ecc2d1;}',
+    '.inj5-kpi.due:before{background:#e39b75;}',
+    '.inj5-kpi.good:before{background:#72b79a;}',
+    '.inj5-kpi .k-lab{font-size:11px;color:#a88995;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.inj5-kpi .k-val{font-size:21px;font-weight:800;color:#6c4354;line-height:1.3;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.inj5-kpi .k-val small{font-size:12px;font-weight:700;color:#a17487;margin-left:2px;}',
+    '.inj5-kpi.due .k-val{color:#d4825f;}',
+    '.inj5-kpi.good .k-val{color:#4c9b7c;}',
+    '.inj5-kpi .k-sub{font-size:10.5px;color:#b295a1;line-height:1.45;margin-top:3px;}',
+    '.inj5-card{background:rgba(255,255,255,.92);border:1px solid #f5e0e8;border-radius:18px;padding:13px 14px;box-shadow:0 2px 10px rgba(216,156,176,.07);min-width:0;}',
+    '.inj5-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;}',
+    '.inj5-card-title{font-size:14px;font-weight:800;color:#7a4056;display:flex;align-items:center;gap:6px;}',
+    '.inj5-card-title .inj5-dot{width:7px;height:7px;border-radius:50%;background:#df9db5;display:inline-block;}',
+    '.inj5-range{font-size:11px;color:#a57487;background:#fdf1f6;border:1px solid #f6dce6;border-radius:99px;padding:3px 9px;font-weight:600;}',
+    '.inj5-wsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px;}',
+    '.inj5-wbox{background:#fff8fb;border:1px solid #f7e4ec;border-radius:12px;padding:8px 10px;text-align:center;min-width:0;}',
+    '.inj5-wbox .wl{font-size:10.5px;color:#a88995;font-weight:600;}',
+    '.inj5-wbox .wv{font-size:19px;font-weight:800;color:#6c4354;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap;}',
+    '.inj5-wbox .wv small{font-size:11px;font-weight:700;color:#a17487;margin-left:2px;}',
+    '.inj5-wbox .wv.down{color:#4c9b7c;}',
+    '.inj5-wbox .wv.up{color:#d4825f;}',
+    '.inj5-wbox .ws{font-size:10px;color:#b295a1;line-height:1.4;}',
+    '.inj5-chart-wrap{position:relative;width:100%;max-width:680px;margin:0 auto;background:linear-gradient(180deg,#fffafc,#fff);border:1px solid #f7e9ef;border-radius:14px;padding:8px 6px 4px;}',
+    '.inj5-chart-wrap svg{display:block;width:100%;height:auto;touch-action:pan-y;}',
+    '.inj5-chart-hint{font-size:10.5px;color:#a88995;line-height:1.55;margin-top:6px;padding:6px 9px;background:#fdf5f8;border-radius:9px;}',
+    '.inj5-chart-tip{font-size:11.5px;font-weight:700;color:#8a5369;background:#fff0f5;border:1px solid #f5d6e2;border-radius:9px;padding:5px 9px;margin-top:6px;text-align:center;min-height:27px;}',
+    '.inj5-goal{margin-top:9px;}',
+    '.inj5-goal-top{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#9c7585;margin-bottom:5px;flex-wrap:wrap;}',
+    '.inj5-goal-top b{color:#6c4354;}',
+    '.inj5-goal-bar{height:8px;border-radius:99px;background:#f8e5ec;overflow:hidden;}',
+    '.inj5-goal-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#9cd7bc,#5cb393);}',
+    '.inj5-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;}',
+    '.inj5-step{position:relative;background:#fdf8fa;border:1px solid #f3e2e9;border-radius:12px;padding:8px 6px;text-align:center;min-width:0;}',
+    '.inj5-step .sd{font-size:15px;font-weight:800;color:#a28993;font-variant-numeric:tabular-nums;}',
+    '.inj5-step .sw{font-size:10px;color:#b79aa5;margin-top:1px;}',
+    '.inj5-step .sdate{font-size:10px;color:#b79aa5;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.inj5-step .stag{display:inline-block;margin-top:5px;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:99px;background:#f3e8ed;color:#b0949f;}',
+    '.inj5-step.done{background:#f4fbf7;border-color:#d8eee2;}',
+    '.inj5-step.done .sd{color:#4c9b7c;}',
+    '.inj5-step.done .stag{background:#e0f3e9;color:#4c9b7c;}',
+    '.inj5-step.cur{background:linear-gradient(160deg,#fff0f5,#ffe3ec);border-color:#eaaac0;box-shadow:0 3px 10px rgba(216,156,176,.16);}',
+    '.inj5-step.cur .sd{color:#7a4056;}',
+    '.inj5-step.cur .sw,.inj5-step.cur .sdate{color:#a56d82;}',
+    '.inj5-step.cur .stag{background:#df8fab;color:#fff;}',
+    '.inj5-note{font-size:10.5px;color:#a88995;line-height:1.6;margin-top:8px;}',
+    '.inj5-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}',
+    '.inj5-tab{border:1px solid #f2d9e3;background:#fff8fb;color:#a57487;border-radius:99px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;}',
+    '.inj5-tab.active{background:#df8fab;color:#fff;border-color:#df8fab;}',
+    '.inj5-chg{position:relative;background:#fffafd;border:1px solid #f5e2eb;border-radius:13px;padding:9px 11px;margin-bottom:8px;}',
+    '.inj5-chg-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}',
+    '.inj5-chg-date{font-size:12.5px;font-weight:800;color:#7a4056;}',
+    '.inj5-chg-date span{font-size:10.5px;font-weight:600;color:#b18b99;margin-left:5px;}',
+    '.inj5-lv{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;white-space:nowrap;}',
+    '.inj5-lv.none{background:#e9f6ef;color:#4c9b7c;}',
+    '.inj5-lv.mild{background:#fff4e4;color:#c48a4b;}',
+    '.inj5-lv.moderate{background:#ffebe6;color:#d0715b;}',
+    '.inj5-lv.severe{background:#ffdfe3;color:#c44d68;}',
+    '.inj5-lv.info{background:#f5edf1;color:#9b7c8a;}',
+    '.inj5-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}',
+    '.inj5-tag{font-size:10.5px;font-weight:600;color:#9c5d77;background:#fde9f1;border:1px solid #f6d3e1;border-radius:7px;padding:2px 7px;}',
+    '.inj5-tag.calm{color:#4c9b7c;background:#e9f6ef;border-color:#d3eadc;}',
+    '.inj5-chg-note{font-size:11.5px;color:#806472;line-height:1.6;margin-top:6px;word-break:break-word;}',
+    '.inj5-chg-meta{font-size:10.5px;color:#b295a1;margin-top:4px;}',
+    '.inj5-del{position:absolute;right:8px;bottom:8px;border:none;background:#fbeaf0;color:#c6839a;border-radius:7px;font-size:10px;padding:3px 7px;cursor:pointer;font-family:inherit;}',
+    '.inj5-shot{position:relative;background:#fffafd;border:1px solid #f4e0e9;border-radius:14px;padding:10px 12px;margin-bottom:8px;}',
+    '.inj5-shot-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}',
+    '.inj5-shot-no{font-size:13.5px;font-weight:800;color:#7a4056;}',
+    '.inj5-shot-no em{font-style:normal;color:#d4829e;}',
+    '.inj5-shot-date{font-size:11.5px;color:#a57487;font-weight:600;}',
+    '.inj5-shot-grid{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:6px;font-size:11.5px;color:#806472;}',
+    '.inj5-shot-grid b{color:#6c4354;font-weight:800;}',
+    '.inj5-shot-note{font-size:11px;color:#a88995;line-height:1.55;margin-top:5px;word-break:break-word;}',
+    '.inj5-shot-sub{margin-top:7px;padding-top:7px;border-top:1px dashed #f2d9e3;font-size:11px;color:#9c7585;line-height:1.6;}',
+    '.inj5-shot-sub .inj5-tag{margin:2px 4px 2px 0;display:inline-block;}',
+    '.inj5-ops{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;}',
+    '.inj5-op{border:1px solid #f1d6e1;background:#fff;color:#b06c86;border-radius:8px;padding:3px 8px;font-size:10.5px;font-weight:700;cursor:pointer;font-family:inherit;}',
+    '.inj5-op.danger{color:#c97285;background:#fff5f7;}',
+    '.inj5-dup{font-size:10px;color:#b18b99;background:#fdf1f6;border-radius:6px;padding:1px 6px;}',
+    '.inj5-empty{font-size:12px;color:#b295a1;text-align:center;padding:14px 6px;line-height:1.6;}',
+    '.inj5-guide{font-size:11.5px;color:#8c6b78;line-height:1.7;}',
+    '.inj5-guide h4{margin:10px 0 4px;font-size:12px;color:#7a4056;}',
+    '.inj5-guide h4:first-child{margin-top:0;}',
+    '.inj5-guide ul{margin:0;padding-left:17px;}',
+    '.inj5-guide li{margin:2px 0;}',
+    '.inj5-warn{background:#fff4f2;border:1px solid #f6d9d2;border-radius:10px;padding:8px 10px;margin-top:8px;color:#ad6b5c;font-size:11px;line-height:1.6;}',
+    '.inj5-src{font-size:10px;color:#b79aa5;margin-top:8px;line-height:1.5;}',
+    '#inj5-modal{position:fixed;inset:0;z-index:100500;display:none;align-items:center;justify-content:center;background:rgba(74,51,64,.34);padding:12px;}',
+    '#inj5-modal .inj5-m{width:min(94vw,440px);max-height:88vh;overflow:auto;background:#fffdfd;border-radius:20px;padding:18px 18px 16px;box-shadow:0 18px 50px rgba(94,60,76,.24);border:1px solid #f5dce6;}',
+    '#inj5-modal .inj5-mh{font-size:16px;font-weight:800;color:#7a4056;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;}',
+    '#inj5-modal .inj5-msub{font-size:11px;color:#a88995;line-height:1.5;margin-bottom:10px;}',
+    '#inj5-modal .inj5-auto{font-size:11px;color:#9c5d77;background:#fdf1f6;border:1px solid #f6dce6;border-radius:10px;padding:7px 9px;line-height:1.6;margin-bottom:8px;}',
+    '#inj5-modal label{display:block;font-size:11.5px;color:#8c6b78;font-weight:700;margin:9px 0 4px;}',
+    '#inj5-modal input[type=date],#inj5-modal input[type=text],#inj5-modal input[type=number],#inj5-modal select,#inj5-modal textarea{width:100%;padding:9px 10px;font-size:13.5px;border:1.5px solid #f0dce5;border-radius:10px;outline:none;font-family:inherit;color:#5a3a48;background:#fff;}',
+    '#inj5-modal input:focus,#inj5-modal select:focus,#inj5-modal textarea:focus{border-color:#df8fab;}',
+    '#inj5-modal textarea{min-height:60px;resize:vertical;line-height:1.5;}',
+    '#inj5-modal .inj5-row{display:flex;gap:8px;}',
+    '#inj5-modal .inj5-row>*{flex:1;min-width:0;}',
+    '#inj5-modal .inj5-chips{display:flex;flex-wrap:wrap;gap:6px;}',
+    '#inj5-modal .inj5-chip{border:1px solid #f1d6e1;background:#fff8fb;color:#9c7585;border-radius:99px;padding:5px 9px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;user-select:none;}',
+    '#inj5-modal .inj5-chip.on{background:#df8fab;color:#fff;border-color:#df8fab;}',
+    '#inj5-modal .inj5-check{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#8c6b78;margin-top:10px;cursor:pointer;}',
+    '#inj5-modal .inj5-check input{width:auto;accent-color:#df8fab;}',
+    '#inj5-modal .inj5-btns{display:flex;gap:8px;margin-top:15px;}',
+    '#inj5-modal .inj5-btns button{flex:1;padding:10px 0;font-size:13.5px;font-weight:800;border:none;border-radius:11px;cursor:pointer;font-family:inherit;}',
+    '#inj5-modal .inj5-save{background:linear-gradient(135deg,#df8fab,#d27c9b);color:#fff;}',
+    '#inj5-modal .inj5-cancel{background:#f7eaf0;color:#9c7585;}',
+    '@media (max-width:640px){',
+    ' .inj5-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}',
+    ' .inj5-kpi .k-val{font-size:19px;}',
+    ' .inj5-hero{padding:13px 12px 12px;}',
+    ' .inj5-hero h2{font-size:16px;}',
+    ' .inj5-hero-top{flex-direction:column;}',
+    ' .inj5-hero-actions{justify-content:flex-start;}',
+    ' .inj5-steps{grid-template-columns:repeat(3,minmax(0,1fr));}',
+    ' .inj5-wbox .wv{font-size:17px;}',
+    ' .inj5-card{padding:11px 11px;}',
+    '}'
+  ].join('\r\n');
   document.head.appendChild(css);
 
   var WD = ['周日','周一','周二','周三','周四','周五','周六'];
+  var TAGS = ['食欲下降','恶心','腹泻','便秘','呕吐','消化不良','腹痛','注射部位反应','疲乏','头晕','睡眠变化','情绪波动','口渴','无不适'];
+  var LEVELS = { none:'无不适', mild:'轻微', moderate:'中等', severe:'明显', info:'原备注' };
+  var DOSES = [2.5, 5, 7.5, 10, 12.5, 15];
+  var SITES = ['腹部左侧','腹部右侧','腹部（轮换）','大腿左侧','大腿右侧','上臂（他人注射）'];
+
   function pad2(n) { return ('0' + n).slice(-2); }
-  function fmtMD(s) {
-    if (!s) return '';
-    var p = String(s).split('-');
-    if (p.length < 3) return String(s);
-    return parseInt(p[1], 10) + '月' + parseInt(p[2], 10) + '日';
-  }
-  function weekdayOf(s) {
-    if (!s) return '';
-    var d = new Date(s + 'T00:00:00');
-    if (isNaN(d.getTime())) return '';
-    return WD[d.getDay()];
-  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
-  function addDays(s, n) {
-    if (!s) return '';
-    var d = new Date(s + 'T00:00:00');
-    if (isNaN(d.getTime())) return '';
-    d.setDate(d.getDate() + n);
-    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  function parseD(s) { var d = new Date(String(s) + 'T00:00:00'); return isNaN(d.getTime()) ? null : d; }
+  function addDays(s, n) { var d = parseD(s); if (!d) return ''; d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function diffDays(a, b) { var x = parseD(a), y = parseD(b); if (!x || !y) return null; return Math.round((x - y) / 86400000); }
+  function fmtMD(s) { var p = String(s || '').split('-'); return p.length < 3 ? String(s || '') : (parseInt(p[1],10) + '月' + parseInt(p[2],10) + '日'); }
+  function fmtYMD(s) { return String(s || '').replace(/-/g, '/'); }
+  function weekdayOf(s) { var d = parseD(s); return d ? WD[d.getDay()] : ''; }
+  function num(v) { if (v === '' || v === null || v === undefined) return null; var n = Number(v); return isNaN(n) ? null : n; }
+  function r1(n) { return Math.round(n * 10) / 10; }
+  function fmtNum(n) { return (Math.round(n * 10) / 10).toString(); }
+
+  function plan() {
+    var p = store.injectionPlan || {};
+    return {
+      intervalDays: (Number(p.intervalDays) >= 1 && Number(p.intervalDays) <= 21) ? Number(p.intervalDays) : 7,
+      stepWeeks: (Number(p.stepWeeks) >= 1 && Number(p.stepWeeks) <= 12) ? Number(p.stepWeeks) : 4,
+      penTotal: (Number(p.penTotal) >= 1 && Number(p.penTotal) <= 12) ? Number(p.penTotal) : 4,
+      startDate: p.startDate || ''
+    };
   }
-  function daysTo(s) {
-    if (!s) return null;
-    var a = new Date(s + 'T00:00:00'), b = new Date();
-    b.setHours(0, 0, 0, 0);
-    if (isNaN(a.getTime())) return null;
-    return Math.round((a - b) / 86400000);
-  }
-  function getWOfDate(ds) {
-    var rs = (store.weightRecords || []).filter(function (w) { return w && w.date === ds; });
-    if (!rs.length) return null;
-    var w = rs[rs.length - 1];
-    var v = (w.value != null ? w.value : (w.after != null ? w.after : w.before));
-    return (v == null || v === '') ? null : Number(v);
-  }
-  function latestWeight() {
-    var rs = (store.weightRecords || []).filter(function (w) { return w && w.date && getWOfDate(w.date) != null; })
-      .sort(function (a, b) { return a.date.localeCompare(b.date); });
-    if (!rs.length) return null;
-    return { date: rs[rs.length - 1].date, v: getWOfDate(rs[rs.length - 1].date) };
-  }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function sortedArr() {
+  function rawRecords() {
     var arr = Array.isArray(store.injectionRecords) ? store.injectionRecords.slice() : [];
     arr.sort(function (a, b) {
       var d = String(a.date || '').localeCompare(String(b.date || ''));
@@ -30958,171 +31072,643 @@ window.renderFinanceAnalysis = function (month) {
     });
     return arr;
   }
-  function penOf(rec) { var p = Number(rec && rec.penTotal); return (p >= 1 ? p : 4); }
-  // 旧记录无 shotIndex 时按日期顺序推断（每支 penTotal 针循环），保证旧数据也能正确展示
-  function buildShots(arr) {
-    var cur = 0;
-    return arr.map(function (r) {
-      var pen = penOf(r), n = Number(r && r.shotIndex), s;
-      if (n >= 1 && n <= pen) s = n;
-      else { cur = (cur % pen) + 1; s = cur; }
-      cur = s;
-      return s;
+  // 同日同剂量合并为「一针」：兼容重复补录，不虚增针数
+  function shotGroups() {
+    var arr = rawRecords(), map = {}, order = [];
+    arr.forEach(function (r) {
+      if (!r || !r.date) return;
+      var key = r.date + '|' + String(r.dose || '').trim().toLowerCase();
+      if (!map[key]) { map[key] = { date: r.date, dose: String(r.dose || '').trim(), records: [] }; order.push(key); }
+      map[key].records.push(r);
+    });
+    order.sort(function (a, b) { return a.split('|')[0].localeCompare(b.split('|')[0]); });
+    return order.map(function (k, idx) {
+      var g = map[k], rs = g.records;
+      var top = rs[rs.length - 1];
+      var notes = rs.map(function (x) { return String(x.note || '').trim(); }).filter(Boolean);
+      var wt = null;
+      for (var i = rs.length - 1; i >= 0; i--) { var w = num(rs[i].weight); if (w != null && w > 0) { wt = w; break; } }
+      return {
+        no: idx + 1, date: g.date, dose: g.dose || top.dose || '',
+        site: String(top.site || '').trim(), weight: wt,
+        note: notes.join('；'), records: rs, main: top,
+        nextDate: top.nextDate || addDays(g.date, plan().intervalDays)
+      };
     });
   }
-  function nextShotInfo() {
-    var arr = sortedArr();
-    if (!arr.length) return { shot: 1, pen: 4, dose: '' };
-    var shots = buildShots(arr);
-    var last = arr[arr.length - 1], lastShot = shots[shots.length - 1], pen = penOf(last);
-    return { shot: (lastShot >= pen ? 1 : lastShot + 1), pen: pen, dose: last.dose || '' };
+  function weightOfDate(ds) {
+    var rs = (store.weightRecords || []).filter(function (w) { return w && w.date === ds; });
+    if (!rs.length) return null;
+    var last = rs[rs.length - 1];
+    var v = num(last.value != null ? last.value : (last.after != null ? last.after : last.before));
+    return (v != null && v > 0) ? v : null;
   }
-
-  window.renderInjection = function () {
-    var list = document.getElementById('injection-list');
-    var stats = document.getElementById('injection-stats');
-    var buyTip = document.getElementById('inj-buy-tip');
-    if (!list) return;
-    var arr = sortedArr();
-    var shots = buildShots(arr);
-    var last = arr.length ? arr[arr.length - 1] : null;
-
-    // 历史记录：最新在最上面，分行展示
-    if (!arr.length) {
-      list.innerHTML = '<div class="inj-empty">还没有记录，点右上角「记一针」添加</div>';
-    } else {
-      var out = [];
-      for (var i = arr.length - 1; i >= 0; i--) {
-        var r = arr[i], sh = shots[i], pen = penOf(r), remain = pen - sh;
-        var l1 = '<div class="inj-l1">' + esc(fmtMD(r.date)) + ' ' + esc(weekdayOf(r.date)) + ' · <span class="idx">第' + sh + '针</span></div>';
-        var l2 = '<div class="inj-l2">' + esc(r.dose || '—') + ' · ' + esc(r.site || '部位未填') + ' · ' + (remain > 0 ? ('本支剩' + remain + '针') : '本支已打完') + '</div>';
-        var l3 = '';
-        var w = (r.weight != null && r.weight !== '') ? Number(r.weight) : null;
-        if (w != null && !isNaN(w)) {
-          var prevW = null;
-          for (var k = i - 1; k >= 0; k--) {
-            var pw = (arr[k].weight != null && arr[k].weight !== '') ? Number(arr[k].weight) : null;
-            if (pw != null && !isNaN(pw)) { prevW = pw; break; }
-          }
-          var delta = (prevW != null) ? (w - prevW) : null;
-          l3 = '<div class="inj-l3">体重' + w + '斤' + (delta != null ? (' · 较上次' + (delta > 0 ? '+' : '') + (Math.round(delta * 10) / 10) + '斤') : '') + '</div>';
-        }
-        var l4 = r.note ? ('<div class="inj-note">备注：' + esc(r.note) + '</div>') : '';
-        out.push('<div class="inj-card"><button class="inj-del" type="button" data-id="' + esc(r.id) + '">删</button>' + l1 + l2 + l3 + l4 + '</div>');
-      }
-      list.innerHTML = out.join('');
-      list.querySelectorAll('.inj-del').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var id = btn.getAttribute('data-id');
-          if (!window.confirm('删除这条记录？')) return;
-          store.injectionRecords = (store.injectionRecords || []).filter(function (x) { return String(x.id) !== id; });
-          try { saveData(); } catch (e) {}
-          try { hamiTombAdd('injectionRecords', { id: id }); } catch (e) {}
-          renderInjection();
-        });
+  function latestWeightUpTo(ds) {
+    var rs = (store.weightRecords || []).filter(function (w) {
+      return w && w.date && w.date <= ds && weightOfDate(w.date) != null;
+    }).sort(function (a, b) { return a.date.localeCompare(b.date); });
+    if (!rs.length) return null;
+    return { date: rs[rs.length - 1].date, v: weightOfDate(rs[rs.length - 1].date) };
+  }
+  function weightSeries(from, to) {
+    var mp = {};
+    (store.weightRecords || []).forEach(function (w) {
+      if (!w || !w.date || w.date < from || w.date > to) return;
+      var v = weightOfDate(w.date);
+      if (v != null) mp[w.date] = v;
+    });
+    return Object.keys(mp).sort().map(function (d) { return { date: d, v: mp[d] }; });
+  }
+  function changes() {
+    var arr = Array.isArray(store.injectionChanges) ? store.injectionChanges.slice() : [];
+    arr.sort(function (a, b) {
+      var d = String(b.date || '').localeCompare(String(a.date || ''));
+      if (d) return d;
+      return (b.ts || 0) - (a.ts || 0);
+    });
+    return arr;
+  }
+  function migrateChanges539() {
+    if (!store.injectionPlan || typeof store.injectionPlan !== 'object') store.injectionPlan = {};
+    if (store.injectionPlan.migrated539) return;
+    if (!Array.isArray(store.injectionChanges)) store.injectionChanges = [];
+    var existing = {}, list = [], seen = {};
+    store.injectionChanges.forEach(function (c) {
+      existing[String(c.date || '') + '|' + String(c.note || '')] = 1;
+    });
+    rawRecords().forEach(function (r) {
+      if (!r || !r.date) return;
+      var txt = String(r.note || '').trim();
+      if (!txt) return;
+      var key = r.date + '|' + txt;
+      if (seen[key] || existing[key]) return;
+      seen[key] = 1;
+      list.push({
+        id: 'ic_mig_' + (r.id || list.length),
+        date: r.date, shotNo: shotNoForDate(r.date), dose: String(r.dose || ''),
+        level: 'info', tags: [], weight: num(r.weight) || null,
+        note: txt, fromNote: true, ts: r.ts || Date.now(), _uts: r.ts || Date.now()
       });
-    }
-
-    // 顶部 4 个小框
-    if (stats) {
-      var s1v = '—', s1sub = '', s2v = '—', s2sub = '', s3v = '—', s3sub = '', s4v = '—', s4sub = '', dueCls = '';
-      if (last) {
-        var lastSh = shots[shots.length - 1], pen = penOf(last);
-        var nd = last.nextDate || addDays(last.date, 7);
-        s1v = fmtMD(nd) || '—';
-        var d = daysTo(nd);
-        s1sub = (d == null ? '' : (d < 0 ? ('已过' + (-d) + '天') : (d === 0 ? '就是今天' : ('还有' + d + '天'))));
-        if (d != null && d <= 2) dueCls = 'due';
-        s2v = '第' + lastSh + ' / ' + pen + '针';
-        var remain2 = pen - lastSh;
-        s2sub = remain2 > 0 ? ('本支还剩' + remain2 + '针') : '本支已打完';
-        s3v = esc(last.dose || '—');
-        var wd = weekdayOf(nd || last.date);
-        s3sub = wd ? ('每周' + wd.slice(1)) : '—';
-        var lw = latestWeight();
-        var baseW = getWOfDate(arr[0].date);
-        if (baseW == null) baseW = (arr[0].weight != null && arr[0].weight !== '') ? Number(arr[0].weight) : null;
-        if (lw && baseW != null && !isNaN(baseW)) {
-          s4v = (Math.round((lw.v - baseW) * 10) / 10) + '斤';
-          s4sub = '从' + baseW + '斤到' + lw.v + '斤';
-        } else if (lw) { s4v = lw.v + '斤'; s4sub = '当前体重'; }
-        if (buyTip) {
-          if (lastSh >= pen) { buyTip.style.display = 'block'; buyTip.textContent = '这一支' + pen + '针已经打完，该买下一支了。'; }
-          else buyTip.style.display = 'none';
-        }
-      } else if (buyTip) { buyTip.style.display = 'none'; }
-      stats.innerHTML = ''
-        + '<div class="stat-card' + dueCls + '"><div class="label">下次打针</div><div class="value">' + s1v + '</div><div class="sub">' + esc(s1sub) + '</div></div>'
-        + '<div class="stat-card"><div class="label">这支进度</div><div class="value">' + s2v + '</div><div class="sub">' + esc(s2sub) + '</div></div>'
-        + '<div class="stat-card"><div class="label">当前剂量</div><div class="value">' + s3v + '</div><div class="sub">' + esc(s3sub) + '</div></div>'
-        + '<div class="stat-card"><div class="label">打针以来体重变化</div><div class="value">' + s4v + '</div><div class="sub">' + esc(s4sub) + '</div></div>';
-    }
-  };
-
-  function updateAuto() {
-    var el = document.getElementById('inj-auto');
-    if (!el) return;
-    var date = document.getElementById('inj-f-date').value || todayStr();
-    var info = nextShotInfo();
-    var w = getWOfDate(date);
-    el.innerHTML = '自动算好：第<b>' + info.shot + '</b>针 / 共' + info.pen + '针 · 下次 <b>' + fmtMD(addDays(date, 7)) + '</b>（+7天） · 当天体重 <b>' + (w != null ? w + '斤' : '未记录') + '</b>';
+    });
+    if (list.length) store.injectionChanges = store.injectionChanges.concat(list);
+    store.injectionPlan.migrated539 = true;
+    try { saveData(); } catch (e) {}
   }
-  function saveInj() {
-    var date = document.getElementById('inj-f-date').value;
-    if (!date) { alert('请填注射日期'); return; }
-    var info = nextShotInfo();
-    var w = getWOfDate(date);
-    var rec = {
-      id: 'inj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-      drug: '身体补剂',
-      dose: document.getElementById('inj-f-dose').value.trim(),
-      date: date,
-      site: document.getElementById('inj-f-site').value.trim(),
-      nextDate: addDays(date, 7),
-      shotIndex: info.shot,
-      penTotal: info.pen,
-      weight: (w == null ? '' : w),
-      note: document.getElementById('inj-f-note').value.trim(),
-      ts: Date.now()
+  function doseNum(s) {
+    var m = String(s || '').match(/(\d+(?:\.\d+)?)\s*mg/i);
+    return m ? parseFloat(m[1]) : null;
+  }
+  function fmtDose(v) { return fmtNum(v) + 'mg'; }
+  function fmtDelta(v) { return (v > 0 ? '+' : '') + fmtNum(v); }
+
+  // 计算当前剂量阶段与下一次提升剂量
+  function escalation(shots, p) {
+    var today = todayStr();
+    var curDose = 2.5, curStart = shots.length ? shots[0].date : today;
+    var curNo = shots.length ? shots[0].no : 1;
+    if (shots.length) {
+      var last = shots[shots.length - 1];
+      var dlast = doseNum(last.dose);
+      curDose = dlast != null ? dlast : (doseNum(shots[0].dose) || 2.5);
+      // 找到当前剂量第一次出现的那一针，作为「本档第 1 天」
+      for (var i = 0; i < shots.length; i++) {
+        if ((doseNum(shots[i].dose) || curDose) >= curDose - 0.001) { curStart = shots[i].date; curNo = shots[i].no; break; }
+      }
+    }
+    var stepDays = p.stepWeeks * 7;
+    var startDate = p.startDate || (shots.length ? shots[0].date : today);
+    var nextDose = curDose + 2.5;
+    var nextDate = addDays(curStart, stepDays);
+    // 若已越过按周期推算日，且尚未记录更高剂量，显示「已到递增窗口（遵医嘱）」
+    var realDays = diffDays(today, curStart);
+    var overdue = realDays != null && realDays >= stepDays;
+    var maxed = curDose >= 15;
+    var daysLeft = maxed ? null : diffDays(nextDate, today);
+    return {
+      curDose: curDose, curStart: curStart, curNo: curNo, startDate: startDate,
+      nextDose: maxed ? null : nextDose, nextDate: maxed ? null : nextDate,
+      daysLeft: daysLeft, overdue: overdue, maxed: maxed, stepDays: stepDays,
+      elapsedDays: realDays != null && realDays >= 0 ? realDays : 0
     };
-    if (!Array.isArray(store.injectionRecords)) store.injectionRecords = [];
-    store.injectionRecords.push(rec);
+  }
+
+  function renderChart(series, shots, startW, endW) {
+    if (!series.length) return '<div class="inj5-empty">还没有「打针期间」的体重记录，去体重记录里称一次，这里会自动画出曲线～</div>';
+    var W = 560, H = 224, L = 42, R = 14, T = 16, B = 34;
+    var iw = W - L - R, ih = H - T - B;
+    var vals = series.map(function (x) { return x.v; });
+    var minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
+    var goal = num(store.weightGoal);
+    // Y 轴只跟随真实体重范围：目标体重离得远时不拉扁曲线，目标进度在下方进度条单独展示
+    var span = Math.max(1.5, maxV - minV), pad = span * 0.22;
+    var lo = Math.floor((minV - pad) * 2) / 2, hi = Math.ceil((maxV + pad) * 2) / 2;
+    if (hi - lo < 2) hi = lo + 2;
+    var from = series[0].date, to = series[series.length - 1].date;
+    var total = Math.max(1, diffDays(to, from) || 0);
+    function X(d) { return L + ((diffDays(d, from) || 0) / total) * iw; }
+    function Y(v) { return T + (1 - (v - lo) / (hi - lo)) * ih; }
+    var out = [];
+    out.push('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="打针以来体重变化曲线">');
+    // 网格与 Y 轴刻度
+    for (var g = 0; g <= 3; g++) {
+      var gv = lo + (hi - lo) * g / 3, gy = Y(gv);
+      out.push('<line x1="' + L + '" y1="' + gy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + gy.toFixed(1) + '" stroke="#f4e4ea" stroke-width="1" stroke-dasharray="3 4"/>');
+      out.push('<text x="' + (L - 7) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#b295a1">' + fmtNum(gv) + '</text>');
+    }
+    // 首针基线
+    if (startW != null) {
+      var sy = Y(startW);
+      out.push('<line x1="' + L + '" y1="' + sy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + sy.toFixed(1) + '" stroke="#eaaac0" stroke-width="1.2" stroke-dasharray="5 4"/>');
+      out.push('<text x="' + (L + 5) + '" y="' + Math.min(T + ih - 4, sy + 14).toFixed(1) + '" text-anchor="start" font-size="10" fill="#c4829d">首针基线 ' + fmtNum(startW) + '斤</text>');
+    }
+    // 目标体重线（在区间内才画）
+    if (goal != null && goal > 0 && goal >= lo && goal <= hi) {
+      var ty = Y(goal);
+      out.push('<line x1="' + L + '" y1="' + ty.toFixed(1) + '" x2="' + (W - R) + '" y2="' + ty.toFixed(1) + '" stroke="#82c2a4" stroke-width="1.2" stroke-dasharray="5 4"/>');
+      out.push('<text x="' + (W - R - 2) + '" y="' + (ty - 4).toFixed(1) + '" text-anchor="end" font-size="10" fill="#4c9b7c">目标 ' + fmtNum(goal) + '斤</text>');
+    }
+    // 注射日竖线
+    shots.forEach(function (s) {
+      if (s.date < from || s.date > to) return;
+      var sx = X(s.date);
+      out.push('<line x1="' + sx.toFixed(1) + '" y1="' + T + '" x2="' + sx.toFixed(1) + '" y2="' + (T + ih) + '" stroke="#f0b8cb" stroke-width="1.2" stroke-dasharray="2 3"/>');
+      out.push('<path d="M' + (sx - 4).toFixed(1) + ' ' + (T - 2) + ' L' + (sx + 4).toFixed(1) + ' ' + (T - 2) + ' L' + sx.toFixed(1) + ' ' + (T + 4) + ' Z" fill="#df8fab"/>');
+    });
+    // 7 日移动均线
+    var ma = series.map(function (pt, i) {
+      var win = [], j;
+      for (j = Math.max(0, i - 6); j <= i; j++) win.push(series[j].v);
+      return { date: pt.date, v: win.reduce(function (a, b) { return a + b; }, 0) / win.length };
+    });
+    var pts = series.map(function (pt) { return X(pt.date).toFixed(1) + ',' + Y(pt.v).toFixed(1); });
+    var mpts = ma.map(function (pt) { return X(pt.date).toFixed(1) + ',' + Y(pt.v).toFixed(1); });
+    if (pts.length > 1) {
+      var area = 'M' + X(series[0].date).toFixed(1) + ',' + (T + ih) + ' L' + pts.join(' L') + ' L' + X(series[series.length - 1].date).toFixed(1) + ',' + (T + ih) + ' Z';
+      out.push('<defs><linearGradient id="inj5Area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f2b6ca" stop-opacity=".38"/><stop offset="100%" stop-color="#f2b6ca" stop-opacity="0"/></linearGradient></defs>');
+      out.push('<path d="' + area + '" fill="url(#inj5Area)"/>');
+      out.push('<polyline points="' + mpts.join(' ') + '" fill="none" stroke="#7cc4a5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>');
+      out.push('<polyline points="' + pts.join(' ') + '" fill="none" stroke="#df8fab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>');
+    }
+    // 数据点（可点击查看详情）
+    series.forEach(function (pt, i) {
+      var cx = X(pt.date), cy = Y(pt.v);
+      var last = i === series.length - 1;
+      out.push('<circle class="inj5-pt" data-i="' + i + '" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (last ? 5 : 3.6) + '" fill="' + (last ? '#d27c9b' : '#fff') + '" stroke="#d27c9b" stroke-width="2" style="cursor:pointer;"/>');
+    });
+    // X 轴日期刻度（最多 5 个，含起止）
+    var ticks = [];
+    var tickN = Math.min(5, series.length);
+    for (var t = 0; t < tickN; t++) ticks.push(series[Math.round(t * (series.length - 1) / Math.max(1, tickN - 1))].date);
+    ticks.forEach(function (d) {
+      out.push('<text x="' + X(d).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10.5" fill="#b295a1">' + fmtMD(d) + '</text>');
+    });
+    out.push('</svg>');
+    return '<div class="inj5-chart-wrap">' + out.join('') + '</div>'
+      + '<div class="inj5-chart-tip" id="inj5-chart-tip">点图上的圆点看当天体重 · 粉线＝每日晨重，绿线＝7日均价，粉三角＝打针日</div>';
+  }
+
+  function render() {
+    migrateChanges539();
+    var root = document.getElementById(ROOT_ID);
+    if (!root) return;
+    var p = plan(), shots = shotGroups(), chgs = changes(), today = todayStr();
+    var first = shots.length ? shots[0] : null;
+    var last = shots.length ? shots[shots.length - 1] : null;
+    var escInfo = escalation(shots, p);
+    var firstDay = first ? first.date : today;
+    var sinceFirst = diffDays(today, firstDay);
+    var durationDays = sinceFirst != null && sinceFirst >= 0 ? sinceFirst : 0;
+    var nextDate = last ? (last.nextDate || addDays(last.date, p.intervalDays)) : '';
+    var nextIn = nextDate ? diffDays(nextDate, today) : null;
+    var curW = latestWeightUpTo(today);
+    var series = first ? weightSeries(first.date, today) : [];
+    var startW = first ? (first.weight != null ? first.weight : weightOfDate(first.date)) : null;
+    if (startW == null && series.length) startW = series[0].v;
+    var endW = curW ? curW.v : (series.length ? series[series.length - 1].v : null);
+    var delta = (startW != null && endW != null) ? r1(endW - startW) : null;
+    var goal = num(store.weightGoal);
+    var goalPct = (goal && startW != null && endW != null && startW > goal)
+      ? Math.max(0, Math.min(100, Math.round((startW - endW) / (startW - goal) * 100))) : 0;
+    var minW = series.length ? Math.min.apply(null, series.map(function (x) { return x.v; })) : null;
+    var maxW = series.length ? Math.max.apply(null, series.map(function (x) { return x.v; })) : null;
+
+    var html = [];
+    // ① Hero
+    html.push('<div class="inj5-hero">'
+      + '<div class="inj5-hero-top"><div>'
+      + '<h2><span class="inj5-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4"/><path d="M15 5l4 4-9 9-4 1 1-4z"/><path d="M6 18l-3 3"/></svg></span>替尔泊肽 · 减重管理</h2>'
+      + '<p class="inj5-hero-sub">每周皮下注射 1 次 · 2.5mg 起始 4 周 · 之后每 4 周递增 2.5mg · 维持 5 / 10 / 15mg<br>记录每一针、每一次身体变化与打针以来的体重趋势</p>'
+      + '</div><div class="inj5-hero-actions">'
+      + '<button class="inj5-btn inj5-btn-main" type="button" data-act="shot">＋ 记一针</button>'
+      + '<button class="inj5-btn inj5-btn-soft" type="button" data-act="change">＋ 记身体变化</button>'
+      + '<button class="inj5-btn inj5-btn-ghost" type="button" data-act="plan">方案设置</button>'
+      + '</div></div>');
+    var stageDays = escInfo.stepDays, passed = Math.min(stageDays, escInfo.elapsedDays);
+    var stageTxt = escInfo.maxed ? '已达最大剂量 ' + fmtDose(escInfo.curDose) + ' · 按医嘱维持'
+      : ('当前 ' + fmtDose(escInfo.curDose) + (escInfo.curDose === 2.5 ? ' 起始适应期' : ' 维持期') + ' · 下一档 ' + fmtDose(escInfo.nextDose));
+    html.push('<div class="inj5-stage">'
+      + '<div class="inj5-stage-top"><span>' + stageTxt + '</span><span>本档已过 <b>' + passed + '</b> / ' + stageDays + ' 天</span></div>'
+      + '<div class="inj5-stage-bar"><div class="inj5-stage-fill" style="width:' + Math.max(3, Math.round(passed / stageDays * 100)) + '%"></div></div>'
+      + '<div class="inj5-stage-meta"><span>本档起始 ' + fmtYMD(escInfo.curStart) + '（第' + escInfo.curNo + '针）</span><span>'
+      + (escInfo.maxed ? '不再递增' : ('下次提升 ' + fmtYMD(escInfo.nextDate) + ' · 还有 ' + (escInfo.daysLeft == null ? '—' : (escInfo.daysLeft < 0 ? ('已过' + (-escInfo.daysLeft) + '天') : (escInfo.daysLeft === 0 ? '就是今天' : escInfo.daysLeft + ' 天')))))
+      + '</span></div></div></div>');
+
+    // ② 4 张核心 KPI
+    var dueCls = (nextIn != null && nextIn <= 2) ? ' due' : '';
+    var k1v = nextDate ? fmtMD(nextDate) : '—';
+    var k1s = nextIn == null ? '还没有打针记录' : (nextIn < 0 ? ('已逾期 ' + (-nextIn) + ' 天，尽快补打或咨询医生') : (nextIn === 0 ? '就是今天 · ' + weekdayOf(nextDate) : ('还有 ' + nextIn + ' 天 · ' + weekdayOf(nextDate) + '（7天间隔）')));
+    html.push('<div class="inj5-kpis">'
+      + '<div class="inj5-kpi' + dueCls + '"><div class="k-lab">下次打针</div><div class="k-val">' + k1v + '</div><div class="k-sub">' + esc(k1s) + '</div></div>'
+      + '<div class="inj5-kpi"><div class="k-lab">累计针数 · 疗程</div><div class="k-val">' + shots.length + '<small>针</small></div><div class="k-sub">首针 ' + fmtYMD(firstDay) + ' · 已过去 ' + durationDays + ' 天（' + fmtNum(Math.round(durationDays / 7 * 10) / 10) + ' 周）</div></div>'
+      + '<div class="inj5-kpi' + (escInfo.maxed ? ' good' : '') + '"><div class="k-lab">当前剂量 · 下次提升</div><div class="k-val">' + fmtDose(escInfo.curDose) + '</div><div class="k-sub">' + (escInfo.maxed ? '已达最大剂量 15mg' : ('距 ' + fmtDose(escInfo.nextDose) + ' 还有 ' + (escInfo.daysLeft == null ? '—' : (escInfo.daysLeft < 0 ? '已到窗口' : escInfo.daysLeft + ' 天')) + ' · ' + fmtMD(escInfo.nextDate))) + '</div></div>'
+      + '<div class="inj5-kpi' + (delta != null && delta < 0 ? ' good' : '') + '"><div class="k-lab">打针以来体重变化</div><div class="k-val">' + (delta == null ? '—' : (fmtDelta(delta) + '<small>斤</small>')) + '</div><div class="k-sub">' + (startW != null && endW != null ? (fmtNum(startW) + ' → ' + fmtNum(endW) + ' 斤 · ' + (series.length ? fmtMD(series[0].date) + '→' + fmtMD(series[series.length - 1].date) : '—')) : '打针日暂无体重') + '</div></div>'
+      + '</div>');
+
+    // ③ 打针以来的体重变化（明确起止日期 + 区间 + 曲线 + 目标进度）
+    html.push('<div class="inj5-card">'
+      + '<div class="inj5-card-head"><div class="inj5-card-title"><span class="inj5-dot"></span>打针以来的体重变化</div>'
+      + '<span class="inj5-range">' + fmtYMD(firstDay) + '（第1针） → ' + fmtYMD(today) + ' · 共 ' + durationDays + ' 天</span></div>'
+      + '<div class="inj5-wsum">'
+      + '<div class="inj5-wbox"><div class="wl">首针起始体重</div><div class="wv">' + (startW == null ? '—' : fmtNum(startW) + '<small>斤</small>') + '</div><div class="ws">' + fmtYMD(firstDay) + ' · 第1针当天</div></div>'
+      + '<div class="inj5-wbox"><div class="wl">' + fmtMD(curW ? curW.date : today) + ' 最新体重</div><div class="wv">' + (endW == null ? '—' : fmtNum(endW) + '<small>斤</small>') + '</div><div class="ws">区间最低 ' + (minW == null ? '—' : fmtNum(minW)) + ' / 最高 ' + (maxW == null ? '—' : fmtNum(maxW)) + ' 斤</div></div>'
+      + '<div class="inj5-wbox"><div class="wl">累计变化</div><div class="wv ' + (delta == null ? '' : (delta < 0 ? 'down' : (delta > 0 ? 'up' : ''))) + '">' + (delta == null ? '—' : (fmtDelta(delta) + '<small>斤</small>')) + '</div><div class="ws">' + (delta == null ? '待记录体重' : (delta < 0 ? '已减重 ' + fmtNum(-delta) + ' 斤，继续加油' : (delta > 0 ? '较首针回升 ' + fmtNum(delta) + ' 斤，看 7 日均线' : '与首针持平'))) + '</div></div>'
+      + '</div>'
+      + renderChart(series, shots, startW, endW)
+      + '<div class="inj5-chart-hint">首针日 ' + fmtYMD(firstDay) + '，距今已 ' + durationDays + ' 天；'
+      + (escInfo.maxed ? '已达最大剂量。' : ('按说明书每 ' + p.stepWeeks + ' 周递增一次，距离下次提升至 ' + fmtDose(escInfo.nextDose) + ' 还有 ' + (escInfo.daysLeft == null ? '—' : Math.max(0, escInfo.daysLeft)) + ' 天（' + fmtYMD(escInfo.nextDate) + '）。'))
+      + ' 每日 1–3 斤波动多来自水分、进食与排便，减重效果建议看 7 日均价与每周同条件晨起空腹称重。</div>'
+      + (goal && startW != null && endW != null ? ('<div class="inj5-goal"><div class="inj5-goal-top"><span>减重目标进度：<b>' + fmtNum(startW) + ' 斤 → ' + fmtNum(goal) + ' 斤</b></span><span>已完成 <b>' + goalPct + '%</b> · 还差 <b>' + fmtNum(Math.max(0, r1(endW - goal))) + ' 斤</b></span></div><div class="inj5-goal-bar"><div class="inj5-goal-fill" style="width:' + goalPct + '%"></div></div></div>') : '')
+      + '</div>');
+
+    // ④ 剂量递增时间轴
+    var stepHtml = [];
+    DOSES.forEach(function (d, i) {
+      var stDate = addDays(firstDay, i * p.stepWeeks * 7);
+      var cls = '', tag = '待开始';
+      if (d < escInfo.curDose - 0.001) { cls = ' done'; tag = '已完成'; }
+      else if (Math.abs(d - escInfo.curDose) < 0.001) { cls = ' cur'; tag = '当前'; }
+      stepHtml.push('<div class="inj5-step' + cls + '"><div class="sd">' + fmtDose(d) + '</div><div class="sw">第 ' + (i * p.stepWeeks * 7 / p.intervalDays + 1) + ' 针起</div><div class="sdate">' + fmtYMD(stDate) + '</div><span class="stag">' + tag + '</span></div>');
+    });
+    html.push('<div class="inj5-card">'
+      + '<div class="inj5-card-head"><div class="inj5-card-title"><span class="inj5-dot"></span>标准剂量递增节奏</div><span class="inj5-range">每档 ≥ ' + p.stepWeeks + ' 周 · 每次 +2.5mg</span></div>'
+      + '<div class="inj5-steps">' + stepHtml.join('') + '</div>'
+      + '<div class="inj5-note">2.5mg 仅用于起始适应，不是维持剂量；推荐维持剂量为 5 / 10 / 15mg。是否递增、何时递增由医生结合减重效果与胃肠道耐受决定，不耐受可维持原剂量或回退。若漏打：4 天（96 小时）内补注，超过则跳过本次、按原计划进行下一针；改期需保证两次间隔 ≥ 72 小时。</div>'
+      + '</div>');
+
+    // ⑤ 每针身体变化（标签页：身体变化 / 打针历史 / 用药速查）
+    var chgHtml = chgs.length ? chgs.map(function (c) {
+      var tags = Array.isArray(c.tags) ? c.tags : [];
+      var tg = tags.map(function (t) { return '<span class="inj5-tag' + (t === '无不适' ? ' calm' : '') + '">' + esc(t) + '</span>'; }).join('');
+      var wv = num(c.weight);
+      return '<div class="inj5-chg">'
+        + '<div class="inj5-chg-top"><div class="inj5-chg-date">' + fmtMD(c.date) + ' ' + weekdayOf(c.date) + '<span>' + (c.shotNo ? ('第' + c.shotNo + '针后') : '身体记录') + (c.dose ? (' · ' + esc(c.dose)) : '') + '</span></div>'
+        + '<span class="inj5-lv ' + esc(c.level || 'mild') + '">' + esc(LEVELS[c.level] || '轻微') + '</span></div>'
+        + (tg ? '<div class="inj5-tags">' + tg + '</div>' : '')
+        + (c.note ? '<div class="inj5-chg-note">' + esc(c.note) + '</div>' : '')
+        + '<div class="inj5-chg-meta">' + (wv != null ? ('当天体重 ' + fmtNum(wv) + ' 斤 · ') : '') + (c.fromNote ? '由原备注自动归入' : '手动记录') + '</div>'
+        + '<button class="inj5-del" type="button" data-act="delchg" data-id="' + esc(c.id) + '">删</button></div>';
+    }).join('') : '<div class="inj5-empty">还没有身体变化记录。点上方「＋ 记身体变化」，记下每针后的食欲、恶心、排便、部位反应和感受～</div>';
+
+    var shotHtml = shots.length ? shots.slice().reverse().map(function (s, ri) {
+      var idx = shots.length - 1 - ri;
+      var pen = p.penTotal, penNo = (idx % pen) + 1, remain = pen - penNo;
+      var prevW = null;
+      for (var k = idx - 1; k >= 0; k--) { if (shots[k].weight != null) { prevW = shots[k].weight; break; } }
+      var dw = (s.weight != null && prevW != null) ? r1(s.weight - prevW) : null;
+      var nd = s.nextDate || addDays(s.date, p.intervalDays);
+      var related = chgs.filter(function (c) { return c.date >= s.date && c.date < nd; });
+      var relTags = [], relNotes = [];
+      related.forEach(function (c) {
+        (Array.isArray(c.tags) ? c.tags : []).forEach(function (t) { if (relTags.indexOf(t) < 0) relTags.push(t); });
+        if (c.note) relNotes.push(c.note);
+      });
+      return '<div class="inj5-shot">'
+        + '<div class="inj5-shot-head"><div class="inj5-shot-no">第 <em>' + s.no + '</em> 针 · ' + esc(s.dose || '剂量未填') + '</div>'
+        + '<div class="inj5-shot-date">' + fmtMD(s.date) + ' ' + weekdayOf(s.date) + ' · ' + fmtYMD(s.date) + '</div></div>'
+        + '<div class="inj5-shot-grid"><span>部位：<b>' + esc(s.site || '未填') + '</b></span><span>本支：<b>第 ' + penNo + ' / ' + pen + ' 针</b>（' + (remain > 0 ? ('剩 ' + remain + ' 针') : '本支已打完，记得备下一支') + '）</span>'
+        + (s.weight != null ? ('<span>当天体重：<b>' + fmtNum(s.weight) + ' 斤</b>' + (dw != null ? (' · 较上针 ' + (fmtDelta(dw) + ' 斤')) : '') + '</span>') : '')
+        + '<span>下次：<b>' + fmtMD(nd) + '</b></span></div>'
+        + (s.note ? '<div class="inj5-shot-note">备注：' + esc(s.note) + '</div>' : '')
+        + (s.records.length > 1 ? '<div class="inj5-shot-note"><span class="inj5-dup">同日同剂量 ' + s.records.length + ' 条原始记录已合并为 1 针</span></div>' : '')
+        + (related.length ? ('<div class="inj5-shot-sub"><b>这一针后的身体变化（' + related.length + ' 条）：</b><br>'
+          + (relTags.map(function (t) { return '<span class="inj5-tag' + (t === '无不适' ? ' calm' : '') + '">' + esc(t) + '</span>'; }).join(''))
+          + (relNotes.length ? ('<br>' + esc(relNotes.join('；'))) : '') + '</div>') : '')
+        + '<div class="inj5-ops"><button class="inj5-op" type="button" data-act="change" data-shot="' + s.no + '">＋ 记本针变化</button>'
+        + '<button class="inj5-op" type="button" data-act="editshot" data-id="' + esc(s.main.id) + '">编辑</button>'
+        + '<button class="inj5-op danger" type="button" data-act="delshot" data-id="' + esc(s.main.id) + '">删这一针</button></div>'
+        + '</div>';
+    }).join('') : '<div class="inj5-empty">还没有打针记录，点右上角「＋ 记一针」开始吧～</div>';
+
+    var guideHtml = '<div class="inj5-guide">'
+      + '<h4>怎么用（说明书口径）</h4><ul>'
+      + '<li>每周皮下注射 1 次，一天中任意时间均可，与进食无关。</li>'
+      + '<li>注射部位：腹部、大腿或上臂（上臂需他人注射），<b>每次轮换部位</b>，不要打在硬结、淤青或疤痕处。</li>'
+      + '<li>开始前检查药液：应澄清、无色至淡黄色；有异物或变色不要使用。</li>'
+      + '<li>必须配合<b>低热量饮食 + 增加运动</b>，药物不是替代。</li>'
+      + '</ul><h4>常见副作用（多为轻中度、加量期明显）</h4><ul>'
+      + '<li>恶心 12–18%、腹泻 12–17%、食欲下降 5–11%、呕吐 2–9%、便秘 1–7%、消化不良 5–8%、腹痛 4–6%；注射部位反应约 3%。</li>'
+      + '<li>多数胃肠道反应出现在<b>剂量递增期间</b>并随时间减轻，所以必须每 4 周缓慢加量；少量多餐、清淡饮食、补水、避免油腻有助于缓解。</li>'
+      + '</ul><h4>需要及时就医的情况</h4><ul>'
+      + '<li>持续剧烈腹痛（警惕胰腺炎）、严重或持续呕吐腹泻、无法进食进水、明显乏力或尿量减少。</li>'
+      + '<li>颈部肿块、吞咽困难、声音嘶哑、呼吸困难；过敏反应；与胰岛素/磺脲类合用时的低血糖。</li>'
+      + '<li>使用口服激素避孕药者：起始或每次加量后的前 4 周需换用非口服避孕或加用屏障避孕。</li>'
+      + '</ul><div class="inj5-warn"><b>黑框警告：</b>替尔泊肽在大鼠中引起甲状腺 C 细胞肿瘤，人类风险尚不明确；有甲状腺髓样癌（MTC）个人/家族史或 MEN 2 综合征者禁用。本板块仅作个人记录与提醒，<b>不替代处方医生的用药指导</b>。</div>'
+      + '<div class="inj5-src">资料依据：国家药监局核准《替尔泊肽注射液说明书》（穆峰达®，2025-08-20 修订）及礼来 Zepbound® 处方信息；发生率来自 2 型糖尿病 3 期安慰剂对照试验汇总。</div></div>';
+
+    html.push('<div class="inj5-card" id="inj5-tabs-card">'
+      + '<div class="inj5-tabs">'
+      + '<button class="inj5-tab active" type="button" data-act="tab" data-tab="chg">每针身体变化 (' + chgs.length + ')</button>'
+      + '<button class="inj5-tab" type="button" data-act="tab" data-tab="shots">打针历史 (' + shots.length + ' 针)</button>'
+      + '<button class="inj5-tab" type="button" data-act="tab" data-tab="guide">用药要点 / 副作用速查</button>'
+      + '</div><div id="inj5-tab-chg">' + chgHtml + '</div>'
+      + '<div id="inj5-tab-shots" style="display:none;">' + shotHtml + '</div>'
+      + '<div id="inj5-tab-guide" style="display:none;">' + guideHtml + '</div>'
+      + '</div>');
+
+    root.innerHTML = html.join('');
+    bindChartTips(root, series, startW);
+  }
+
+  function bindChartTips(root, series, startW) {
+    var tip = root.querySelector('#inj5-chart-tip');
+    if (!tip || !series.length) return;
+    root.querySelectorAll('.inj5-pt').forEach(function (c) {
+      function show() {
+        var pt = series[Number(c.getAttribute('data-i'))];
+        if (!pt) return;
+        var d = startW != null ? r1(pt.v - startW) : null;
+        tip.textContent = fmtYMD(pt.date) + '（' + weekdayOf(pt.date) + '）· ' + fmtNum(pt.v) + ' 斤'
+          + (d != null ? (' · 较首针 ' + (fmtDelta(d) + ' 斤')) : '');
+      }
+      c.addEventListener('mouseenter', show);
+      c.addEventListener('click', show);
+    });
+  }
+
+  // ============ 弹窗 ============
+  function modal() {
+    var m = document.getElementById('inj5-modal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'inj5-modal';
+    m.innerHTML = '<div class="inj5-m" id="inj5-mbody"></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (e) { if (e.target === m) m.style.display = 'none'; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var x = document.getElementById('inj5-modal'); if (x) x.style.display = 'none'; } });
+    return m;
+  }
+  function closeModal() { var m = document.getElementById('inj5-modal'); if (m) m.style.display = 'none'; }
+  function chipHtml(list, selected, name) {
+    return list.map(function (t) {
+      return '<button type="button" class="inj5-chip' + (selected.indexOf(t) >= 0 ? ' on' : '') + '" data-chip="' + name + '" data-val="' + esc(t) + '">' + esc(t) + '</button>';
+    }).join('');
+  }
+  function bindChips(box) {
+    box.querySelectorAll('.inj5-chip').forEach(function (b) {
+      b.addEventListener('click', function () { b.classList.toggle('on'); });
+    });
+  }
+  function selectedChips(box, name) {
+    var out = [];
+    box.querySelectorAll('.inj5-chip.on[data-chip="' + name + '"]').forEach(function (b) { out.push(b.getAttribute('data-val')); });
+    return out;
+  }
+  function shotNoForDate(ds) {
+    var s = shotGroups();
+    var best = null;
+    for (var i = 0; i < s.length; i++) {
+      if (s[i].date <= ds) best = s[i];
+      else break;
+    }
+    return best ? best.no : null;
+  }
+  function saveJSON() {
     try { saveData(); } catch (e) {}
     try { commitToCloud(); } catch (e) {}
-    var m = document.getElementById('inj-modal');
-    if (m) m.style.display = 'none';
-    renderInjection();
   }
-  window.injOpenModal = function () {
-    var m = document.getElementById('inj-modal');
-    if (!m) {
-      m = document.createElement('div');
-      m.id = 'inj-modal';
-      m.innerHTML = '<div class="card"><div class="card-title">记一针</div>'
-        + '<div class="inj-auto" id="inj-auto"></div>'
-        + '<label>注射日期</label><input id="inj-f-date" type="date">'
-        + '<label>剂量</label><input id="inj-f-dose" placeholder="如 2.5mg">'
-        + '<label>部位</label><input id="inj-f-site" placeholder="这次打在哪里">'
-        + '<label>备注（不适反应 / 下次部位建议）</label><input id="inj-f-note" placeholder="如 轻微恶心，下次换腹部右侧">'
-        + '<div class="btn-row"><button type="button" class="btn-cancel" id="inj-cancel">取消</button><button type="button" class="btn-save" id="inj-save">记一下</button></div></div>';
-      document.body.appendChild(m);
-      m.addEventListener('click', function (e) { if (e.target === m) m.style.display = 'none'; });
-      document.getElementById('inj-cancel').addEventListener('click', function () { m.style.display = 'none'; });
-      document.getElementById('inj-f-date').addEventListener('change', updateAuto);
-      document.getElementById('inj-save').addEventListener('click', saveInj);
-    }
-    var arr = sortedArr();
-    var last = arr.length ? arr[arr.length - 1] : null;
-    if (!document.getElementById('inj-f-date').value) document.getElementById('inj-f-date').value = todayStr();
-    if (!document.getElementById('inj-f-dose').value && last) document.getElementById('inj-f-dose').value = last.dose || '';
-    document.getElementById('inj-f-site').value = '';
-    document.getElementById('inj-f-note').value = '';
-    updateAuto();
-    m.style.display = 'flex';
-  };
 
-  setTimeout(function () { try { renderInjection(); } catch (e) {} }, 400);
+  function openShotModal(editId) {
+    var m = modal(), box = document.getElementById('inj5-mbody');
+    var p = plan(), shots = shotGroups(), lastShot = shots.length ? shots[shots.length - 1] : null;
+    var edit = editId ? rawRecords().filter(function (r) { return String(r.id) === String(editId); })[0] : null;
+    var dfltDate = edit ? edit.date : (lastShot ? (lastShot.nextDate || addDays(lastShot.date, p.intervalDays)) : todayStr());
+    var dfltDose = edit ? String(edit.dose || '') : (lastShot ? String(lastShot.dose || '2.5mg') : '2.5mg');
+    var dfltSite = edit ? String(edit.site || '') : '';
+    var wt = edit ? (num(edit.weight) || weightOfDate(dfltDate)) : weightOfDate(dfltDate);
+    var nextShotNo = shots.length + 1, penNo = ((nextShotNo - 1) % p.penTotal) + 1;
+    var suggestedSite = SITES[(Math.max(0, penNo - 1)) % SITES.length];
+    var autoHtml = '<div class="inj5-auto">自动排程：这将是<b>第 ' + (edit ? '（编辑原有记录）' : nextShotNo) + ' 针</b> / 本支第 ' + penNo + ' 针（共 ' + p.penTotal + ' 针）'
+      + (edit ? '' : (' · 下次 ' + fmtMD(addDays(dfltDate, p.intervalDays)) + '（+7天）'))
+      + (wt != null ? (' · 当天体重 <b>' + fmtNum(wt) + ' 斤</b>') : ' · 当天未称重')
+      + '<br>上次部位：' + esc(lastShot ? (lastShot.site || '未填') : '无') + '，建议<b>轮换部位</b>' + (edit ? '' : ('（推荐 ' + esc(suggestedSite) + '）')) + '</div>';
+    box.innerHTML = '<div class="inj5-mh"><span>' + (edit ? '编辑这一针' : '记一针') + '</span><button type="button" class="inj5-op" id="inj5-x">关闭</button></div>'
+      + '<div class="inj5-msub">替尔泊肽每周 1 次，部位轮换；同一天同剂量只算 1 针。</div>'
+      + autoHtml
+      + '<label>注射日期</label><input type="date" id="injf-date" value="' + esc(dfltDate) + '">'
+      + '<div class="inj5-row"><div><label>剂量</label><select id="injf-dose-sel">'
+      + DOSES.map(function (d) { return '<option value="' + fmtDose(d) + '"' + (dfltDose === fmtDose(d) ? ' selected' : '') + '>' + fmtDose(d) + '</option>'; }).join('')
+      + '<option value="custom"' + (DOSES.map(fmtDose).indexOf(dfltDose) < 0 ? ' selected' : '') + '>自定义</option></select></div>'
+      + '<div><label>自定义剂量</label><input type="text" id="injf-dose-c" placeholder="如 2.5mg" value="' + (DOSES.map(fmtDose).indexOf(dfltDose) < 0 ? esc(dfltDose) : '') + '"></div></div>'
+      + '<label>注射部位</label><select id="injf-site-sel"><option value="">请选择部位</option>'
+      + SITES.map(function (s) { return '<option value="' + esc(s) + '"' + (dfltSite === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('')
+      + '<option value="custom"' + (dfltSite && SITES.indexOf(dfltSite) < 0 ? ' selected' : '') + '>自定义部位</option></select>'
+      + '<input type="text" id="injf-site-c" placeholder="自定义部位（如 腹部右侧，肚脐右边4指处）" value="' + (dfltSite && SITES.indexOf(dfltSite) < 0 ? esc(dfltSite) : '') + '" style="margin-top:6px;">'
+      + '<div class="inj5-row"><div><label>当天体重（斤，可空）</label><input type="number" step="0.1" id="injf-weight" value="' + (wt != null ? fmtNum(wt) : '') + '" placeholder="自动带出"></div>'
+      + '<div><label>本支总针数</label><input type="number" min="1" max="12" id="injf-pen" value="' + p.penTotal + '"></div></div>'
+      + '<label>备注（不适 / 下次部位建议）</label><textarea id="injf-note" placeholder="如：第1针，00:00左右，肚脐右边4指处，暂无不适">' + esc(edit ? String(edit.note || '') : '') + '</textarea>'
+      + (!edit ? ('<label class="inj5-check"><input type="checkbox" id="injf-also"> 同时记录这一针的身体变化</label><div id="injf-also-box" style="display:none;">'
+        + '<label>不适程度</label><select id="injf-level"><option value="none">无不适</option><option value="mild" selected>轻微</option><option value="moderate">中等</option><option value="severe">明显</option></select>'
+        + '<label>身体反应（可多选）</label><div class="inj5-chips" id="injf-tags">' + chipHtml(TAGS, [], 'tags') + '</div>'
+        + '<label>感受补充</label><input type="text" id="injf-cnote" placeholder="如：下午有点反胃，晚饭吃不下"></div>') : '')
+      + '<div class="inj5-btns"><button type="button" class="inj5-cancel" id="inj5-cancel">取消</button><button type="button" class="inj5-save" id="inj5-save">保存</button></div>';
+    m.style.display = 'flex';
+    document.getElementById('inj5-x').addEventListener('click', closeModal);
+    document.getElementById('inj5-cancel').addEventListener('click', closeModal);
+    var also = document.getElementById('injf-also');
+    if (also) also.addEventListener('change', function () { document.getElementById('injf-also-box').style.display = also.checked ? 'block' : 'none'; });
+    if (!edit) bindChips(document.getElementById('injf-tags'));
+    function doseVal() {
+      var s = document.getElementById('injf-dose-sel').value;
+      return s === 'custom' ? document.getElementById('injf-dose-c').value.trim() : s;
+    }
+    function siteVal() {
+      var s = document.getElementById('injf-site-sel').value;
+      return s === 'custom' ? document.getElementById('injf-site-c').value.trim() : s;
+    }
+    document.getElementById('injf-dose-sel').addEventListener('change', function () {
+      document.getElementById('injf-dose-c').style.display = this.value === 'custom' ? 'block' : 'none';
+    });
+    document.getElementById('injf-site-sel').addEventListener('change', function () {
+      document.getElementById('injf-site-c').style.display = this.value === 'custom' ? 'block' : 'none';
+    });
+    document.getElementById('injf-date').addEventListener('change', function () {
+      var w = weightOfDate(this.value);
+      document.getElementById('injf-weight').value = w != null ? fmtNum(w) : '';
+    });
+    document.getElementById('inj5-save').addEventListener('click', function () {
+      var date = document.getElementById('injf-date').value;
+      if (!date) { alert('请填注射日期'); return; }
+      var dose = doseVal(), site = siteVal(), wRaw = document.getElementById('injf-weight').value;
+      var wv = wRaw === '' ? '' : num(wRaw);
+      var note = document.getElementById('injf-note').value.trim();
+      var pen = Math.max(1, Math.min(12, Number(document.getElementById('injf-pen').value) || p.penTotal));
+      var nextDate = addDays(date, p.intervalDays);
+      if (edit) {
+        edit.date = date; edit.dose = dose; edit.site = site; edit.weight = wv == null ? '' : wv;
+        edit.note = note; edit.nextDate = nextDate; edit.penTotal = pen;
+        edit._uts = Date.now();
+      } else {
+        var rec = {
+          id: 'inj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          drug: '身体补剂', dose: dose, date: date, site: site, nextDate: nextDate,
+          shotIndex: nextShotNo, penTotal: pen, weight: wv == null ? '' : wv,
+          note: note, ts: Date.now(), _uts: Date.now()
+        };
+        if (!Array.isArray(store.injectionRecords)) store.injectionRecords = [];
+        store.injectionRecords.push(rec);
+        if (also && also.checked) {
+          if (!Array.isArray(store.injectionChanges)) store.injectionChanges = [];
+          store.injectionChanges.push({
+            id: 'ic_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            date: date, shotNo: nextShotNo, dose: dose,
+            level: document.getElementById('injf-level').value,
+            tags: selectedChips(document.getElementById('injf-tags'), 'tags'),
+            weight: wv == null ? null : wv,
+            note: document.getElementById('injf-cnote').value.trim(),
+            ts: Date.now(), _uts: Date.now()
+          });
+        }
+      }
+      saveJSON();
+      closeModal();
+      render();
+    });
+  }
+
+  function openChangeModal(shotNo) {
+    var m = modal(), box = document.getElementById('inj5-mbody');
+    var shots = shotGroups(), today = todayStr();
+    var defShot = shotNo || shotNoForDate(today);
+    var opts = '<option value="">不关联针次</option>' + shots.map(function (s) {
+      return '<option value="' + s.no + '"' + (s.no === defShot ? ' selected' : '') + '>第' + s.no + '针 · ' + fmtMD(s.date) + ' · ' + esc(s.dose) + '</option>';
+    }).join('');
+    var w = weightOfDate(today);
+    box.innerHTML = '<div class="inj5-mh"><span>记身体变化</span><button type="button" class="inj5-op" id="inj5-x">关闭</button></div>'
+      + '<div class="inj5-msub">记录每一针之后的食欲、胃肠道反应、注射部位和整体感受，复诊时一目了然。</div>'
+      + '<div class="inj5-row"><div><label>日期</label><input type="date" id="injf-date" value="' + today + '"></div>'
+      + '<div><label>关联第几针</label><select id="injf-shot">' + opts + '</select></div></div>'
+      + '<label>不适程度</label><select id="injf-level"><option value="none">无不适</option><option value="mild" selected>轻微</option><option value="moderate">中等</option><option value="severe">明显</option></select>'
+      + '<label>身体反应（可多选）</label><div class="inj5-chips" id="injf-tags">' + chipHtml(TAGS, [], 'tags') + '</div>'
+      + '<div class="inj5-row"><div><label>当天体重（斤，可空）</label><input type="number" step="0.1" id="injf-weight" value="' + (w != null ? fmtNum(w) : '') + '"></div>'
+      + '<div><label>剂量（自动带出可改）</label><input type="text" id="injf-dose" value="' + esc(shots.length ? shots[shots.length - 1].dose : '') + '"></div></div>'
+      + '<label>具体感受 / 饮食 / 排便 / 下次部位建议</label><textarea id="injf-note" placeholder="如：早上轻微恶心，下午缓解；食欲明显下降，晚饭只吃了一半"></textarea>'
+      + '<div class="inj5-btns"><button type="button" class="inj5-cancel" id="inj5-cancel">取消</button><button type="button" class="inj5-save" id="inj5-save">保存</button></div>';
+    m.style.display = 'flex';
+    document.getElementById('inj5-x').addEventListener('click', closeModal);
+    document.getElementById('inj5-cancel').addEventListener('click', closeModal);
+    bindChips(document.getElementById('injf-tags'));
+    document.getElementById('injf-date').addEventListener('change', function () {
+      var ww = weightOfDate(this.value);
+      document.getElementById('injf-weight').value = ww != null ? fmtNum(ww) : '';
+    });
+    document.getElementById('injf-shot').addEventListener('change', function () {
+      var s = shots.filter(function (x) { return String(x.no) === String(this.value); }, this)[0];
+      if (s) {
+        document.getElementById('injf-dose').value = s.dose;
+        document.getElementById('injf-date').value = s.date;
+        var ww = weightOfDate(s.date);
+        document.getElementById('injf-weight').value = ww != null ? fmtNum(ww) : '';
+      }
+    });
+    document.getElementById('inj5-save').addEventListener('click', function () {
+      if (!Array.isArray(store.injectionChanges)) store.injectionChanges = [];
+      var wRaw = document.getElementById('injf-weight').value;
+      store.injectionChanges.push({
+        id: 'ic_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        date: document.getElementById('injf-date').value || today,
+        shotNo: document.getElementById('injf-shot').value ? Number(document.getElementById('injf-shot').value) : null,
+        dose: document.getElementById('injf-dose').value.trim(),
+        level: document.getElementById('injf-level').value,
+        tags: selectedChips(document.getElementById('injf-tags'), 'tags'),
+        weight: wRaw === '' ? null : num(wRaw),
+        note: document.getElementById('injf-note').value.trim(),
+        ts: Date.now(), _uts: Date.now()
+      });
+      saveJSON();
+      closeModal();
+      render();
+    });
+  }
+
+  function openPlanModal() {
+    var m = modal(), box = document.getElementById('inj5-mbody'), p = plan(), shots = shotGroups();
+    box.innerHTML = '<div class="inj5-mh"><span>方案设置</span><button type="button" class="inj5-op" id="inj5-x">关闭</button></div>'
+      + '<div class="inj5-msub">默认按说明书：7 天 1 针、每 4 周 +2.5mg、每支 4 针。若医生给了不同节奏，可在这里调整，时间轴与倒计时会同步重算。</div>'
+      + '<label>首针日期（留空则自动取第一针）</label><input type="date" id="injf-start" value="' + esc(p.startDate || (shots.length ? shots[0].date : '')) + '">'
+      + '<div class="inj5-row"><div><label>注射间隔（天）</label><input type="number" min="1" max="21" id="injf-int" value="' + p.intervalDays + '"></div>'
+      + '<div><label>每档递增周数</label><input type="number" min="1" max="12" id="injf-week" value="' + p.stepWeeks + '"></div></div>'
+      + '<div class="inj5-row"><div><label>每支针数</label><input type="number" min="1" max="12" id="injf-pen" value="' + p.penTotal + '"></div>'
+      + '<div><label>目标体重（斤）</label><input type="number" step="0.1" id="injf-goal" value="' + (num(store.weightGoal) != null ? fmtNum(store.weightGoal) : '') + '"></div></div>'
+      + '<div class="inj5-btns"><button type="button" class="inj5-cancel" id="inj5-cancel">取消</button><button type="button" class="inj5-save" id="inj5-save">保存</button></div>';
+    m.style.display = 'flex';
+    document.getElementById('inj5-x').addEventListener('click', closeModal);
+    document.getElementById('inj5-cancel').addEventListener('click', closeModal);
+    document.getElementById('inj5-save').addEventListener('click', function () {
+      store.injectionPlan = {
+        startDate: document.getElementById('injf-start').value,
+        intervalDays: Math.max(1, Math.min(21, Number(document.getElementById('injf-int').value) || 7)),
+        stepWeeks: Math.max(1, Math.min(12, Number(document.getElementById('injf-week').value) || 4)),
+        penTotal: Math.max(1, Math.min(12, Number(document.getElementById('injf-pen').value) || 4)),
+        migrated539: store.injectionPlan && store.injectionPlan.migrated539
+      };
+      var g = num(document.getElementById('injf-goal').value);
+      if (g != null && g > 0) store.weightGoal = g;
+      saveJSON();
+      closeModal();
+      render();
+    });
+  }
+
+  // 事件委托（绑在 document 上：panel 可能延迟到 DOMContentLoaded 才 mount）
+  document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('#' + ROOT_ID + ' [data-act]') : null;
+      if (!b) return;
+      var act = b.getAttribute('data-act');
+      if (act === 'shot') openShotModal(null);
+      else if (act === 'change') openChangeModal(b.getAttribute('data-shot') ? Number(b.getAttribute('data-shot')) : null);
+      else if (act === 'plan') openPlanModal();
+      else if (act === 'editshot') openShotModal(b.getAttribute('data-id'));
+      else if (act === 'tab') {
+        var tab = b.getAttribute('data-tab');
+        document.getElementById(ROOT_ID).querySelectorAll('.inj5-tab').forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-tab') === tab); });
+        ['chg','shots','guide'].forEach(function (k) {
+          var el = document.getElementById('inj5-tab-' + k);
+          if (el) el.style.display = (k === tab ? 'block' : 'none');
+        });
+      } else if (act === 'delshot') {
+        var id = b.getAttribute('data-id');
+        var rec = rawRecords().filter(function (r) { return String(r.id) === String(id); })[0];
+        if (!rec) return;
+        if (!confirm('删除 ' + fmtMD(rec.date) + ' 这条打针记录？')) return;
+        store.injectionRecords = (store.injectionRecords || []).filter(function (x) { return String(x.id) !== String(id); });
+        try { hamiTombAdd('injectionRecords', rec); } catch (err) {}
+        saveJSON(); render();
+      } else if (act === 'delchg') {
+        var cid = b.getAttribute('data-id');
+        var ch = changes().filter(function (x) { return String(x.id) === String(cid); })[0];
+        if (!ch) return;
+        if (!confirm('删除这条身体变化记录？')) return;
+        store.injectionChanges = (store.injectionChanges || []).filter(function (x) { return String(x.id) !== String(cid); });
+        try { hamiTombAdd('injectionChanges', ch); } catch (err) {}
+        saveJSON(); render();
+      }
+  });
+
+  window.renderInjection = render;
+  window.injOpenModal = function () { openShotModal(null); };
+  setTimeout(function () { try { render(); } catch (e) {} }, 400);
 })();
+
 </script>
 <script id="hami-v530-pass-ui-js">
 (function () {
