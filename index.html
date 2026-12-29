@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-30-546"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-30-547"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -30752,7 +30752,7 @@ body.voice-recording #hami-cmd-bar .cmd-meta { display:none !important; }
 .v519-badge{font-size:10px;font-weight:800;color:#8E6FA8;background:#F2EAFD;border:1px solid #E2D3F7;border-radius:999px;padding:2px 8px;white-space:nowrap;}
 .v519-empty{font-size:12px;color:#A8788A;background:#FFF9FC;border:1px dashed #F2D9E5;border-radius:12px;padding:10px 12px;line-height:1.6;}
 .v519-sum{background:rgba(255,255,255,.92);border:1px solid #F6E2EA;border-radius:13px;padding:9px 11px;}
-.v519-sum-line{font-size:12px;line-height:1.7;color:#5E4F55;word-break:break-all;text-wrap:wrap !important;}
+.v519-sum-line{font-size:12px;line-height:1.7;color:#5E4F55;word-break:break-all;text-wrap:wrap !important;}
 .v519-num{white-space:nowrap;}
 .v519-more{display:block;margin:10px auto 0;border:1px solid #EFC0D2;border-radius:999px;background:#fff;color:#C9849A;font-family:inherit;font-size:11.5px;font-weight:800;padding:6px 14px;line-height:1.4;cursor:pointer;min-height:30px;touch-action:manipulation;}
 .v519-report{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:8px;margin-top:10px;}
@@ -30772,7 +30772,7 @@ body.voice-recording #hami-cmd-bar .cmd-meta { display:none !important; }
 <script id="hami-v519-fin-analysis-js">
 // v519：财务「本月收支分析」。整块可独立移除；不改账本、不写数据。
 var __v519Open = false, __v519OpenMonth = null;
-function v519WrapNum(v) { return String(v).replace(/(¥[\d,]+(?:\.\d+)?)/g, '<span class="v519-num">$1</span>'); }
+function v519WrapNum(v) { return String(v).replace(/(¥[\d,]+(?:\.\d+)?)/g, '<span class="v519-num">$1</span>'); }
 function v519Esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
 function v519Money0(v) { var n = Math.round(Number(v) || 0); return (n < 0 ? '-' : '') + Math.abs(n).toLocaleString('zh-CN'); }
 function v519Money2(v) { return fmtMoney(Math.abs(Number(v) || 0)); }
@@ -31075,7 +31075,67 @@ window.renderFinanceAnalysis = function (month) {
     ' .inj5-steps{grid-template-columns:repeat(3,minmax(0,1fr));}',
     ' .inj5-wbox .wv{font-size:17px;}',
     ' .inj5-card{padding:11px 11px;}',
-    '}'
+    '}',
+    '/* ===== v547：针头进度 + 每 7 天针次间体重变化（手机端重点区） ===== */',
+    '.inj7-needle{margin-top:10px;position:relative;z-index:1;background:linear-gradient(140deg,#fff 0%,#fff6fa 100%);border:1px solid #f3d4e2;border-radius:16px;padding:12px 13px 10px;box-shadow:0 3px 12px rgba(216,156,176,.10);}',
+    '.inj7-n-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}',
+    '.inj7-n-frac{display:flex;align-items:baseline;gap:3px;color:#7a4056;line-height:1;}',
+    '.inj7-n-frac b{font-size:36px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-1px;}',
+    '.inj7-n-frac span{font-size:18px;font-weight:800;color:#d09ab1;}',
+    '.inj7-n-frac em{font-style:normal;font-size:11px;font-weight:700;color:#b18b99;margin-left:6px;}',
+    '.inj7-n-side{text-align:right;min-width:0;}',
+    '.inj7-n-lab{font-size:12.5px;font-weight:800;color:#8a5369;}',
+    '.inj7-n-sub{font-size:10.5px;color:#b18b99;margin-top:2px;}',
+    '.inj7-n-total{font-size:10.5px;color:#b18b99;margin-top:3px;}',
+    '.inj7-n-total b{font-size:12px;color:#7a4056;}',
+    '.inj7-n-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px;position:relative;}',
+    '.inj7-n-row:before{content:"";position:absolute;left:16px;right:16px;top:50%;height:2px;background:#f6e2ec;z-index:0;}',
+    '.inj7-pen{position:relative;z-index:1;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:1.5px solid #f2d9e4;color:#e3bfd0;flex:none;}',
+    '.inj7-pen svg{width:19px;height:19px;}',
+    '.inj7-pen.done{background:linear-gradient(150deg,#e79ab5,#d27c9b);border-color:#d27c9b;color:#fff;box-shadow:0 3px 9px rgba(210,124,155,.30);}',
+    '.inj7-pen.now{border:2px solid #d27c9b;color:#d27c9b;background:#fff0f6;animation:inj7Pulse 1.8s ease-in-out infinite;}',
+    '@keyframes inj7Pulse{0%,100%{box-shadow:0 0 0 3px rgba(223,143,171,.14);}50%{box-shadow:0 0 0 6px rgba(223,143,171,.06);}}',
+    '.inj7-n-foot{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:#b18b99;margin-top:8px;flex-wrap:wrap;}',
+    '.inj7-n-foot b{color:#8a5369;}',
+    '.inj7-week{background:rgba(255,255,255,.94);border:1px solid #f5dfe9;border-radius:18px;padding:13px 13px 11px;box-shadow:0 2px 10px rgba(216,156,176,.08);}',
+    '.inj7-week-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;}',
+    '.inj7-week-title{font-size:14px;font-weight:800;color:#7a4056;display:flex;align-items:center;gap:6px;}',
+    '.inj7-week-title .d{width:7px;height:7px;border-radius:50%;background:#df9db5;display:inline-block;}',
+    '.inj7-week-sub{font-size:10.5px;color:#b18b99;}',
+    '.inj7-seg{display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-template-rows:auto auto auto;column-gap:8px;row-gap:1px;align-items:center;background:#fffafd;border:1px solid #f5e2eb;border-radius:13px;padding:9px 10px;margin-bottom:7px;min-width:0;}',
+    '.inj7-seg:last-child{margin-bottom:0;}',
+    '.inj7-seg.now{border-style:dashed;border-color:#e9c3d5;background:#fff6fa;}',
+    '.inj7-seg-badge{grid-column:1;grid-row:1 / 4;width:34px;height:34px;border-radius:11px;background:#fdeaf2;color:#c17796;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;}',
+    '.inj7-seg.now .inj7-seg-badge{background:#fff;color:#d9a4bb;}',
+    '.inj7-seg-c{display:contents;}',
+    '.inj7-seg-c b{grid-column:2;grid-row:1;display:block;font-size:12px;color:#7a4056;font-weight:800;white-space:nowrap;}',
+    '.inj7-seg-c span{font-size:10.5px;color:#b18b99;white-space:nowrap;}',
+    '.inj7-seg-c span:nth-of-type(1){grid-column:2 / 4;grid-row:2;}',
+    '.inj7-seg-c span:nth-of-type(2){grid-column:2 / 4;grid-row:3;}',
+    '.inj7-seg-c i{font-style:normal;color:#9c7585;}',
+    '.inj7-seg-r{grid-column:3;grid-row:1;align-self:center;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;}',
+    '.inj7-seg-r small{font-size:11px;font-weight:700;margin-left:1px;}',
+    '.inj7-seg-r.down{color:#7FA88C;}',
+    '.inj7-seg-r.up{color:#C9849A;}',
+    '.inj7-seg-r.flat{color:#a88995;}',
+    '.inj7-seg-r.wait{font-size:11px;color:#b18b99;font-weight:700;}',
+    '.inj7-details{margin-top:7px;font-size:10.5px;color:#a88995;line-height:1.6;}',
+    '.inj7-details summary{cursor:pointer;color:#a57487;font-weight:700;font-size:10.5px;list-style:none;display:inline-flex;align-items:center;gap:4px;}',
+    '.inj7-details summary::-webkit-details-marker{display:none;}',
+    '.inj7-details summary:after{content:"▾";font-size:10px;}',
+    '.inj7-details[open] summary:after{content:"▴";}',
+    '.inj7-details .inj7-dbody{margin-top:5px;padding:6px 9px;background:#fdf5f8;border-radius:9px;}',
+    '.inj7-empty{font-size:11.5px;color:#b295a1;line-height:1.6;padding:10px 4px;text-align:center;}',
+    '@media (max-width:640px){',
+    ' .inj7-needle{padding:11px 11px 9px;}',
+    ' .inj7-n-frac b{font-size:32px;}',
+    ' .inj7-pen{width:30px;height:30px;}',
+    ' .inj7-pen svg{width:17px;height:17px;}',
+    ' .inj7-seg-r{font-size:19px;}',
+    ' .inj7-seg{column-gap:6px;padding:8px 9px;}',
+    ' .inj7-seg-badge{width:30px;height:30px;font-size:11px;}',
+    ' .inj7-week{padding:11px 10px 9px;}',
+    '}',
   ].join('\r\n');
   document.head.appendChild(css);
 
@@ -31341,12 +31401,35 @@ window.renderFinanceAnalysis = function (month) {
     html.push('<div class="inj5-hero">'
       + '<div class="inj5-hero-top"><div>'
       + '<h2><span class="inj5-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4"/><path d="M15 5l4 4-9 9-4 1 1-4z"/><path d="M6 18l-3 3"/></svg></span>替尔泊肽 · 减重管理</h2>'
-      + '<p class="inj5-hero-sub">每周皮下注射 1 次 · 2.5mg 起始 4 周 · 之后每 4 周递增 2.5mg · 维持 5 / 10 / 15mg<br>记录每一针、每一次身体变化与打针以来的体重趋势</p>'
+      + '<div class="inj5-hero-sub">每周 1 针 · 每 ' + p.stepWeeks + ' 周升一档 · 记录每针与体重变化'
+      + '<details class="inj7-details"><summary>查看方案说明</summary><div class="inj7-dbody">每周皮下注射 1 次，2.5mg 起始 ' + p.stepWeeks + ' 周，之后每 ' + p.stepWeeks + ' 周递增 2.5mg，维持 5 / 10 / 15mg；记录每一针、每一次身体变化与打针以来的体重趋势。是否递增由医生结合减重效果与胃肠道耐受决定。</div></details></div>'
       + '</div><div class="inj5-hero-actions">'
       + '<button class="inj5-btn inj5-btn-main" type="button" data-act="shot">＋ 记一针</button>'
       + '<button class="inj5-btn inj5-btn-soft" type="button" data-act="change">＋ 记身体变化</button>'
       + '<button class="inj5-btn inj5-btn-ghost" type="button" data-act="plan">方案设置</button>'
       + '</div></div>');
+    // ①-2 v547 针头进度：本档已打 / 共几针，一排针头徽章
+    var stageShots = Math.max(1, Math.round(p.stepWeeks * 7 / p.intervalDays));
+    var totalShots = DOSES.length * stageShots;
+    var doneInStage = shots.filter(function (s) { return s.date >= escInfo.curStart; }).length;
+    var fracNow = Math.min(doneInStage, stageShots);
+    var nextShotNo = shots.length + 1;
+    var penRow = [];
+    for (var pi = 0; pi < stageShots; pi++) {
+      var pcls = pi < fracNow ? ' done' : (pi === fracNow ? ' now' : '');
+      penRow.push('<span class="inj7-pen' + pcls + '" title="本档第 ' + (pi + 1) + ' 针">'
+        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+        + '<rect x="7" y="9" width="9" height="6" rx="1.5"/><path d="M4 12h3M3 10v4"/><path d="M16 12h5"/><path d="M10 10.5v3M12.5 10.5v3"/></svg></span>');
+    }
+    html.push('<div class="inj7-needle">'
+      + '<div class="inj7-n-top"><div class="inj7-n-frac"><b>' + fracNow + '</b><span>/ ' + stageShots + '</span><em>本档已打针数</em></div>'
+      + '<div class="inj7-n-side"><div class="inj7-n-lab">下一针 · 第 ' + nextShotNo + ' 针</div>'
+      + '<div class="inj7-n-sub">' + fmtMD(nextDate) + ' · 还有 ' + (nextIn == null ? '—' : Math.max(0, nextIn)) + ' 天（每 ' + p.intervalDays + ' 天 1 针）</div>'
+      + '<div class="inj7-n-total">总疗程 <b>' + shots.length + ' / ' + totalShots + '</b> 针</div></div></div>'
+      + '<div class="inj7-n-row">' + penRow.join('') + '</div>'
+      + '<div class="inj7-n-foot"><span>本档 <b>' + stageShots + ' 针</b> = ' + p.stepWeeks + ' 周 · 当前 ' + fmtDose(escInfo.curDose) + '</span>'
+      + '<span>下一档 <b>' + (escInfo.maxed ? '按医嘱维持' : fmtDose(escInfo.nextDose)) + '</b>' + (escInfo.maxed ? '' : ' · ' + fmtYMD(escInfo.nextDate)) + '</span></div></div>');
+
     var stageDays = escInfo.stepDays, passed = Math.min(stageDays, escInfo.elapsedDays);
     var stageTxt = escInfo.maxed ? '已达最大剂量 ' + fmtDose(escInfo.curDose) + ' · 按医嘱维持'
       : ('当前 ' + fmtDose(escInfo.curDose) + (escInfo.curDose === 2.5 ? ' 起始适应期' : ' 维持期') + ' · 下一档 ' + fmtDose(escInfo.nextDose));
@@ -31357,10 +31440,50 @@ window.renderFinanceAnalysis = function (month) {
       + (escInfo.maxed ? '不再递增' : ('下次提升 ' + fmtYMD(escInfo.nextDate) + ' · 还有 ' + (escInfo.daysLeft == null ? '—' : (escInfo.daysLeft < 0 ? ('已过' + (-escInfo.daysLeft) + '天') : (escInfo.daysLeft === 0 ? '就是今天' : escInfo.daysLeft + ' 天')))))
       + '</span></div></div></div>');
 
+    // ①-3 v547 每 7 天：这一针 → 下一针的体重变化（手机端第二重点）
+    function segW(ds, shotW) {
+      if (shotW != null && shotW > 0) return shotW;
+      var v = weightOfDate(ds); if (v != null) return v;
+      var lw = latestWeightUpTo(ds); return lw ? lw.v : null;
+    }
+    var segs = [];
+    for (var si = 0; si < shots.length; si++) {
+      var aa = shots[si];
+      var bd = (si + 1 < shots.length) ? shots[si + 1].date : (aa.nextDate || addDays(aa.date, p.intervalDays));
+      var bw = (si + 1 < shots.length) ? shots[si + 1].weight : null;
+      var w0 = segW(aa.date, aa.weight), w1 = segW(bd, bw);
+      var closed = (si + 1 < shots.length) || (bd <= today);
+      segs.push({ n1: aa.no, n2: aa.no + 1, d0: aa.date, d1: bd, w0: w0,
+        w1: closed ? w1 : null, delta: (closed && w0 != null && w1 != null) ? r1(w1 - w0) : null,
+        closed: closed, future: bd > today });
+    }
+    function segCard(g) {
+      var dc = g.delta == null ? 'wait' : (g.delta < 0 ? 'down' : (g.delta > 0 ? 'up' : 'flat'));
+      var val = g.delta == null ? '<div class="inj7-seg-r wait">' + (g.future ? '待下一针' : '待记录') + '</div>'
+        : '<div class="inj7-seg-r ' + dc + '">' + fmtDelta(g.delta) + '<small>斤</small></div>';
+      var slash = function (ds) { return String(ds || '').slice(5).replace('-', '/'); };
+      var wline = (g.w0 != null ? fmtNum(g.w0) : '—') + (g.w1 != null ? ' → ' + fmtNum(g.w1) + ' 斤' : ' 斤 → 待称重');
+      return '<div class="inj7-seg' + (g.closed ? '' : ' now') + '">'
+        + '<div class="inj7-seg-badge">' + g.n1 + '→' + g.n2 + '</div>'
+        + '<div class="inj7-seg-c"><b>第' + g.n1 + '→' + g.n2 + '针</b>'
+        + '<span>' + slash(g.d0) + ' → ' + slash(g.d1) + ' · ' + p.intervalDays + ' 天</span>'
+        + '<span><i>' + wline + '</i></span></div>'
+        + val + '</div>';
+    }
+    var shown = segs.filter(function (g) { return g.closed; }).reverse().concat(segs.filter(function (g) { return !g.closed; }));
+    var segHtml = shown.length ? shown.slice(0, 4).map(segCard).join('')
+      : '<div class="inj7-empty">还没有打针记录，点上方「＋ 记一针」，这里会自动列出每 ' + p.intervalDays + ' 天的体重变化～</div>';
+    var olderHtml = shown.length > 4
+      ? '<details class="inj7-details"><summary>查看更早的 ' + (shown.length - 4) + ' 段</summary><div class="inj7-dbody">' + shown.slice(4).map(segCard).join('') + '</div></details>' : '';
+    html.push('<div class="inj7-week">'
+      + '<div class="inj7-week-head"><div class="inj7-week-title"><span class="d"></span>每 ' + p.intervalDays + ' 天 · 这一针 → 下一针</div>'
+      + '<div class="inj7-week-sub">看每一针之间的体重变化</div></div>'
+      + '<div class="inj7-week-list">' + segHtml + '</div>' + olderHtml + '</div>');
+
     // ② 4 张核心 KPI
     var dueCls = (nextIn != null && nextIn <= 2) ? ' due' : '';
     var k1v = nextDate ? fmtMD(nextDate) : '—';
-    var k1s = nextIn == null ? '还没有打针记录' : (nextIn < 0 ? ('已逾期 ' + (-nextIn) + ' 天，尽快补打或咨询医生') : (nextIn === 0 ? '就是今天 · ' + weekdayOf(nextDate) : ('还有 ' + nextIn + ' 天 · ' + weekdayOf(nextDate) + '（7天间隔）')));
+    var k1s = nextIn == null ? '还没有打针记录' : (nextIn < 0 ? ('已逾期 ' + (-nextIn) + ' 天，尽快补打或咨询医生') : (nextIn === 0 ? '就是今天 · ' + weekdayOf(nextDate) : ('还有 ' + nextIn + ' 天 · ' + weekdayOf(nextDate))));
     html.push('<div class="inj5-kpis">'
       + '<div class="inj5-kpi' + dueCls + '"><div class="k-lab">下次打针</div><div class="k-val">' + k1v + '</div><div class="k-sub">' + esc(k1s) + '</div></div>'
       + '<div class="inj5-kpi"><div class="k-lab">累计针数 · 疗程</div><div class="k-val">' + shots.length + '<small>针</small></div><div class="k-sub">首针 ' + fmtYMD(firstDay) + ' · 已过去 ' + durationDays + ' 天（' + fmtNum(Math.round(durationDays / 7 * 10) / 10) + ' 周）</div></div>'
@@ -31378,9 +31501,9 @@ window.renderFinanceAnalysis = function (month) {
       + '<div class="inj5-wbox"><div class="wl">累计变化</div><div class="wv ' + (delta == null ? '' : (delta < 0 ? 'down' : (delta > 0 ? 'up' : ''))) + '">' + (delta == null ? '—' : (fmtDelta(delta) + '<small>斤</small>')) + '</div><div class="ws">' + (delta == null ? '待记录体重' : (delta < 0 ? '已减重 ' + fmtNum(-delta) + ' 斤，继续加油' : (delta > 0 ? '较首针回升 ' + fmtNum(delta) + ' 斤，看 7 日均线' : '与首针持平'))) + '</div></div>'
       + '</div>'
       + renderChart(series, shots, startW, endW)
-      + '<div class="inj5-chart-hint">首针日 ' + fmtYMD(firstDay) + '，距今已 ' + durationDays + ' 天；'
+      + '<details class="inj7-details"><summary>查看曲线说明</summary><div class="inj7-dbody">首针日 ' + fmtYMD(firstDay) + '，距今已 ' + durationDays + ' 天；'
       + (escInfo.maxed ? '已达最大剂量。' : ('按说明书每 ' + p.stepWeeks + ' 周递增一次，距离下次提升至 ' + fmtDose(escInfo.nextDose) + ' 还有 ' + (escInfo.daysLeft == null ? '—' : Math.max(0, escInfo.daysLeft)) + ' 天（' + fmtYMD(escInfo.nextDate) + '）。'))
-      + ' 每日 1–3 斤波动多来自水分、进食与排便，减重效果建议看 7 日均价与每周同条件晨起空腹称重。</div>'
+      + ' 每日 1–3 斤波动多来自水分、进食与排便，减重效果建议看 7 日均价与每周同条件晨起空腹称重。</div></details>'
       + (goal && startW != null && endW != null ? ('<div class="inj5-goal"><div class="inj5-goal-top"><span>减重目标进度：<b>' + fmtNum(startW) + ' 斤 → ' + fmtNum(goal) + ' 斤</b></span><span>已完成 <b>' + goalPct + '%</b> · 还差 <b>' + fmtNum(Math.max(0, r1(endW - goal))) + ' 斤</b></span></div><div class="inj5-goal-bar"><div class="inj5-goal-fill" style="width:' + goalPct + '%"></div></div></div>') : '')
       + '</div>');
 
@@ -31396,7 +31519,7 @@ window.renderFinanceAnalysis = function (month) {
     html.push('<div class="inj5-card">'
       + '<div class="inj5-card-head"><div class="inj5-card-title"><span class="inj5-dot"></span>标准剂量递增节奏</div><span class="inj5-range">每档 ≥ ' + p.stepWeeks + ' 周 · 每次 +2.5mg</span></div>'
       + '<div class="inj5-steps">' + stepHtml.join('') + '</div>'
-      + '<div class="inj5-note">2.5mg 仅用于起始适应，不是维持剂量；推荐维持剂量为 5 / 10 / 15mg。是否递增、何时递增由医生结合减重效果与胃肠道耐受决定，不耐受可维持原剂量或回退。若漏打：4 天（96 小时）内补注，超过则跳过本次、按原计划进行下一针；改期需保证两次间隔 ≥ 72 小时。</div>'
+      + '<details class="inj7-details"><summary>查看剂量递增与漏打说明</summary><div class="inj7-dbody">2.5mg 仅用于起始适应，不是维持剂量；推荐维持剂量为 5 / 10 / 15mg。是否递增、何时递增由医生结合减重效果与胃肠道耐受决定，不耐受可维持原剂量或回退。若漏打：4 天（96 小时）内补注，超过则跳过本次、按原计划进行下一针；改期需保证两次间隔 ≥ 72 小时。</div></details>'
       + '</div>');
 
     // ⑤ 每针身体变化（标签页：身体变化 / 打针历史 / 用药速查）
