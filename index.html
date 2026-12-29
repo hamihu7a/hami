@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-29-541"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-29-542"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -8210,7 +8210,7 @@ body.theme-y2k #desktop-fortune .weather-title-lines .title-line { display: inli
  <button class="media-add-btn" style="margin-left:auto;" onclick="openWeightEditModal()">记一项</button></div><div id="weight-table-wrap"><table><thead><tr><th>日期</th><th>体重</th><th>备注</th></tr></thead><tbody id="weight-table"></tbody></table></div></div></div><!-- ==================== 有氧运动 · 器械打卡（独立面板） ==================== --><div id="panel-exercise" class="panel"><div class="tip-box"><b>使用说明</b>：运动分三类打卡 —— ①<b>有氧操</b> ②<b>爬坡</b> ③<b>器械</b>。点「记一项」选类型、填项目和时长；下方三张分类卡点一下可只看该类记录。
  </div><div class="ex-cat-overview" id="exercise-cat-overview"></div><div class="card"><div class="card-title">每日运动打卡
  <button class="media-add-btn" style="margin-left:auto;" onclick="openExerciseItemModal()">记一项</button></div><div id="exercise-table"></div><div class="exercise-detail-section"><div class="exercise-detail-head"><span class="exercise-detail-title">详细记录</span><div class="exercise-filter-tabs"><span class="exercise-filter-tab active" data-ex-filter="all" onclick="setExerciseFilter('all')">全部</span><span class="exercise-filter-tab" data-ex-filter="aerobics" onclick="setExerciseFilter('aerobics')">有氧操</span><span class="exercise-filter-tab" data-ex-filter="cardio" onclick="setExerciseFilter('cardio')">爬坡</span><span class="exercise-filter-tab" data-ex-filter="weights" onclick="setExerciseFilter('weights')">器械</span></div></div><div id="exercise-items-table-wrap"><!-- v268：明细表格改为紧凑记录行卡片（日期+类型徽章+项目+时长+操作） --><div id="exercise-items-table"></div></div></div></div><div class="card"><div class="card-title">月度运动统计</div><div id="exercise-stats"></div></div></div><!-- ==================== 自媒体更新记录 ==================== --><!-- ==================== 模拟人生更新推荐 ==================== --><!-- ==================== 经期记录 ==================== --><div id="panel-period" class="panel"><div class="tip-box"><b>使用说明</b>：来月经告诉我开始/结束日期。经期自动同步到减肥工作台设为休息日~
- </div><div class="stats-grid" id="period-stats"></div><div class="card"><div class="card-title"><span class="ct-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8 9h.01M12 7h.01M16 10h.01M9 14c2-1 4-1 6 0"/></svg></span> 经期预测与提醒</div><div id="period-predict"></div></div><div class="card"><div class="card-title"><span class="ct-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8 10h8M8 14h8"/></svg></span> 经期记录</div><!-- 主操作：记开始 / 记结束 双按钮 --><div class="period-action-row"><input type="date" id="period-open-start" class="date-log-input" title="选择日期" placeholder="选择日期"><button id="period-start-btn" class="period-main-btn" onclick="startOpenPeriod()">记开始</button><button id="period-end-btn" class="period-end-btn" onclick="endOpenPeriod()">记结束</button></div><p class="period-tip">先选日期：点「记开始」表示<b>这天来月经</b>；点「记结束」表示<b>这天结束</b>。进行中的经期会置顶显示，结束日期待记录。</p><!-- 副操作：补记已结束的历史经期（开始+结束一起） --><div class="period-sub-toggle" onclick="togglePeriodHistoryForm()">＋ 补记一段已结束的历史经期</div><div id="period-history-form" style="display:none;margin:6px 0 4px;"><div style="display:flex;gap:8px;"><input type="date" id="period-hist-start" class="date-log-input" placeholder="开始"><input type="date" id="period-hist-end" class="date-log-input" placeholder="结束"></div><button id="period-hist-save" class="date-log-btn" style="width:100%;margin-top:8px;" onclick="logPeriodHistory()"> 保存历史经期</button></div><div id="period-table" style="margin-top:14px;"></div></div></div><!-- ==================== 洗头记录 ==================== --><div id="panel-wash" class="panel"><div class="tip-box"><b>使用说明</b>：洗头了点一下「今天洗了头」。超过 3 天没洗头会提醒你该洗啦~
+ </div><div class="stats-grid" id="period-stats"></div><div class="card"><div class="card-title"><span class="ct-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8 9h.01M12 7h.01M16 10h.01M9 14c2-1 4-1 6 0"/></svg></span> 经期预测与提醒</div><div id="period-predict"></div></div><div class="card"><div class="card-title"><span class="ct-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8 10h8M8 14h8"/></svg></span> 经期记录</div><!-- 主操作：记开始 / 记结束 双按钮 --><div class="period-action-row"><input type="date" id="period-open-start" class="date-log-input" title="选择日期" placeholder="选择日期"><button id="period-start-btn" class="period-main-btn" onclick="startOpenPeriod()">记开始</button><button id="period-end-btn" class="period-end-btn" onclick="endOpenPeriod()">记结束</button></div><p class="period-tip">先选日期：点「记开始」表示<b>这天来月经</b>；点「记结束」表示<b>这天结束</b>。进行中的经期会置顶显示，结束日期待记录。</p><!-- 副操作：补记已结束的历史经期（开始+结束一起） --><div class="period-sub-toggle" onclick="togglePeriodHistoryForm()">＋ 补记一段已结束的历史经期</div><div id="period-history-form" style="display:none;margin:6px 0 4px;"><div style="display:flex;gap:8px;"><input type="date" id="period-hist-start" class="date-log-input" placeholder="开始"><input type="date" id="period-hist-end" class="date-log-input" placeholder="结束"></div><button id="period-hist-save" class="date-log-btn" style="width:100%;margin-top:8px;" onclick="logPeriodHistory()"> 保存历史经期</button></div><div id="period-table" style="margin-top:14px;"></div></div></div><!-- ==================== 洗头记录 ==================== --><div id="panel-wash" class="panel"><div class="tip-box"><b>使用说明</b>：洗头了点一下「今天洗了头」。距上次洗头满 3 天起会提醒，并显示实际已过天数~
  </div><div class="card"><div class="card-title"><span class="ct-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3l-1 2v11a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V8L9 6z"/><path d="M9 3v3h6V3"/></svg></span> 洗头提醒</div><div id="wash-remind"></div><button onclick="logWash()" style="width:100%;margin-top:12px;padding:10px;border:none;border-radius:12px;background:#D89CB0;color:#fff;font-size:14px;font-weight:700;cursor:pointer;"> 今天洗了头</button><div class="date-log-row"><input type="date" id="wash-date-input" class="date-log-input"><button class="date-log-btn" onclick="logWashForDate()"> 记录此日</button></div></div><div class="card"><div class="card-title"><span class="ct-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8 10h8M8 14h8"/></svg></span> 洗头记录</div><div id="wash-table"></div></div></div><!-- ==================== 如厕记录 ==================== --><div id="panel-toilet" class="panel"><div class="tip-box"><b>使用说明</b>：上厕所点「我今天上了厕所」→ 当天健康；第二天没上→观察；第三天还没上→异常。
  </div><div class="stats-grid" id="toilet-stats"></div><div class="card"><div class="card-title"><span class="ct-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V7a5 5 0 0 1 10 0v4"/><path d="M6 11h12v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M7 16h10"/></svg></span> 今日如厕</div><div id="toilet-today"></div><button onclick="logToilet()" style="width:100%;margin-top:12px;padding:10px;border:none;border-radius:12px;background:#D89CB0;color:#fff;font-size:14px;font-weight:700;cursor:pointer;"> 我今天上了厕所</button><div class="date-log-row"><input type="date" id="toilet-date-input" class="date-log-input"><button class="date-log-btn" onclick="logToiletForDate()"> 记录此日</button></div></div><div class="card"><div class="card-title"><span class="ct-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8 10h8M8 14h8"/></svg></span> 如厕记录</div><div id="toilet-table"></div></div></div><!-- ==================== 敷面膜记录 ==================== --><div id="panel-mask" class="panel"><div class="tip-box"><b>使用说明</b>：面膜每周2次，到周三没敷就提醒，做完2次才停。
  </div><div class="stats-grid" id="mask-stats"></div><div class="card"><div class="card-title"><span class="ct-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01"/><path d="M9 15c1.5 1.5 4.5 1.5 6 0"/></svg></span> 本周面膜进度</div><div id="mask-progress"></div><button onclick="logMask()" style="width:100%;margin-top:12px;padding:10px;border:none;border-radius:12px;background:#D89CB0;color:#fff;font-size:14px;font-weight:700;cursor:pointer;"> 我今天敷了面膜</button><div class="date-log-row"><input type="date" id="mask-date-input" class="date-log-input"><button class="date-log-btn" onclick="logMaskForDate()"> 记录此日</button></div></div><div class="card"><div class="card-title"><span class="ct-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8 10h8M8 14h8"/></svg></span> 敷面膜记录</div><div id="mask-table"></div></div></div><!-- ==================== 支出与总收入（记账） ==================== --><div id="panel-account" class="panel"><div class="tip-box"><b>使用方法</b>：跟我说"午饭花了25"、"打车12块"、"收了定制单800"就行，我帮你记。
@@ -16386,11 +16386,11 @@ function collectCheckinAlerts() {
  if (accountInfo.needRemind) {
  alerts.push({ icon: '', text: accountInfo.text, type: 'accounts' });
  }
- // 洗头提醒（v119 新增）：距上次洗头 ≥4 天（第4天起）才提醒，洗完自动消失
+ // 洗头提醒（v542）：距上次洗头满 3 天（第3天起）才提醒，文案始终显示真实天数，洗完自动消失
  const _washes = [...(store.washRecords || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
  if (_washes.length) {
  const _washDaysAgo = Math.round((new Date(today + 'T00:00:00') - new Date(_washes[0].date + 'T00:00:00')) / 86400000);
- if (_washDaysAgo >= 4) {
+ if (_washDaysAgo >= 3) {
  alerts.push({ icon: '', text: '已' + _washDaysAgo + '天没洗头啦，该洗头了~' });
  }
  }
@@ -22467,10 +22467,13 @@ function renderPeriod() {
  if (!lastWashDate) {
  washRemindHtml = `<div class="empty-state"><div class="big-icon"></div><p>暂无洗头记录</p><p style="font-size:12px;margin-top:6px;">洗头了告诉我一声~</p></div>`;
  } else {
- const bg = needWash ? '#f8d7da' : '#d4edda';
- const border = needWash ? '#e85f7a' : '#8CBC9E';
- const color = needWash ? '#7A4A50' : '#59A66B';
- washRemindHtml = `<div style="padding:14px;background:${bg};border-radius:12px;border:1px solid ${border};"><div style="font-size:14px;font-weight:600;color:${color};">${needWash ? ' 该洗头了！' : ' 暂时不用洗'}</div><div style="font-size:13px;color:${color};margin-top:6px;">上次洗头：${lastWashDate}（${washDaysAgo}天前）<br>${needWash ? '已超过3天没洗头了，今天记得洗哦~' : `还有${3-washDaysAgo}天才需要洗~`}</div></div>`;
+ const bg = needWash ? '#f8d7da' : '#fff8fa';
+ const border = needWash ? '#e85f7a' : '#f0dfE6';
+ const color = needWash ? '#7A4A50' : '#8a6270';
+ const detail = needWash
+ ? `上次洗头：${lastWashDate}<br>已${washDaysAgo}天没洗头了，今天洗哦~`
+ : `上次洗头：${lastWashDate}（${washDaysAgo}天前）`;
+ washRemindHtml = `<div style="padding:14px;background:${bg};border-radius:12px;border:1px solid ${border};"><div style="font-size:14px;font-weight:600;color:${color};">${needWash ? ' 该洗头了！' : '洗头记录'}</div><div style="font-size:13px;color:${color};margin-top:6px;">${detail}</div></div>`;
  }
  document.getElementById('wash-remind').innerHTML = washRemindHtml;
 
@@ -22935,7 +22938,7 @@ function renderWashPredict() {
  const fmt = (dt) => (dt.getMonth() + 1) + '月' + dt.getDate() + '日（周' + wn[dt.getDay()] + '）';
  let html;
  if (info.needWash) {
- html = '<div style="padding:10px 12px;background:#FDEFF5;border-radius:12px;border:1px solid #F0CFDE;"><div style="font-size:14px;font-weight:700;color:#C05A80;"> 该洗头啦！</div><div style="font-size:13px;color:#8a6270;margin-top:4px;">距上次洗头已经 ' + info.days + ' 天，建议今天安排~</div></div>';
+ html = '<div style="padding:10px 12px;background:#FDEFF5;border-radius:12px;border:1px solid #F0CFDE;"><div style="font-size:14px;font-weight:700;color:#C05A80;"> 该洗头啦！</div><div style="font-size:13px;color:#8a6270;margin-top:4px;">已' + info.days + '天没洗头了，建议今天安排~</div></div>';
  } else {
  html = '<div style="padding:12px 14px;background:#fff8fa;border-radius:12px;border:1px solid #ffe4ec;"><div style="font-size:14px;font-weight:700;color:#D89CB0;"> 洗头节奏刚好</div><div style="font-size:13px;color:#8a6270;margin-top:4px;">距上次洗头 ' + info.days + ' 天。建议每 3 天洗一次，下次建议 <b>' + fmt(info.date) + '</b>。</div></div>';
  }
@@ -26242,7 +26245,7 @@ function getNextPeriodInfo() {
  return { date: next, inProgress: false, remind: daysUntilStart <= 3, daysUntilStart, avgCycle: avg, needEndRemind: false };
 }
 
-// 洗头：间隔3天，超3天即"该洗头了"
+// 洗头：满 3 天起提醒，days 始终为距上次洗头的真实天数（v542）
 function getNextWashInfo() {
  const washes = [...(store.washRecords||[])].sort((a,b)=>b.date.localeCompare(a.date));
  if (washes.length === 0) return null;
@@ -26250,7 +26253,7 @@ function getNextWashInfo() {
  const lastDate = new Date(washes[0].date + 'T00:00:00');
  const daysAgo = Math.round((todayDate - lastDate) / 86400000);
  const needWash = daysAgo >= 3;
- if (needWash) return { date: todayDate, days: 0, needWash: true };
+ if (needWash) return { date: todayDate, days: daysAgo, needWash: true };
  let next = new Date(lastDate);
  next.setDate(next.getDate() + 3);
  while (next < todayDate) next.setDate(next.getDate() + 3);
