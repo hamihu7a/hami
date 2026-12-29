@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-25-537"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-29-538"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -7731,7 +7731,8 @@ body.theme-y2k #desktop-countdown .countdown-page > div.countdown-dots {
 /* ===== v452：每月余额趋势=标准折线图框架（网格线/刻度由 SVG 内联绘制，这里只管容器） ===== */
 body.theme-y2k #deposit-trend-block svg { display: block !important; height: auto !important; }
 /* v460：宽度由内联样式表达（普通=100%，拖动模式=固定像素宽 5 个月视口），不再强制 100% */
-body.theme-y2k #deposit-trend-block ._dtscroll { overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; scrollbar-width: none !important; }
+body.theme-y2k #deposit-trend-block ._dtscroll { overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; scrollbar-width: none !important; cursor: grab !important; touch-action: pan-x !important; user-select: none !important; -webkit-user-select: none !important; }
+body.theme-y2k #deposit-trend-block ._dtscroll.dt-dragging { cursor: grabbing !important; }
 body.theme-y2k #deposit-trend-block ._dtscroll::-webkit-scrollbar { display: none !important; }
 
 /* ===== v453：侧栏三个调整键重排 ===== */
@@ -8633,7 +8634,8 @@ let store = {
  depositLocked: false, // v160 主人要求：手动改后锁定（以主人填的数为准，不增不减），直到「记了新的账」自动解锁并继续联动
  depositLockedShown: null, // v160 锁定期真正显示给主人的那个数（主人手填值）
  depositLockModifiedAt: null, // v218：手动修改可支配余额的最新时间（本地 ISO，无时区偏移），作为联动基准日——账单日期晚于它才联动
- depositLockNetSnapshot: 0, // v218：基准日当下门控净额快照，锁定期只按"当前门控净额 − 快照"增量联动
+ depositLockNetSnapshot: 0, // v218/v538：手动改余额时的账单净额快照；v538 起为全量净额
+ depositLockV2: false, // v538：余额口径 v2（手动值基准 + 之后全量净额差），旧数据加载时一次性迁移
  depositLastAutoLinkAt: null, // v221：最近一次因记账联动导致余额变动的时间（本地 ISO，无时区偏移）
  weightCalMonth: '', // 体重日历当前查看月份（YYYY-MM），空字符串表示跟随今天所在月
  accounts: {
@@ -8860,7 +8862,7 @@ function hamiHistoryReset() {
 // 旧组绝不覆盖新组，杜绝「余额回滚 + 最后修改时间回滚」的半新半旧事故。
 var DEPOSIT_GROUP_FIELDS = [
  'depositBalance', 'depositLocked', 'depositLockedShown',
- 'depositLockModifiedAt', 'depositLockNetSnapshot'
+ 'depositLockModifiedAt', 'depositLockNetSnapshot', 'depositLockV2'
 ];
 var _lastVerifiedDepositGroupTs = 0; // v537：上次回读云端校验通过的余额组版本
 function _hamiDepositGroupTs(s) {
@@ -11305,6 +11307,7 @@ function mergeStoreInto(local, remote) {
    DEPOSIT_GROUP_FIELDS.forEach(function (k) { local._fieldTs[k] = _lGT; });
   }
  } catch (e) {}
+ try { migrateDepositLockV538(); } catch (e) {}
  // v481：身材围度按日期并集（本地同日优先）；v483：按日期墓碑剔除，删除/改日期跨端不复活
  try {
   if (Array.isArray(remote.bodySizes) || Array.isArray(local.bodySizes)) {
@@ -11525,7 +11528,7 @@ function mergeStoreInto(local, remote) {
  || k === 'weightJinFixV205' || k === 'weightUnitJinV1'
  || k === '_fieldTs'
  || k === 'depositBalance' || k === 'depositLocked' || k === 'depositLockedShown'
- || k === 'depositLockModifiedAt' || k === 'depositLockNetSnapshot'
+ || k === 'depositLockModifiedAt' || k === 'depositLockNetSnapshot' || k === 'depositLockV2'
  || k === 'weightSeedV1Applied' || k === 'screenshotSeedV1Applied' || k === 'tripSeedV1Applied'
  || k === '_toiletSeedPurgedV1' || k === 'migratedGradDesign' || k === 'userTodos') return; /* patch-sync v3.4 */
  const rv = remote[k];
@@ -15238,6 +15241,7 @@ if (p.height != null) store.height = p.height; // v500 身高随存档/云同步
  // 余额锁定基准（v218/v221）：漏恢复会让刷新后联动基准丢失、余额显示漂移
  if (p.depositLockModifiedAt !== undefined) store.depositLockModifiedAt = p.depositLockModifiedAt;
  if (p.depositLockNetSnapshot !== undefined) store.depositLockNetSnapshot = p.depositLockNetSnapshot;
+ if (p.depositLockV2 !== undefined) store.depositLockV2 = !!p.depositLockV2;
  if (p.depositLastAutoLinkAt !== undefined) store.depositLastAutoLinkAt = p.depositLastAutoLinkAt;
  // v333：工作待办里「毕业设计」多条合并为类目（一次性迁移，主人反馈有3条毕业设计工作待办）
  // v340 修复①：原实现跑在存档恢复（上一行 store.userTodos=p.userTodos）之前，迁移刚跑完就被
@@ -17266,6 +17270,10 @@ function switchPanel(name, navEl) {
    if (_wcx) __wcSetScroll(_wcx, _wcx.scrollWidth);
   } catch (e) {}
  }
+ // v538：进入财务面板时按当前可见宽度重绘余额趋势并吸附到最新月份（可左右拖动看更早月份）
+ if (name === 'account') {
+  try { renderDepositTrend(getDisposableBalance()); } catch (e) {}
+ }
  // v230：进入「数据备份」面板时刷新 内容清单 / 备份位置 / 上次备份时间
  if (name === 'data-backup') {
  try { renderBackupManifest(); } catch (e) {}
@@ -17520,6 +17528,37 @@ function calcAccountNetGated(refIso) {
  const bi = (store.beautyRecords || []).reduce(function (s, b) { return s + (parseFloat(b.amount) || (parseInt(b.count) || 0) * MOD_PRICE); }, 0);
  return mi + oi + bi - ae;
 }
+// v538：可支配余额唯一出口。手动修改后立即以手填值为新基准，之后任意一笔账（含当天）
+// 都按全部账单净额的增量在这个基准上加减；绝不再因为刷新/同步/解锁回退到旧值。
+function getDisposableBalance() {
+ if (store.depositLocked === true) {
+  if (store.depositLockV2 === true) {
+   var _snap = store.depositLockNetSnapshot != null ? (parseFloat(store.depositLockNetSnapshot) || 0) : 0;
+   return (parseFloat(store.depositLockedShown) || 0) + (calcAccountNetForDeposit() - _snap);
+  }
+  // 旧锁定数据兼容（迁移前保持显示数值不跳变）
+  var _snap0 = store.depositLockNetSnapshot != null ? (parseFloat(store.depositLockNetSnapshot) || 0) : 0;
+  return store.depositLockModifiedAt
+   ? ((parseFloat(store.depositLockedShown) || 0) + (calcAccountNetGated(store.depositLockModifiedAt) - _snap0))
+   : (parseFloat(store.depositLockedShown) || 0);
+ }
+ return (parseFloat(store.depositBalance) || 0) + calcAccountNetForDeposit();
+}
+// v538：旧「按日期门控」余额一次性迁移到 v2 口径，保持手填显示值一分不变
+function migrateDepositLockV538() {
+ try {
+  if (store.depositLocked === true && store.depositLockV2 !== true) {
+   var _v = parseFloat(store.depositLockedShown) || 0;
+   var _net = calcAccountNetForDeposit();
+   store.depositLockV2 = true;
+   store.depositLockNetSnapshot = Math.round(_net * 100) / 100;
+   store.depositBalance = Math.round((_v - _net) * 100) / 100;
+   _hamiStampDepositGroup();
+   return true;
+  }
+ } catch (e) {}
+ return false;
+}
 // ==================== v444：可支配余额·每月趋势图（可整体移除模块） ====================
 // 数据：store.depositHistory = [{ym:'2026-11', v:1234.5, ts}]，每月一条、同月自动取最新值。
 // 移除方法：删掉 HTML 里 #deposit-trend-block、本函数、以及 refreshDisposableDisplay 末尾的调用即可。
@@ -17643,9 +17682,11 @@ function renderDepositTrend(curVal) {
     if (isScroll) {
       var _sc = el.querySelector('._dtscroll');
       if (_sc) {
-        var _snapRight = function () { try { _sc.scrollLeft = _sc.scrollWidth; } catch (e) {} };
+        var _maxLeft = function () { return Math.max(0, _sc.scrollWidth - _sc.clientWidth); };
+        var _snapRight = function () { try { _sc.scrollLeft = _maxLeft(); } catch (e) {} };
         _snapRight();
         requestAnimationFrame(function () { _snapRight(); requestAnimationFrame(_snapRight); });
+        setTimeout(_snapRight, 60); setTimeout(_snapRight, 260);
         // 容器可能在收起面板里（此刻 scrollLeft 设不动），首次真正可见时再吸附到最右
         if (typeof IntersectionObserver === 'function') {
           try {
@@ -17657,6 +17698,26 @@ function renderDepositTrend(curVal) {
             _io.observe(_sc);
           } catch (e) {}
         }
+        // v538：鼠标按住左右拖动看各月金额（触摸用原生 pan-x 横滑）
+        if (!window.__dtDragBound) {
+          window.__dtDragBound = true;
+          document.addEventListener('mousemove', function (e) {
+            if (!window.__dtDrag) return;
+            try { window.__dtScrollEl.scrollLeft = window.__dtDragLeft - (e.clientX - window.__dtDragX); } catch (err) {}
+          });
+          document.addEventListener('mouseup', function () {
+            if (!window.__dtDrag) return;
+            window.__dtDrag = false;
+            try { window.__dtScrollEl.classList.remove('dt-dragging'); } catch (err) {}
+          });
+        }
+        _sc.addEventListener('mousedown', function (e) {
+          if (e.button !== 0) return;
+          window.__dtScrollEl = _sc; window.__dtDrag = true;
+          window.__dtDragX = e.clientX; window.__dtDragLeft = _sc.scrollLeft;
+          _sc.classList.add('dt-dragging');
+          e.preventDefault();
+        });
       }
     }
   } catch (e) {}
@@ -17664,13 +17725,8 @@ function renderDepositTrend(curVal) {
 function refreshDisposableDisplay() {
  const dEl = document.getElementById('account-disposable-value');
  if (!dEl) return;
- // v160：锁定时显示主人手填值 + 门控净额增量（仅晚于基准日的记账联动）；否则走「本金 + 账单」
- const _dep = parseFloat(store.depositBalance) || 0;
- const cur = (store.depositLocked === true)
- ? (store.depositLockModifiedAt
- ? ((parseFloat(store.depositLockedShown) || 0) + (calcAccountNetGated(store.depositLockModifiedAt) - (store.depositLockNetSnapshot != null ? store.depositLockNetSnapshot : 0)))
- : (parseFloat(store.depositLockedShown) || 0))
- : (_dep + calcAccountNetForDeposit());
+ // v538：统一走 getDisposableBalance()，手填值即新基准、之后记账在此基础增减
+ const cur = getDisposableBalance();
  dEl.textContent = '¥' + fmtMoney(cur);
  // v221：自动联动时间——余额因记账联动而「真的变动」时记录（手动修改路径用 _skipAutoLinkMark 排除）
  try {
@@ -17775,13 +17831,8 @@ function editDepositBalance() {
  const tip = document.getElementById('account-deposit-saved-tip');
  const input = document.getElementById('account-deposit-input');
  if (tip) tip.style.opacity = '0';
- // 预填：当前显示的可支配余额（锁定时=主人填的固定值；否则=本金+账单）
- const _dep0 = parseFloat(store.depositBalance) || 0;
- const cur = (store.depositLocked === true)
- ? (store.depositLockModifiedAt
- ? ((parseFloat(store.depositLockedShown) || 0) + (calcAccountNetGated(store.depositLockModifiedAt) - (store.depositLockNetSnapshot != null ? store.depositLockNetSnapshot : 0)))
- : (parseFloat(store.depositLockedShown) || 0))
- : (_dep0 + calcAccountNetForDeposit());
+ // 预填：当前显示的可支配余额（v538 统一口径）
+ const cur = getDisposableBalance();
  if (input) input.value = cur.toFixed(2);
  if (display) display.style.display = 'none';
  if (editor) { editor.style.display = 'flex'; }
@@ -17817,12 +17868,13 @@ function saveDepositBalance() {
  _hamiHistBaseline = _hamiStoreSnap();
  try { renderDepositTrend(v); } catch (e) {} // 只更新内存 depositHistory，不保存不推送
  const net = calcAccountNetForDeposit();
- store.depositBalance = v - net; // 反算本金：解锁瞬间数值不变，之后随账单浮动
+ store.depositBalance = Math.round((v - net) * 100) / 100; // 反算本金，使「本金 + 全部账单 = 主人手填值」
  store.depositLocked = true; // 标记「主人手填的最终值」
- store.depositLockedShown = v; // 锁定期显示的值（就是主人填的这个数）
- store.depositLockModifiedAt = _nowLocalISO(); // v218：记下手动修改的最新时间，作为联动基准日
- store.depositLockNetSnapshot = calcAccountNetGated(store.depositLockModifiedAt); // v218：基准日当下门控净额，之后只按增量联动
- _hamiStampDepositGroup(); // v537：5 字段显式写入同一组新 _fieldTs，不依赖差量检测
+ store.depositLockedShown = v; // 手填的新基准
+ store.depositLockModifiedAt = _nowLocalISO(); // 仅作「最后手动修改」时间显示
+ store.depositLockNetSnapshot = Math.round(net * 100) / 100; // v538：与反算本金同口径的全量净额快照
+ store.depositLockV2 = true; // v538：启用新口径
+ _hamiStampDepositGroup(); // v537：余额组显式写入同一组新 _fieldTs
  try { saveData(); } catch (e) {}
  try { refreshDisposableDisplay(); } catch (e) {}
  if (editor) editor.style.display = 'none';
@@ -17834,22 +17886,15 @@ function saveDepositBalance() {
  tip.style.opacity = '1';
  setTimeout(() => { try { tip.style.opacity = '0'; } catch (e) {} }, 2500);
  }
- try { hamiToast('已锁定 ¥' + fmtMoney(v) + '，记下一笔账时会自动恢复联动～'); } catch (e) {}
+ try { hamiToast('已以 ¥' + fmtMoney(v) + ' 为新基准，之后记账在这里增减～'); } catch (e) {}
 }
 
 // v159/v160 主人要求：解除锁定 → 恢复「本金 + 账单」自动联动（以当前显示值为新本金，之后随账单增减）
 function unlockDepositBalance() {
- const _dep0 = parseFloat(store.depositBalance) || 0;
- // v160：锁定时显示的是 depositLockedShown，解锁要拿这个当新基准，不能拿反算后的本金
- const showed = (store.depositLocked === true)
- ? (parseFloat(store.depositLockedShown) || 0)
- : (_dep0 + calcAccountNetForDeposit());
+ const cur = getDisposableBalance(); // v538：解锁瞬间数字 = 当前显示值，绝不跳变
  store.depositLocked = false;
- // v218：解锁瞬间数字 = 当前门控显示值（手填值 + 晚于基准日的增量），之后才随全部账单联动
- const _gatedDelta = (store.depositLockModifiedAt)
- ? (calcAccountNetGated(store.depositLockModifiedAt) - (store.depositLockNetSnapshot != null ? store.depositLockNetSnapshot : 0))
- : 0;
- store.depositBalance = (showed + _gatedDelta) - calcAccountNetForDeposit();
+ store.depositLockV2 = true;
+ store.depositBalance = Math.round((cur - calcAccountNetForDeposit()) * 100) / 100;
  _hamiStampDepositGroup(); // v537：解锁也升组版本，整组原子生效
  try { saveData(); } catch (e) {}
  try { refreshDisposableDisplay(); } catch (e) {}
@@ -21630,24 +21675,12 @@ function renderAccount() {
  const totalExpense = inMonth.filter(r => r.type === 'expense').reduce((s,r) => s + r.amount, 0);
  const balance = totalIncome - totalExpense;
 
- // 可支配余额：本金 + 全部账单净收支（与月份筛选无关，反映手头真实余额）
- // v209：口径收敛到 calcAccountNetForDeposit() 一处——显示、保存、解锁、记新账永远同一个算法，
- // 从根上杜绝「主人手填的余额被再算一次联动」。
- // v160 主人要求：手动改过后锁定（以主人填的数为准，不增不减），直到「记了新的账」自动解锁恢复联动。
- const _deposit = parseFloat(store.depositBalance) || 0;
+ // v538：可支配余额唯一出口 = getDisposableBalance()。手填即新基准，之后每笔记账在此基础增减。
  const _locked = store.depositLocked === true;
- const _shownV = parseFloat(store.depositLockedShown) || 0;
- if (_locked) {
- // 锁定期安全网：把「本金」始终保持为「主人填的数 − 当前账单净额」，
- // 于是锁定期间账目怎么变都无所谓，解锁瞬间只会按差额（= 期间新增的账）增减，绝不会多算一遍。
- const _np = Math.round((_shownV - calcAccountNetForDeposit()) * 100) / 100;
- if (store.depositBalance !== _np) store.depositBalance = _np;
- }
- const disposable = _locked
- ? (store.depositLockModifiedAt
- ? (_shownV + (calcAccountNetGated(store.depositLockModifiedAt) - (store.depositLockNetSnapshot != null ? store.depositLockNetSnapshot : 0)))
- : _shownV)
- : (_deposit + calcAccountNetForDeposit());
+ const disposable = getDisposableBalance();
+ // 安全网：任何时刻都让「本金 + 全部账单净额 = 当前显示值」，刷新/同步/解锁都不会回退旧值
+ var _np = Math.round((disposable - calcAccountNetForDeposit()) * 100) / 100;
+ if (Math.abs((parseFloat(store.depositBalance) || 0) - _np) > 0.005) store.depositBalance = _np;
  const _depInput = document.getElementById('account-deposit-input');
  const _depEditor = document.getElementById('account-disposable-editor');
  const _isEditing = _depEditor && _depEditor.style.display !== 'none';
@@ -28549,6 +28582,7 @@ initSettingsPanel();
 ensureDefaults();
 autoDedupeImportantDates();
 try { hamiMediaHeal(true); } catch (e) {} // v502：自媒体数据开机自愈并延迟推云端
+try { migrateDepositLockV538(); } catch (e) {} // v538：旧锁定期快照一次性迁移，显示值零跳变
 saveData();
 
 // 打开网页：体重日历一律定位到「今天所在月」（像日历软件一样，打开即回到本月；
