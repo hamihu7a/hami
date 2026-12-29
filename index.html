@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-29-539"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-29-540"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -8537,7 +8537,7 @@ body.theme-y2k #desktop-fortune .weather-title-lines .title-line { display: inli
 </div>
 <!-- ===== v469 心境便签 · 模块结束 ===== -->
 <!-- ==================== 游玩计划与清单（合并）==================== --><div id="panel-trip-travel" class="panel"><div class="card"><div class="card-title" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span></span> 游玩计划
- <button class="date-add-btn" onclick="openTripModal()" type="button">+ 新建行程</button><button class="date-add-btn" onclick="openTravelModal()" type="button">+ 记一次</button></div><div id="trip-plans"></div></div></div><!-- ==================== 重要日期 新增/编辑 弹窗 ==================== --><div id="date-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeDateModal()"><div class="modal-card" style="max-width:420px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeDateModal()" aria-label="关闭"></button><div style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#5a3a48;letter-spacing:1px;" id="date-modal-title">新增日期</div><span style="width:36px;"></span></div><div class="co-body"><div class="co-field"><label> 名称（生日 / 纪念日 / 提醒等）</label><input type="text" id="dm-name" placeholder="如：和庄梓岗在一起 / 妈妈生日 / 还花呗日" maxlength="40"></div><div class="co-field"><label> 具体日期</label><input type="date" id="dm-date"><div id="dm-date-hint" style="display:none;font-size:12px;color:#7A6A72;margin-top:4px;"> 农历生日请直接选「月-日」：例如选 05-29 表示农历五月廿九；年份随意填，不影响倒计时。</div></div><div class="co-field"><label>类型</label><div class="co-status" id="dm-type-status"><span class="co-status-opt active" data-t="birthday" onclick="dmPickType('birthday')"> 生日</span><span class="co-status-opt" data-t="anniversary" onclick="dmPickType('anniversary')"> 纪念日</span><span class="co-status-opt" data-t="other" onclick="dmPickType('other')"> 其他提醒</span></div></div><div class="co-field"><label>历法</label><div class="co-status" id="dm-calendar-status"><span class="co-status-opt active" data-c="solar" onclick="dmPickCalendar('solar')"> 新历</span><span class="co-status-opt" data-c="lunar" onclick="dmPickCalendar('lunar')"> 农历</span></div></div><div class="co-field"><label> 备注（可选）</label><input type="text" id="dm-remark" placeholder="如：恋爱纪念日 / 农历九月初九 / 别忘了还款" maxlength="40"></div></div><div class="co-actions"><button class="co-cancel" onclick="closeDateModal()">取消</button><button class="co-save" onclick="submitDateRecord()">保存日期</button></div></div></div><!-- ==================== 待办 编辑弹窗（v95）==================== --><div id="todo-edit-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeTodoEditModal()"><div class="modal-card" style="max-width:420px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeTodoEditModal()" aria-label="关闭"></button><div style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#5a3a48;letter-spacing:1px;">编辑待办</div><span style="width:36px;"></span></div><div class="co-body"><div class="co-field"><label> 待办内容</label><textarea id="te-text" rows="3" placeholder="要做什么？"></textarea></div><div class="co-field"><label> 完成期限（可选，留空=无期限）</label><input type="date" id="te-todo-date" title="点击选择日期，手机上会弹出日历"></div><div class="co-field"><label>️ 分类</label><div class="todo-tag-picker" id="te-tag-picker" style="margin-top:2px;"></div></div></div><div class="co-actions"><button class="co-cancel" onclick="closeTodoEditModal()">取消</button><button class="co-save" onclick="submitTodoEdit()">保存修改</button><button class="co-del" onclick="deleteTodoFromEdit()">删除</button></div></div></div><!-- ==================== 类目待办（多条小点）弹窗 ==================== --><div id="group-todo-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeGroupModal()"><div class="modal-card" style="max-width:460px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeGroupModal()" aria-label="关闭"></button><div id="group-modal-title" style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#5a3a48;letter-spacing:1px;">新建类目待办</div><span style="width:36px;"></span></div><div class="co-body"><div class="co-field"><label> 类目名称</label><input type="text" id="gt-title" placeholder="如：出国旅游准备" maxlength="40"></div><div class="co-field"><label> 完成期限（可选，留空=无期限）</label><input type="date" id="gt-deadline" title="点击选择日期，手机上会弹出日历"></div><div class="co-field"><label>️ 分类</label><div class="todo-tag-picker" id="gt-tag-picker" style="margin-top:2px;"></div></div><div class="co-field"><label> 小点（逐条勾选，<b>全部勾完才算完成</b>）</label><div id="gt-subs"></div><button class="todo-add-mini" type="button" onclick="addGroupSubInput('')" style="margin-left:0;">＋ 再加一条</button></div></div><div class="co-actions"><button class="co-cancel" onclick="closeGroupModal()">取消</button><button class="co-del" id="gt-del-btn" style="display:none;" onclick="deleteGroupFromModal()">删除</button><button class="co-save" onclick="submitGroupModal()">保存</button></div></div></div><!-- ==================== 游玩计划 行程弹窗 ==================== --><div id="trip-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeTripModal()"><div class="modal-card" style="max-width:520px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeTripModal()" aria-label="关闭"></button><div style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#5a3a48;letter-spacing:1px;" id="trip-modal-title">新建行程</div><span style="width:36px;"></span></div><div class="co-body" id="trip-form"><div class="co-field"><label> 行程名称 / 城市</label><input type="text" id="trip-city" placeholder="如：济南 三天两晚" maxlength="40"></div><div class="co-field"><label> 开始日期</label><input type="date" id="trip-start"></div><div class="co-field"><label> 结束日期</label><input type="date" id="trip-end"></div><div class="co-field"><label> 备注（可选）</label><input type="text" id="trip-remark" placeholder="如：和朋友一起 / 自驾" maxlength="60"></div></div><div class="co-actions" id="trip-actions"><button class="co-cancel" onclick="closeTripModal()">取消</button><button class="co-save" onclick="submitTripRecord()">保存行程</button></div></div></div><!-- ==================== 游玩计划 每日安排弹窗 ==================== --><div id="trip-day-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeTripDayModal()"><div class="modal-card" style="max-width:480px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeTripDayModal()" aria-label="关闭"></button><div style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#5a3a48;letter-spacing:1px;" id="trip-day-modal-title">添加行程</div><span style="width:36px;"></span></div><div class="co-body"><div class="co-field-row"><div class="co-field" style="flex:0 0 120px;"><label> 时间</label><input type="time" id="td-time" style="width:100%;"></div><div class="co-field" style="flex:1;min-width:0;"><label>️ 分类</label><select id="td-type" style="width:100%;border:1.5px solid #ffd0dc;border-radius:12px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none;background:rgba(255,255,255,0.85);color:#5a3a48;"><option value="play"> 游玩</option><option value="food"> 餐饮</option><option value="traffic"> 交通</option><option value="stay"> 住宿</option><option value="shop">️ 购物</option><option value="other"> 其他</option></select></div></div><div class="co-field"><label> 地点 / 活动</label><input type="text" id="td-title" placeholder="如：保利世贸2号馆看展" maxlength="40"></div><div class="co-field"><label>️ 具体地址（可选）</label><input type="text" id="td-place" placeholder="如：海珠区昌岗街道晓园路晓园新村1-3号" maxlength="80"></div><div class="co-field"><label> 交通方式 / 路线（可选）</label><input type="text" id="td-transport" placeholder="如：8号线(万胜围方向)→琶洲站D口" maxlength="80"></div><div class="co-field-row"><div class="co-field" style="flex:1;min-width:0;"><label>️ 时长（可选）</label><input type="text" id="td-duration" placeholder="如：约30min" maxlength="20"></div><div class="co-field co-field-check" style="flex:0 0 auto;justify-content:flex-end;"><label class="co-check-label"><input type="checkbox" id="td-done"> 已完成</label></div></div><div class="co-field"><label> 做什么 / 备注</label><textarea id="td-note" rows="3" placeholder="如：1-3层一般，直接上4层看琉璃；没抢到票也能进" style="border:1.5px solid #ffd0dc;border-radius:12px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none;background:rgba(255,255,255,0.85);color:#5a3a48;width:100%;box-sizing:border-box;resize:vertical;"></textarea></div></div><div class="co-actions"><button class="co-cancel" onclick="closeTripDayModal()">取消</button><button class="co-save" onclick="submitTripDayRecord()">保存</button></div></div></div><!-- ==================== 游玩计划 修改当天全部安排弹窗 ==================== --><div id="trip-day-edit-all-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeTripDayEditAll()"><div class="modal-card" style="max-width:520px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeTripDayEditAll()" aria-label="关闭"></button><div style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#5a3a48;letter-spacing:1px;" id="tda-modal-title">修改当天安排</div><span style="width:36px;"></span></div><div class="co-body"><div class="co-field"><label> 当天标题（如：GAF插画展）</label><input type="text" id="tda-title" placeholder="这一天的主题/标题" maxlength="40"></div><div style="font-size:13px;color:#a06b7e;margin:4px 2px 8px;">下面是所有具体行程，直接改内容即可；想删某条点它右边的「 删除这条」，想加一条点下方「+ 添加一条」。</div><div id="tda-items" style="display:flex;flex-direction:column;gap:12px;padding-right:2px;"></div><button type="button" class="date-add-btn" id="tda-add" onclick="tdaAddItem()" style="width:100%;margin-top:12px;justify-content:center;">+ 添加一条</button></div><div class="co-actions"><button class="co-cancel" onclick="closeTripDayEditAll()">取消</button><button class="co-save" onclick="submitTripDayAll()">保存当天</button></div></div></div><!-- ==================== 外出游玩 新增/编辑 弹窗 ==================== --><div id="travel-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeTravelModal()"><div class="modal-card" style="max-width:460px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeTravelModal()" aria-label="关闭"></button><div style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#5a3a48;letter-spacing:1px;" id="travel-modal-title">添加出游计划</div><span style="width:36px;"></span></div><div class="co-body"><div class="co-field"><label> 日期</label><input type="date" id="tm-date"></div><div class="co-field"><label> 目的地</label><input type="text" id="tm-dest" placeholder="如：上海迪士尼 / 老家" maxlength="40"></div><div class="co-field"><label> 酒店</label><div class="co-status" id="tm-hotel-status"><span class="co-status-opt" data-h="0" onclick="tmPickHotel(0)">✗ 未订</span><span class="co-status-opt active" data-h="1" onclick="tmPickHotel(1)">✓ 已订</span></div></div><div class="co-field"><label> 准备清单（每行一条，如：充电器 / 防晒霜 / 身份证）</label><textarea id="tm-checklist" rows="3" placeholder="充电器&#10;防晒霜&#10;身份证" style="border:1.5px solid #ffd0dc;border-radius:12px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none;background:rgba(255,255,255,0.85);color:#5a3a48;width:100%;box-sizing:border-box;resize:vertical;"></textarea></div></div><div class="co-actions"><button class="co-cancel" onclick="closeTravelModal()">取消</button><button class="co-save" onclick="submitTravelRecord()">保存计划</button></div></div></div><!-- ==================== 提升计划 2.0（v388：每日习惯 + 长期目标 + 技能提升） ==================== --><div id="panel-growth" class="panel"><div class="card todo-section"><div class="todo-panel-head"><div class="todo-panel-head-left"><div class="todo-panel-title"> 提升计划</div><div class="todo-panel-sub">每日习惯坚持打卡 · 长期目标盯进度</div></div><div class="todo-summary" id="plan-summary"></div></div><div id="plan-quick"></div><!-- v394：今日总览条 --><div id="plan-hero"></div><!-- 一区：每日习惯（三个，节奏各不相同） --><div class="plan-zone"><div class="plan-zone-title"><span class="plan-zone-ico"></span>每日习惯<span class="plan-zone-sub">天天做 · 养起来</span></div><div class="plan-habit-grid" id="plan-habit-grid"></div></div><!-- 二区：长期目标（三个，进度条 / 倒计时） --><div class="plan-zone"><div class="plan-zone-title"><span class="plan-zone-ico"></span>长期目标<span class="plan-zone-sub">盯着进度条 · 一天天靠近</span></div><div class="plan-goal-list" id="plan-goal-list"></div></div></div></div><!-- ==================== 英语学习计划（v396：独立面板 · 提升计划2.0 → 英语学习） ==================== --><div id="panel-study" class="panel"><div class="card todo-section"><div class="todo-panel-head"><div class="todo-panel-head-left"><div class="todo-panel-title"> 学习英语</div><div class="todo-panel-sub">12 个月 · 每日 20 分钟 · 面向四级以下 · 日常基础无障碍沟通</div></div><div class="todo-summary" id="study-summary"></div></div><div id="study-plan-root"></div></div></div><!-- ==================== 设置工具 ==================== --><!-- ==================== 创作专业工具（本地版·零注册）==================== --><!-- ==================== 未来更新图文记录 ==================== --><!-- 未来图文记录弹窗 --><!-- ==================== 未来图文「大屏编辑文案」弹层 ==================== --><!-- v228：数据备份（从「面板设计」独立出来；内容已精简） --><div id="panel-data-backup" class="panel"><div class="tip-box"><b>使用说明</b>：云同步不等于备份。建议每月点一次「下载备份文件」存到手机/电脑；万一记录不见了，先点「 一键找回」。
+ <button class="date-add-btn" onclick="openTripModal()" type="button">+ 新建行程</button><button class="date-add-btn" onclick="openTravelModal()" type="button">+ 记一次</button></div><div id="trip-plans"></div></div></div><!-- ==================== 重要日期 新增/编辑 弹窗 ==================== --><div id="date-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeDateModal()"><div class="modal-card" style="max-width:420px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeDateModal()" aria-label="关闭"></button><div style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#5a3a48;letter-spacing:1px;" id="date-modal-title">新增日期</div><span style="width:36px;"></span></div><div class="co-body"><div class="co-field"><label> 名称（生日 / 纪念日 / 提醒等）</label><input type="text" id="dm-name" placeholder="如：和庄梓岗在一起 / 妈妈生日 / 还花呗日" maxlength="40"></div><div class="co-field"><label> 具体日期</label><input type="date" id="dm-date"><div id="dm-date-hint" style="display:none;font-size:12px;color:#7A6A72;margin-top:4px;"> 农历生日请直接选「月-日」：例如选 05-29 表示农历五月廿九；年份随意填，不影响倒计时。</div></div><div class="co-field"><label>类型</label><div class="co-status" id="dm-type-status"><span class="co-status-opt active" data-t="birthday" onclick="dmPickType('birthday')"> 生日</span><span class="co-status-opt" data-t="anniversary" onclick="dmPickType('anniversary')"> 纪念日</span><span class="co-status-opt" data-t="other" onclick="dmPickType('other')"> 其他提醒</span></div></div><div class="co-field"><label>历法</label><div class="co-status" id="dm-calendar-status"><span class="co-status-opt active" data-c="solar" onclick="dmPickCalendar('solar')"> 新历</span><span class="co-status-opt" data-c="lunar" onclick="dmPickCalendar('lunar')"> 农历</span></div></div><div class="co-field"><label> 备注（可选）</label><input type="text" id="dm-remark" placeholder="如：恋爱纪念日 / 农历九月初九 / 别忘了还款" maxlength="40"></div></div><div class="co-actions"><button class="co-cancel" onclick="closeDateModal()">取消</button><button class="co-save" onclick="submitDateRecord()">保存日期</button></div></div></div><!-- ==================== 待办 编辑弹窗（v95）==================== --><div id="todo-edit-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeTodoEditModal()"><div class="modal-card" style="max-width:420px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeTodoEditModal()" aria-label="关闭"></button><div style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#5a3a48;letter-spacing:1px;">编辑待办</div><span style="width:36px;"></span></div><div class="co-body"><div class="co-field"><label> 待办内容</label><textarea id="te-text" rows="3" placeholder="要做什么？"></textarea></div><div class="co-field"><label> 完成期限（可选，留空=无期限）</label><input type="date" id="te-todo-date" title="点击选择日期，手机上会弹出日历"></div><div class="co-field"><label>️ 分类</label><div class="todo-tag-picker" id="te-tag-picker" style="margin-top:2px;"></div></div></div><div class="co-actions"><button class="co-cancel" onclick="closeTodoEditModal()">取消</button><button class="co-save" onclick="submitTodoEdit()">保存修改</button><button class="co-del" onclick="deleteTodoFromEdit()">删除</button></div></div></div><!-- ==================== 类目待办（多条小点）弹窗 ==================== --><div id="group-todo-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeGroupModal()"><div class="modal-card" style="max-width:460px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeGroupModal()" aria-label="关闭"></button><div id="group-modal-title" style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#5a3a48;letter-spacing:1px;">新建类目待办</div><span style="width:36px;"></span></div><div class="co-body"><div class="co-field"><label> 类目名称</label><input type="text" id="gt-title" placeholder="如：出国旅游准备" maxlength="40"></div><div class="co-field"><label> 完成期限（可选，留空=无期限）</label><input type="date" id="gt-deadline" title="点击选择日期，手机上会弹出日历"></div><div class="co-field"><label>️ 分类</label><div class="todo-tag-picker" id="gt-tag-picker" style="margin-top:2px;"></div></div><div class="co-field"><label> 小点（逐条勾选，<b>全部勾完才算完成</b>）</label><div id="gt-subs"></div><button class="todo-add-mini" type="button" onclick="addGroupSubInput('')" style="margin-left:0;">＋ 再加一条</button></div></div><div class="co-actions"><button class="co-cancel" onclick="closeGroupModal()">取消</button><button class="co-del" id="gt-del-btn" style="display:none;" onclick="deleteGroupFromModal()">删除</button><button class="co-save" onclick="submitGroupModal()">保存</button></div></div></div><!-- ==================== 游玩计划 行程弹窗 ==================== --><div id="trip-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeTripModal()"><div class="modal-card" style="max-width:520px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeTripModal()" aria-label="关闭"></button><div style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#5a3a48;letter-spacing:1px;" id="trip-modal-title">新建行程</div><span style="width:36px;"></span></div><div class="co-body" id="trip-form"><div class="co-field"><label> 行程名称 / 城市</label><input type="text" id="trip-city" placeholder="如：济南 三天两晚" maxlength="40"></div><div class="co-field"><label> 开始日期</label><input type="date" id="trip-start"></div><div class="co-field"><label> 结束日期</label><input type="date" id="trip-end"></div><div class="co-field"><label> 备注（可选）</label><input type="text" id="trip-remark" placeholder="如：和朋友一起 / 自驾" maxlength="60"></div></div><div class="co-actions" id="trip-actions"><button class="co-cancel" onclick="closeTripModal()">取消</button><button class="co-save" onclick="submitTripRecord()">保存行程</button></div></div></div><!-- ==================== 游玩计划 每日安排弹窗 ==================== --><div id="trip-day-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeTripDayModal()"><div class="modal-card" style="max-width:480px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeTripDayModal()" aria-label="关闭"></button><div style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#5a3a48;letter-spacing:1px;" id="trip-day-modal-title">添加行程</div><span style="width:36px;"></span></div><div class="co-body"><div class="co-field-row"><div class="co-field" style="flex:0 0 120px;"><label> 时间</label><input type="time" id="td-time" style="width:100%;"></div><div class="co-field" style="flex:1;min-width:0;"><label>️ 分类</label><select id="td-type" style="width:100%;border:1.5px solid #ffd0dc;border-radius:12px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none;background:rgba(255,255,255,0.85);color:#5a3a48;"><option value="play"> 游玩</option><option value="food"> 餐饮</option><option value="traffic"> 交通</option><option value="stay"> 住宿</option><option value="shop">️ 购物</option><option value="other"> 其他</option></select></div></div><div class="co-field"><label> 地点 / 活动</label><input type="text" id="td-title" placeholder="如：保利世贸2号馆看展" maxlength="40"></div><div class="co-field"><label>️ 具体地址（可选）</label><input type="text" id="td-place" placeholder="如：海珠区昌岗街道晓园路晓园新村1-3号" maxlength="80"></div><div class="co-field"><label> 交通方式 / 路线（可选）</label><input type="text" id="td-transport" placeholder="如：8号线(万胜围方向)→琶洲站D口" maxlength="80"></div><div class="co-field-row"><div class="co-field" style="flex:1;min-width:0;"><label>️ 时长（可选）</label><input type="text" id="td-duration" placeholder="如：约30min" maxlength="20"></div><div class="co-field co-field-check" style="flex:0 0 auto;justify-content:flex-end;"><label class="co-check-label"><input type="checkbox" id="td-done"> 已完成</label></div></div><div class="co-field"><label> 做什么 / 备注</label><textarea id="td-note" rows="3" placeholder="如：1-3层一般，直接上4层看琉璃；没抢到票也能进" style="border:1.5px solid #ffd0dc;border-radius:12px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none;background:rgba(255,255,255,0.85);color:#5a3a48;width:100%;box-sizing:border-box;resize:vertical;"></textarea></div></div><div class="co-actions"><button class="co-cancel" onclick="closeTripDayModal()">取消</button><button class="co-save" onclick="submitTripDayRecord()">保存</button></div></div></div><!-- ==================== 游玩计划 修改当天全部安排弹窗 ==================== --><div id="trip-day-edit-all-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeTripDayEditAll()"><div class="modal-card" style="max-width:520px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeTripDayEditAll()" aria-label="关闭"></button><div style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#5a3a48;letter-spacing:1px;" id="tda-modal-title">修改当天安排</div><span style="width:36px;"></span></div><div class="co-body"><div class="co-field"><label> 当天标题（如：GAF插画展）</label><input type="text" id="tda-title" placeholder="这一天的主题/标题" maxlength="40"></div><div style="font-size:13px;color:#a06b7e;margin:4px 2px 8px;">下面是所有具体行程，直接改内容即可；想删某条点它右边的「 删除这条」，想加一条点下方「+ 添加一条」。</div><div id="tda-items" style="display:flex;flex-direction:column;gap:12px;padding-right:2px;"></div><button type="button" class="date-add-btn" id="tda-add" onclick="tdaAddItem()" style="width:100%;margin-top:12px;justify-content:center;">+ 添加一条</button></div><div class="co-actions"><button class="co-cancel" onclick="closeTripDayEditAll()">取消</button><button class="co-save" onclick="submitTripDayAll()">保存当天</button></div></div></div><!-- ==================== 外出游玩 新增/编辑 弹窗 ==================== --><div id="travel-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeTravelModal()"><div class="modal-card" style="max-width:460px;"><div class="arm-head"><button type="button" class="arm-close" onclick="closeTravelModal()" aria-label="关闭"></button><div style="flex:1;text-align:center;font-size:16px;font-weight:800;color:#5a3a48;letter-spacing:1px;" id="travel-modal-title">添加出游计划</div><span style="width:36px;"></span></div><div class="co-body"><div class="co-field"><label> 日期</label><input type="date" id="tm-date"></div><div class="co-field"><label> 目的地</label><input type="text" id="tm-dest" placeholder="如：上海迪士尼 / 老家" maxlength="40"></div><div class="co-field"><label> 酒店</label><div class="co-status" id="tm-hotel-status"><span class="co-status-opt" data-h="0" onclick="tmPickHotel(0)">✗ 未订</span><span class="co-status-opt active" data-h="1" onclick="tmPickHotel(1)">✓ 已订</span></div></div><div class="co-field"><label> 准备清单（每行一条，如：充电器 / 防晒霜 / 身份证）</label><textarea id="tm-checklist" rows="3" placeholder="充电器&#10;防晒霜&#10;身份证" style="border:1.5px solid #ffd0dc;border-radius:12px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none;background:rgba(255,255,255,0.85);color:#5a3a48;width:100%;box-sizing:border-box;resize:vertical;"></textarea></div></div><div class="co-actions"><button class="co-cancel" onclick="closeTravelModal()">取消</button><button class="co-save" onclick="submitTravelRecord()">保存计划</button></div></div></div><!-- ==================== 提升计划 2.0（v388：每日习惯 + 长期目标 + 技能提升） ==================== --><div id="panel-growth" class="panel"><div class="card todo-section"><div class="todo-panel-head"><div class="todo-panel-head-left"><div class="todo-panel-title"> 提升计划</div><div class="todo-panel-sub">保健品 · 美白牙贴 · 健康管理</div></div><div class="todo-summary" id="plan-summary"></div></div><div id="plan-quick"></div><!-- v394：今日总览条 --><div id="plan-hero"></div><!-- 一区：每日习惯（三个，节奏各不相同） --><div class="plan-zone"><div class="plan-zone-title"><span class="plan-zone-ico"></span>每日习惯<span class="plan-zone-sub">天天做 · 养起来</span></div><div class="plan-habit-grid" id="plan-habit-grid"></div></div><!-- 二区：长期目标（三个，进度条 / 倒计时） --><div class="plan-zone"><div class="plan-zone-title"><span class="plan-zone-ico"></span>长期目标<span class="plan-zone-sub">盯着进度条 · 一天天靠近</span></div><div class="plan-goal-list" id="plan-goal-list"></div></div></div></div><!-- ==================== 英语学习计划（v396：独立面板 · 提升计划2.0 → 英语学习） ==================== --><div id="panel-study" class="panel"><div class="card todo-section"><div class="todo-panel-head"><div class="todo-panel-head-left"><div class="todo-panel-title"> 学习英语</div><div class="todo-panel-sub">12 个月 · 每日 20 分钟 · 面向四级以下 · 日常基础无障碍沟通</div></div><div class="todo-summary" id="study-summary"></div></div><div id="study-plan-root"></div></div></div><!-- ==================== 设置工具 ==================== --><!-- ==================== 创作专业工具（本地版·零注册）==================== --><!-- ==================== 未来更新图文记录 ==================== --><!-- 未来图文记录弹窗 --><!-- ==================== 未来图文「大屏编辑文案」弹层 ==================== --><!-- v228：数据备份（从「面板设计」独立出来；内容已精简） --><div id="panel-data-backup" class="panel"><div class="tip-box"><b>使用说明</b>：云同步不等于备份。建议每月点一次「下载备份文件」存到手机/电脑；万一记录不见了，先点「 一键找回」。
  </div><div class="db-grid"><!-- 数据备份：存成文件 --><div class="card"><div class="card-title"><span></span> 数据备份</div><div class="db-desc">一键把<b>整个工作台</b>（代码本体 + 全部数据 + 背景图 + 账号）打包成 3 个文件存到你指定的文件夹。<br>重装系统后：打开 <b>Hami工作台.html</b> → 这里点「从备份恢复」选 <b>哈米数据备份.json</b>，就能接着用。</div><div class="db-info"><div id="backup-manifest-title" style="font-weight:800;color:#D89CB0;margin-bottom:5px;"> 本次会备份这些内容</div><div id="backup-manifest" style="line-height:1.9;">正在统计…</div></div><div class="db-info" style="background:#fff8fa;"><div style="font-weight:800;color:#D89CB0;margin-bottom:5px;"> 备份保存位置</div><div id="backup-dir-path" style="color:#5a3a48;">读取中…</div></div><div class="db-btn-row"><button id="settings-full-backup" class="db-btn db-btn-main"> 立即完整备份</button><button id="settings-pick-dir" class="db-btn db-btn-ghost"> 修改备份位置</button></div><div class="db-btn-row" style="margin-top:8px;"><button id="settings-export-data" class="db-btn db-btn-ghost">️ 只下载数据文件</button><button id="settings-import-data" class="db-btn db-btn-ghost">️ 从备份恢复</button><input type="file" id="settings-import-file" accept="application/json,.json" style="display:none;"></div><div id="backup-age-hint" class="db-hint"></div><div id="settings-backup-status" class="db-status"></div></div><!-- 数据急救：内部备份一键找回 --><div class="card"><div class="card-title"><span></span> 数据急救</div><div class="db-desc">打开页面发现记录空了？点这里从浏览器内部备份找回。</div><div id="data-rescue-info" class="db-info">正在检查内部备份…</div><div class="db-btn-row"><button onclick="restoreFromIDBBackup()" class="db-btn db-btn-dark"> 一键找回</button></div></div><!-- 云端同步 --><div class="card"><div class="card-title"><span></span> 云端同步</div><div id="settings-cloud-status" class="db-status" style="margin-bottom:10px;"></div><div class="db-btn-row"><button id="settings-sync-all-bg" class="db-btn db-btn-ghost"> 立即同步到云端</button></div></div></div></div><div id="panel-settings" class="panel"><div class="tip-box">
  ️ <b>使用说明</b>：左侧镜像点击任意板块即可上传/修改该区域背景图；<b>上传后按住图片直接拖动</b>即可调整位置（滚轮 / 双指捏合可放大取景），点板块右下角 <b></b> 可调<b>不透明度</b>、<b>水平镜像</b>、<b>旋转</b>与<b>遮盖方向</b>（均匀 / 上→下 / 下→上，越浓的地方图越淡），效果即时预览并同步到真实版面；镜像下方可把背景图<b>上传到云端</b>、换设备时<b>从云端拉回</b>；右侧"音效"可分别开关三类提示音（任务打卡 / 顶部指令 / 主菜单）。
  </div><!-- v361：访问密码入口（v360 只写了逻辑漏了 UI，主人找不到；现补到设置工具面板顶部最显眼处） --><div class="card" style="margin-bottom:16px;border:1.5px solid #F2C4D4;"><div class="card-title"><span></span> 访问密码（同步加密 · 可选）</div><div class="db-desc">设了密码后：<b>别人知道网址也进不来</b>（打开需输密码），且云端文件<b>没有密码解不开</b>。手机 / 电脑填<b>同一个密码</b>即可互通。密码只存你本机，<b>忘了可在设置重设，数据不丢</b>。</div><div style="position:relative;margin-top:8px;"><input type="text" id="settings-sync-pwd" autocomplete="off" placeholder="输入访问密码（至少 4 位，例如 4557878）" style="width:100%;padding:8px 44px 8px 10px;border:1px solid #f0c9d6;border-radius:8px;font-size:13px;box-sizing:border-box;-webkit-text-security:disc;"><button type="button" id="settings-sync-pwd-eye" title="显示 / 隐藏密码" aria-label="显示或隐藏密码" style="position:absolute;right:5px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:none;background:transparent;color:#D89CB0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:50%;-webkit-tap-highlight-color:transparent;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button></div><div class="db-btn-row" style="margin-top:8px;"><button id="settings-sync-pwd-save" class="db-btn db-btn-main" style="flex:1;"> 保存访问密码</button><button id="settings-sync-lock" class="db-btn" style="flex:1;"> 暂时锁定</button></div><div class="db-btn-row" style="margin-top:6px;"><button id="settings-sync-pwd-rescue" class="db-btn" style="flex:1;"> 试解云端并恢复同步</button></div><div class="db-btn-row" style="margin-top:6px;"><button id="settings-sync-cloud-wins" class="db-btn db-btn-ghost" style="flex:1;"> 云端覆盖本机</button><button id="settings-sync-local-wins" class="db-btn db-btn-ghost" style="flex:1;"> 本机覆盖云端</button></div><div style="font-size:10.5px;color:#8a6270;margin-top:4px;">两端数据不一致时：<b>较旧那台</b>点「云端覆盖本机」，<b>最新那台</b>点「本机覆盖云端」，两步做完即对齐；操作前自动留内部快照，可在「数据急救」回捞。密码不一致时先用上面「试解云端」。</div><div style="font-size:10.5px;color:#8a6270;margin-top:4px;">两台设备同步不上/数据互相覆盖时用：输入你记得的密码试解云端，试错不会弄坏任何数据</div><div id="settings-sync-pwd-status" style="font-size:11px;margin-top:6px;color:#7d4a5a;"></div></div><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;"><!-- ===== 左侧：主面板镜像（点击上传/修改背景） ===== --><div class="mirror-col" style="flex:1.3;min-width:340px;"><div style="font-size:14px;font-weight:700;color:#D89CB0;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
@@ -8563,28 +8563,18 @@ let store = {
  planSkills: [], // v388 技能提升 { key, name, icon, start, end, steps:[{key,name,done,date}] }——想学什么拆成步骤
  // v386 提升计划 2.0：每日习惯（4 个，节奏不同）+ 长期目标（3 个，进度/清单/倒计时）
  planHabits: [
- // daily：history { 'YYYY-MM-DD': 1 }，打了卡就有
- { key: 'skin', name: '养皮肤 · 身体护理', icon: '', type: 'daily', history: {} },
- // v479：面部护肤疗程化——history=日常护肤，repair=涂修护膏，终点挂 11/26 复诊
- { key: 'face', name: '面部护肤 · 8周', icon: '', type: 'course', history: {}, repair: {}, repairEnd: '2026-11-26' },
- // v479：保健品（镁 / 维生素）双格打卡
+ // v540：提升计划仅保留保健品 / 美白牙贴；其余习惯一律删除（打针记录独立在「打针记录」面板）
  { key: 'supp', name: '保健品', icon: '', type: 'daily2', mg: {}, vit: {}, total: 60 },
- // cycle：cycleDays 天一洗；lastWash 上次洗头日；steps { 'YYYY-MM-DD': { pre:1, wash:1 } }
- { key: 'hair', name: '养头发 · 护发素', icon: '', type: 'cycle', cycleDays: 5, lastWash: '', steps: {} },
- // v473：美白牙贴（隔一天一次，2026-11-04 第一次）
  { key: 'patch', name: '美白牙贴', icon: '', type: 'patch', cycleDays: 2, total: 6, lastDone: '2026-11-04', history: { '2026-11-04': 1 } }
  ],
  planGoals: [
- // v479：月度同角度对比照（起 / 中 / 末 三格，压缩后随云同步）
- { key: 'photos', name: '这两个月 · 对比照', icon: '', type: 'photos', start: '2026-11-06', shots: [null, null, null] },
- // v387：原「手术」换成健康管理清单——2 个检查 + 2 个待安排，逐项打勾
+ // v540：提升计划仅保留健康管理清单；「身体补剂计划」与「打针记录」重复，已撤出
  { key: 'health', name: '健康管理', icon: '', type: 'checklist', note: '先检查 · 再安排，逐项打勾', items: [
- { key: 'blood', name: '体检抽血', note: '看指标适不适合用身体补剂', kind: 'check', done: false, date: '', result: '' },
+ { key: 'blood', name: '体检抽血', note: '看指标，配合减重管理', kind: 'check', done: false, date: '', result: '' },
  { key: 'anal', name: '肛肠科检查', note: '评估适不适合做痔疮手术', kind: 'check', done: false, date: '', result: '' },
  { key: 'mole', name: '点痣', note: '恢复期别抠痂 · 注意防晒', kind: 'todo', done: true, date: '2026-11-05', fuDone: false, fuDate: '', fuPlan: '2026-11-26' },
  { key: 'ear', name: '打耳洞', note: '认准正规店 · 银针养耳', kind: 'todo', done: false, date: '' }
- ] },
- { key: 'slim', name: '身体补剂计划', icon: '', type: 'phase', date: '', months: 6, note: '每月一次 · 配合饮食运动' }
+ ] }
  ],
  exerciseItems: [], // 运动详细记录 { id, date, type, name, duration, sets, note }
  customOrders: [
@@ -11639,6 +11629,11 @@ function mergeStoreInto(local, remote) {
  }
  } catch (e) {}
  // 时间戳取较大者，保证下一次合并稳定收敛
+ try {
+  if (Array.isArray(local.planHabits)) local.planHabits = local.planHabits.filter(function (h) { return h && (h.key === 'supp' || h.key === 'patch'); });
+  if (Array.isArray(local.planGoals)) local.planGoals = local.planGoals.filter(function (g) { return g && g.key === 'health'; });
+  if (Array.isArray(local.planSkills)) local.planSkills = [];
+ } catch (e) {}
  local._lastSavedAt = Math.max(localTs, remoteTs);
  return local;
 }
@@ -16488,8 +16483,11 @@ function renderDesktopCheckin() {
  // v392：提升计划 2.0 的习惯打卡搬上主页——养皮肤（身体/面部）chips 点击即打卡；v400：学英语卡移除（去英语学习计划面板打卡）
  const _habitOn = function (key) {
  try { planEnsure(); } catch (e) {}
- const h = planHabitByKey(key);
- return !!(h && h.history && h.history[today]);
+ const h = planHabitByKey(key === 'mg' ? 'supp' : key);
+ if (!h) return false;
+ if (key === 'mg') return !!(h.mg && h.mg[today]);
+ if (key === 'patch') { try { return !!planPatchState(h).doneToday; } catch (e) { return false; } }
+ return !!(h.history && h.history[today]);
  };
  const _mkPlanCard = function (icon, label, list) {
  const dones = list.filter(x => _habitOn(x.key)).length;
@@ -16514,9 +16512,9 @@ function renderDesktopCheckin() {
  unit: hasWeight && _wLast != null ? '斤' : '',
  sub: hasWeight ? '今日已记录' : '点此记录今日体重'
  },
- _mkPlanCard('', '养皮肤', [
- { key: 'skin', icon: '', label: '身体' },
- { key: 'face', icon: '', label: '面部' }
+ _mkPlanCard('', '保健品 · 牙贴', [
+ { key: 'mg', icon: '', label: '镁' },
+ { key: 'patch', icon: '', label: '牙贴' }
  ])
  ];
 
@@ -16554,7 +16552,11 @@ function spHomeToggle(key) {
 }
 // v392：主页打卡 chip——直接切换提升计划 2.0 习惯的今日打卡，并刷新主页卡与面板
 function planHomeToggle(key) {
- try { planHabitCheck(key); } catch (e) {}
+ try {
+  if (key === 'mg') planSuppCheck('mg');
+  else if (key === 'patch') { const p = planHabitByKey('patch'); if (planPatchState(p).doneToday) planPatchUndo(); else planPatchDone(); }
+  else planHabitCheck(key);
+ } catch (e) {}
  try { renderDesktopCheckin(); } catch (e) {}
  try { if (typeof renderPlanPanel === 'function') renderPlanPanel(); } catch (e) {}
 }
@@ -26753,147 +26755,81 @@ function planGoalCardPhotos(g) {
 }
 // ==================== v479 止 ====================
 function planEnsure() {
- const _p = function (n) { return String(n).padStart(2, '0'); };
- const _dstr = function (d) { return d.getFullYear() + '-' + _p(d.getMonth() + 1) + '-' + _p(d.getDate()); };
- const today = new Date(todayStr() + 'T00:00:00');
- const slimDefault = (function () { const d = new Date(today); d.setMonth(d.getMonth() + 2, 1); return _dstr(d); })();
+ // v540：主人定案——提升计划只保留保健品(supp) / 美白牙贴(patch) / 健康管理(health)
+ // 其余习惯与目标（含身体补剂计划 slim、养皮肤、面部护肤、养头发、对比照、学车、技能等）全部删除并写墓碑
+ const KEEP_H = { supp: 1, patch: 1 };
+ const KEEP_G = { health: 1 };
  let touched = false;
- // —— 习惯：v387 起养皮肤拆成「身体护理 + 面部护肤」两条；老用户缺 face 就补上 ——
- if (!Array.isArray(store.planHabits) || !store.planHabits.length) {
- store.planHabits = [
- { key: 'skin', name: '养皮肤 · 身体护理', icon: '', type: 'daily', history: {} },
- { key: 'face', name: '面部护肤 · 8周', icon: '', type: 'course', history: {}, repair: {}, repairEnd: '2026-11-26' },
- { key: 'supp', name: '保健品', icon: '', type: 'daily2', mg: {}, vit: {}, total: 60 },
- { key: 'hair', name: '养头发 · 护发素', icon: '', type: 'cycle', cycleDays: 5, lastWash: '', steps: {} },
- // v473：美白牙贴隔日计划
- { key: 'patch', name: '美白牙贴', icon: '', type: 'patch', cycleDays: 2, lastDone: '2026-11-04', history: { '2026-11-04': 1 }, total: 6 }
- ];
- touched = true;
- } else {
- const _need = [
- { key: 'face', name: '面部护肤 · 8周', icon: '', type: 'course', history: {}, repair: {}, repairEnd: '2026-11-26' },
- { key: 'supp', name: '保健品', icon: '', type: 'daily2', mg: {}, vit: {}, total: 60, after: 'face' },
- // v473：美白牙贴隔日计划；after 仅用于插到养头发后面，不落库
- { key: 'patch', name: '美白牙贴', icon: '', type: 'patch', cycleDays: 2, lastDone: '2026-11-04', history: { '2026-11-04': 1 }, total: 6, after: 'hair' }
- // v400：ears 迁移已删（学英语习惯移除），老数据原样留在 store 不显示
- ];
- _need.forEach(function (h) {
- let has = false;
- for (let i = 0; i < store.planHabits.length; i++) if (store.planHabits[i].key === h.key) has = true;
- if (!has) {
- let pos = 1;
- if (h.after) { for (let i = 0; i < store.planHabits.length; i++) if (store.planHabits[i].key === h.after) { pos = i + 1; break; } }
- else { pos = 1; } // face：插在身体护理后面，两条养皮肤挨着
- const clone = JSON.parse(JSON.stringify(h));
- delete clone.after; // after 仅定位用，不落库
- store.planHabits.splice(pos, 0, clone); touched = true;
- }
- });
- // v384→v386 旧名迁移（身体油→身体护理）
- store.planHabits.forEach(function (h) { if (h.key === 'skin' && h.name === '养皮肤 · 身体油') { h.name = '养皮肤 · 身体护理'; touched = true; } });
- }
- // v477：养头发改「护发素」纯打卡——把 steps 里预涂护发素的日子一次性迁进 history；牙贴老数据补总量 6 贴
+ if (!Array.isArray(store.planHabits)) { store.planHabits = []; touched = true; }
+ const keptH = [], removedH = [];
  store.planHabits.forEach(function (h) {
- if (h.key === 'hair') {
- if (!h.history || typeof h.history !== 'object') h.history = {};
- let t2 = false;
- Object.keys(h.steps || {}).forEach(function (d) { if (h.steps[d] && h.steps[d].pre && !h.history[d]) { h.history[d] = 1; t2 = true; } });
- if (t2) touched = true;
- }
- if (h.key === 'patch' && !h.total) { h.total = 6; touched = true; }
- if (h.key === 'face' && h.type !== 'course') {
-   h.type = 'course'; h.name = '面部护肤 · 8周';
-   if (!h.repair || typeof h.repair !== 'object') h.repair = {};
-   if (!h.repairEnd) h.repairEnd = '2026-11-26';
-   touched = true;
- }
- if (h.key === 'supp') {
-   if (!h.mg || typeof h.mg !== 'object') { h.mg = {}; touched = true; }
-   if (!h.vit || typeof h.vit !== 'object') { h.vit = {}; touched = true; }
- }
+  if (!h) { touched = true; return; }
+  if (KEEP_H[h.key]) keptH.push(h); else removedH.push(h);
  });
- // —— 目标：v387 起「手术」系卡片（v386 单张手术卡 / 早期拆分的术前体检·点痣·痔疮手术）统一换成一张「健康管理」清单卡 ——
- const _healthDef = function () {
- return { key: 'health', name: '健康管理', icon: '', type: 'checklist', note: '先检查 · 再安排，逐项打勾', items: [
- { key: 'blood', name: '体检抽血', note: '看指标适不适合用身体补剂', kind: 'check', done: false, date: '', result: '' },
- { key: 'anal', name: '肛肠科检查', note: '评估适不适合做痔疮手术', kind: 'check', done: false, date: '', result: '' },
- { key: 'mole', name: '点痣', note: '恢复期别抠痂 · 注意防晒', kind: 'todo', done: true, date: '2026-11-05', fuDone: false, fuDate: '', fuPlan: '2026-11-26' },
- { key: 'ear', name: '打耳洞', note: '认准正规店 · 银针养耳', kind: 'todo', done: false, date: '' }
- ] };
- };
- if (!Array.isArray(store.planGoals) || !store.planGoals.length) {
- store.planGoals = [
- { key: 'photos', name: '这两个月 · 对比照', icon: '', type: 'photos', start: '2026-11-06', shots: [null, null, null] },
- _healthDef(),
- { key: 'slim', name: '身体补剂计划', icon: '', type: 'phase', date: slimDefault, months: 6, note: '每月一次 · 配合饮食运动' }
- ];
- return true;
+ if (removedH.length) {
+  store.planHabits = keptH; touched = true;
+  removedH.forEach(function (h) { try { hamiTombAdd('planHabits', h); } catch (e) {} });
  }
- const _hasGoal = function (k) {
- for (let i = 0; i < store.planGoals.length; i++) if (store.planGoals[i].key === k) return true;
- return false;
- };
- // 1) 删掉旧「手术」系卡片（术前体检 / 点痣 / 痔疮手术）
- for (let i = store.planGoals.length - 1; i >= 0; i--) {
- const k = store.planGoals[i].key;
- if (k === 'surgery' || k === 'checkup' || k === 'mole') { store.planGoals.splice(i, 1); touched = true; }
- }
- // 2) 补「健康管理」清单卡，插在身体补剂前面
- if (!_hasGoal('health')) {
- let idx = store.planGoals.length;
- for (let i = 0; i < store.planGoals.length; i++) if (store.planGoals[i].key === 'slim') { idx = i; break; }
- store.planGoals.splice(idx, 0, _healthDef());
- touched = true;
- }
- // 3) 健康卡条目兜底（v478：点痣是一项两阶段，不再有独立 moleFu）
+ if (!Array.isArray(store.planGoals)) { store.planGoals = []; touched = true; }
+ const keptG = [], removedG = [];
  store.planGoals.forEach(function (g) {
- if (g.key !== 'health') return;
- if (!Array.isArray(g.items)) { g.items = _healthDef().items; touched = true; return; }
- // v478：把旧的独立「点痣复诊」合并进 mole 的第二阶段，并删掉这一条
- var fuIdx = -1;
- for (var fi = 0; fi < g.items.length; fi++) if (g.items[fi].key === 'moleFu') fuIdx = fi;
- if (fuIdx >= 0) {
- var fu = g.items[fuIdx];
- g.items.splice(fuIdx, 1);
- var mo = null;
- g.items.forEach(function (it) { if (it.key === 'mole') mo = it; });
- if (mo) {
- mo.fuPlan = fu.plan || '2026-11-26';
- if (fu.done) { mo.fuDone = true; mo.fuDate = fu.date || todayStr(); }
- if (!mo.done) { mo.done = true; mo.date = '2026-11-05'; }
- }
- touched = true;
- }
- _healthDef().items.forEach(function (def) {
- let has = false;
- g.items.forEach(function (it) { if (it.key === def.key) has = true; });
- if (!has) { g.items.push(JSON.parse(JSON.stringify(def))); touched = true; }
+  if (!g) { touched = true; return; }
+  if (KEEP_G[g.key]) keptG.push(g); else removedG.push(g);
  });
- // 阶段字段兜底 + 保证 mole 排在 ear 前面，两项永远在一起
- g.items.forEach(function (it) {
- if (it.key !== 'mole') return;
- if (!it.fuPlan) { it.fuPlan = '2026-11-26'; touched = true; }
- if (typeof it.fuDone !== 'boolean') { it.fuDone = false; touched = true; }
- if (!it.fuDate) { it.fuDate = ''; }
+ if (removedG.length) {
+  store.planGoals = keptG; touched = true;
+  removedG.forEach(function (g) { try { hamiTombAdd('planGoals', g); } catch (e) {} });
+ }
+ if (Array.isArray(store.planSkills) && store.planSkills.length) {
+  store.planSkills.slice().forEach(function (s) { try { hamiTombAdd('planSkills', s); } catch (e) {} });
+  store.planSkills = []; touched = true;
+ }
+ // 保留项兜底
+ const _healthDef = function () {
+  return { key: 'health', name: '健康管理', icon: '', type: 'checklist', note: '先检查 · 再安排，逐项打勾', items: [
+   { key: 'blood', name: '体检抽血', note: '看指标，配合减重管理', kind: 'check', done: false, date: '', result: '' },
+   { key: 'anal', name: '肛肠科检查', note: '评估适不适合做痔疮手术', kind: 'check', done: false, date: '', result: '' },
+   { key: 'mole', name: '点痣', note: '恢复期别抠痂 · 注意防晒', kind: 'todo', done: true, date: '2026-11-05', fuDone: false, fuDate: '', fuPlan: '2026-11-26' },
+   { key: 'ear', name: '打耳洞', note: '认准正规店 · 银针养耳', kind: 'todo', done: false, date: '' }
+  ] };
+ };
+ let supp = null, patch = null, health = null;
+ store.planHabits.forEach(function (h) {
+  if (h.key === 'supp') supp = h;
+  if (h.key === 'patch') patch = h;
+ });
+ store.planGoals.forEach(function (g) { if (g.key === 'health') health = g; });
+ if (!supp) {
+  supp = { key: 'supp', name: '保健品', icon: '', type: 'daily2', mg: {}, vit: {}, total: 60 };
+  store.planHabits.push(supp); touched = true;
+ }
+ if (!supp.mg || typeof supp.mg !== 'object') { supp.mg = {}; touched = true; }
+ if (!supp.vit || typeof supp.vit !== 'object') { supp.vit = {}; touched = true; }
+ if (!patch) {
+  patch = { key: 'patch', name: '美白牙贴', icon: '', type: 'patch', cycleDays: 2, lastDone: '2026-11-04', history: { '2026-11-04': 1 }, total: 6 };
+  store.planHabits.push(patch); touched = true;
+ }
+ if (!patch.history || typeof patch.history !== 'object') { patch.history = {}; touched = true; }
+ if (!patch.total) { patch.total = 6; touched = true; }
+ if (!health) {
+  health = _healthDef(); store.planGoals.push(health); touched = true;
+ }
+ if (!Array.isArray(health.items)) { health.items = _healthDef().items; touched = true; }
+ _healthDef().items.forEach(function (def) {
+  let has = false;
+  health.items.forEach(function (it) { if (it.key === def.key) has = true; });
+  if (!has) { health.items.push(JSON.parse(JSON.stringify(def))); touched = true; }
+ });
+ health.items.forEach(function (it) {
+  if (it.key === 'blood' && String(it.note || '').indexOf('身体补剂') >= 0) { it.note = '看指标，配合减重管理'; touched = true; }
+  if (it.key !== 'mole') return;
+  if (!it.fuPlan) { it.fuPlan = '2026-11-26'; touched = true; }
+  if (typeof it.fuDone !== 'boolean') { it.fuDone = false; touched = true; }
+  if (!it.fuDate) it.fuDate = '';
  });
  var mi = -1, ei = -1;
- for (var si = 0; si < g.items.length; si++) { if (g.items[si].key === 'mole') mi = si; if (g.items[si].key === 'ear') ei = si; }
- if (mi >= 0 && ei >= 0 && mi > ei) { var mv = g.items.splice(mi, 1)[0]; g.items.splice(ei, 0, mv); touched = true; }
- });
- // 4) 身体补剂默认开始日
- store.planGoals.forEach(function (g) {
- if (g.key === 'slim' && !g.date) { g.date = slimDefault; touched = true; }
- });
- // 4.5) v479 月度对比照：老用户没有就补在最前面
- if (!_hasGoal('photos')) {
-   store.planGoals.unshift({ key: 'photos', name: '这两个月 · 对比照', icon: '', type: 'photos', start: '2026-11-06', shots: [null, null, null] });
-   touched = true;
- }
- store.planGoals.forEach(function (g) {
-   if (g.key === 'photos' && !Array.isArray(g.shots)) { g.shots = [null, null, null]; touched = true; }
- });
- // 5) 技能卡（v388）：老用户没有就建空数组
- if (!Array.isArray(store.planSkills)) { store.planSkills = []; touched = true; }
+ for (var si = 0; si < health.items.length; si++) { if (health.items[si].key === 'mole') mi = si; if (health.items[si].key === 'ear') ei = si; }
+ if (mi >= 0 && ei >= 0 && mi > ei) { var mv = health.items.splice(mi, 1)[0]; health.items.splice(ei, 0, mv); touched = true; }
  return touched;
 }
 function planHabitByKey(k) {
@@ -27165,16 +27101,24 @@ function planHairCycle() {
 // v394：今日总览统计
 function planHeroStat() {
  const today = todayStr();
- const daily = (store.planHabits || []).filter(function (x) { return x.type === 'daily'; });
+ let supp = null, patch = null;
+ (store.planHabits || []).forEach(function (h) {
+  if (h && h.key === 'supp') supp = h;
+  if (h && h.key === 'patch') patch = h;
+ });
  const days = {};
  let best = 0;
- daily.forEach(function (h) {
- Object.keys(h.history || {}).forEach(function (d) { if (h.history[d]) days[d] = 1; });
- const b = planBestStreak(h);
- if (b > best) best = b;
- });
- const done = daily.filter(function (h) { return h.history && h.history[today]; }).length;
- return { done: done, total: daily.length, days: Object.keys(days).length, best: best };
+ if (supp) {
+  Object.keys(supp.mg || {}).forEach(function (d) { if (supp.mg[d]) days[d] = 1; });
+  best = v479Streak(supp.mg || {});
+ }
+ let pDone = false, pTotal = 0;
+ if (patch) {
+  Object.keys(patch.history || {}).forEach(function (d) { if (patch.history[d]) days[d] = 1; });
+  try { const st = planPatchState(patch); pDone = !!st.doneToday; pTotal = (st.due || st.doneToday) ? 1 : 0; } catch (e) {}
+ }
+ const mgDone = !!(supp && supp.mg && supp.mg[today]);
+ return { done: (mgDone ? 1 : 0) + (pDone ? 1 : 0), total: 1 + pTotal, days: Object.keys(days).length, best: best };
 }
 function renderPlanHero() {
  const el = document.getElementById('plan-hero');
@@ -27198,15 +27142,10 @@ function renderPlanHabits() {
  const byKey = {};
  store.planHabits.forEach(function (h) { byKey[h.key] = h; });
  let html = '';
- // v390：养皮肤合并卡（身体护理 + 面部护肤，左右排版）
- if (byKey.skin) html += planRenderPairCard('pair-skin', '', '养皮肤', [byKey.skin]);
- // 养头发：周期卡，独立一张
+ // v540：仅保健品 + 美白牙贴两张卡
  store.planHabits.forEach(function (h) {
- if (h.key === 'hair') return; // v499：护发素按主人要求撤出提升计划（数据保留）
- if (h.type === 'cycle') html += planRenderHairCard(h);
- else if (h.type === 'patch') html += planRenderPatchCard(h);
- else if (h.type === 'course') html += planRenderFaceCourse(h);
- else if (h.type === 'daily2') html += planRenderSuppCard(h);
+ if (h.key === 'supp') html += planRenderSuppCard(h);
+ else if (h.key === 'patch') html += planRenderPatchCard(h);
  });
  el.innerHTML = html;
  try { if (typeof renderPlanQuick === 'function') renderPlanQuick(); } catch (e) {}
@@ -27352,7 +27291,7 @@ function renderPlanGoals() {
  planEnsure();
  let html = '';
  store.planGoals.forEach(function (g) {
- if (g.key === 'photos' || g.key === 'drive') return; // v499：对比照 / 学车拿证按主人要求撤出（数据保留）
+ if (g.key !== 'health') return; // v540：仅保留健康管理
  else if (g.type === 'checklist') html += planGoalCardChecklist(g);
  else if (g.type === 'phase') html += planGoalCardPhase(g);
  else if (g.type === 'photos') html += planGoalCardPhotos(g);
@@ -27969,9 +27908,8 @@ function v483Streak(map) {
  try { return v479Streak(map || {}); } catch (e) { return 0; }
 }
 const PQ_GROUPS = [
- { k:'skin',  name:'护肤',     sub:'身体 · 脸部',   tone:'pink'   },
- { k:'supp',  name:'保健品',   sub:'镁',  tone:'purple' },
- { k:'daily', name:'日常养护', sub:'牙齿',        tone:'blue'   }
+ { k:'supp',  name:'保健品',   sub:'镁 · 睡前',   tone:'purple' },
+ { k:'daily', name:'日常养护', sub:'美白牙贴',    tone:'blue'   }
 ];
 function v483Summary() {
  const sumEl = document.getElementById('plan-summary');
@@ -27989,11 +27927,7 @@ function planQuickItems() {
  (store.planHabits || []).forEach(function (h) { if (h && h.key) by[h.key] = h; });
  const has = function (h, map) { return !!(h && h[map] && h[map][t]); };
  const items = [];
- if (by.skin) items.push({ k:'skin', g:'skin', label:'身体护理', sub:'涂身体油', tip:'涂身体油 · 全身保湿', done:has(by.skin,'history'), streak:v483Streak(by.skin.history) });
- if (by.face) {
-  items.push({ k:'faceDaily', g:'skin', label:'日常护肤', sub:'脸部', tip:'清洁 + 水乳精华', done:has(by.face,'history'), streak:v483Streak(by.face.history) });
-  items.push({ k:'faceRepair', g:'skin', label:'涂修护膏', sub:'脸部 · 恢复期', tip:'点痣恢复期 · 到 11/26 复诊', done:has(by.face,'repair'), streak:v483Streak(by.face.repair) });
- }
+ // v540：养皮肤 / 面部护肤已撤出提升计划
  if (by.supp) {
   items.push({ k:'mg', g:'supp', label:'镁', sub:'睡前吃', tip:'睡前吃', done:has(by.supp,'mg'), streak:v483Streak(by.supp.mg) });
  }
@@ -28050,15 +27984,9 @@ function renderPlanQuick() {
 }
 function planQuickGo(k) {
  try {
-  if (k === 'skin') planHabitCheck('skin');
-  else if (k === 'faceDaily') planFaceCheck('daily');
-  else if (k === 'faceRepair') planFaceCheck('repair');
-  else if (k === 'mg') planSuppCheck('mg');
+  if (k === 'mg') planSuppCheck('mg');
   else if (k === 'vit') planSuppCheck('vit');
-  else if (k === 'hair') {
-   const h = planHabitByKey('hair');
-   if (h && h.history && h.history[todayStr()]) planHairUndo(); else planHairDone();
-  } else if (k === 'patch') {
+  else if (k === 'patch') {
    const p = planHabitByKey('patch');
    let doneToday = false;
    try { doneToday = planPatchState(p).doneToday; } catch (e) {}
