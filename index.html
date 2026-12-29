@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-30-545"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-30-546"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -32255,41 +32255,28 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: .7 !important; 
 })();
 </script>
 <style id="hami-v545-hero">
-/* ===== v545：时间与激励语微调 =====
-   1) 刷新键贴「整张卡片」右下角；2) 三条激励语相对整框垂直居中并下移；
-   3) 时间与三倒计时环左右居中、时间下移且靠近三环；
-   4) 只恢复被误改的「时间与激励语字体颜色」为工作台原色 var(--c-text-2)，
-      三个倒计时环（环底/环填充/环内百分比/标签）保持 v541 加深后的颜色不变；
-   5) 整卡上下收窄一点点。终局样式放 </body> 前压过历史 !important。 */
-body.theme-y2k .desktop-hero {
-  position: relative !important;
-  padding: 13px 12px 13px !important;
-}
-body.theme-y2k .hero-layout {
-  position: static !important;
-  min-height: 128px !important;
-}
-body.theme-y2k .hero-right { padding-bottom: 0 !important; }
+/* ===== v545 微调 / v546 手机端隔离修复 =====
+   字色恢复（时间 / 三条激励语 → 工作台原色 var(--c-text-2)）全局生效；
+   三个倒计时环及环内百分比 / 标签保持 v541 加深色不变。
+   所有几何改动（刷新键贴整卡右下角 / 文字居中 / 时间贴近三环 / 整卡收窄）
+   只在桌面 >=1024px 生效：手机端不再被套上桌面双栏位移，也不再落入
+   容器 325~326px 之间「两个查询都不命中」的异常带，几何完全回到 v541 改前。 */
 body.theme-y2k .desktop-hero .desktop-time { color: var(--c-text-2) !important; }
 body.theme-y2k .desktop-hero .desktop-quote .quote-line { color: var(--c-text-2) !important; }
-@container hero (min-width: 326px) {
-  body.theme-y2k .hero-left {
-    align-items: center !important;
-    gap: 8px !important;
-    transform: translateY(6px) !important;
-  }
-  body.theme-y2k .hero-left .hero-main-row { transform: translateY(3px) !important; }
-  body.theme-y2k .hero-refresh {
-    position: absolute !important;
-    right: 5px !important;
-    bottom: 5px !important;
-    top: auto !important;
-    width: 30px !important;
-    height: 30px !important;
-  }
+@media (min-width: 1024px) {
+  body.theme-y2k .desktop-hero { position: relative !important; padding: 13px 12px 13px !important; }
+  body.theme-y2k .hero-layout { position: static !important; min-height: 128px !important; }
+  body.theme-y2k .hero-right { padding-bottom: 0 !important; }
 }
-@media (max-width: 768px) {
-  body.theme-y2k .desktop-hero { padding: 12px 10px 12px !important; }
+@media (min-width: 1024px) {
+  @container hero (min-width: 326px) {
+    body.theme-y2k .hero-left { align-items: center !important; gap: 8px !important; transform: translateY(6px) !important; }
+    body.theme-y2k .hero-left .hero-main-row { transform: translateY(3px) !important; }
+    body.theme-y2k .hero-refresh {
+      position: absolute !important; right: 5px !important; bottom: 5px !important;
+      top: auto !important; width: 30px !important; height: 30px !important;
+    }
+  }
 }
 </style>
 </body></html>
