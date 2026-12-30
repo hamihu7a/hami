@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-30-547"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-30-548"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -10634,6 +10634,27 @@ function hamiShowUnlock(cb) {
  }
  btn.addEventListener('click', tryUnlock);
  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
+ // v548：密码输够位数就自动识别、自动进门，不用再点「进入工作台」
+ var _autoUnlockBusy = false, _autoUnlockTimer = null, _autoUnlockLen = 0;
+ try { _autoUnlockLen = (getSyncPassword() || '').trim().length; } catch (e) {}
+ function _autoTryUnlock() {
+   if (_autoUnlockBusy) return;
+   _autoUnlockBusy = true;
+   Promise.resolve(tryUnlock()).catch(function () {}).then(function () { _autoUnlockBusy = false; });
+ }
+ inp.addEventListener('input', function () {
+   try { err.textContent = ''; } catch (e) {}
+   clearTimeout(_autoUnlockTimer);
+   var v = (inp.value || '').trim();
+   if (!v) return;
+   if (_autoUnlockLen > 0) {
+     // 本机已记住密码：长度一到就立刻验证（120ms 防抖，避开输入法/粘贴中途触发）
+     if (v.length >= _autoUnlockLen) _autoUnlockTimer = setTimeout(_autoTryUnlock, 120);
+   } else if (v.length >= 4) {
+     // 新设备还没记住密码：停手 700ms 后自动试一次，仍无需点按钮
+     _autoUnlockTimer = setTimeout(_autoTryUnlock, 700);
+   }
+ });
  // v367：取消"一点就进"的后门（那等于没锁）。真正忘了密码时的唯一退路：
  // 在锁屏上连点上面那把 5 次 → 二次确认 → 只清掉本设备的密码标记，本机数据不丢。
  var logo = document.getElementById('hami-unlock-logo');
@@ -32393,12 +32414,32 @@ body.theme-y2k .desktop-hero .desktop-quote .quote-line { color: var(--c-text-2)
 }
 @media (min-width: 1024px) {
   @container hero (min-width: 326px) {
-    body.theme-y2k .hero-left { align-items: center !important; gap: 8px !important; transform: translateY(6px) !important; }
+    body.theme-y2k .hero-left { align-items: center !important; gap: 5px !important; transform: translateY(6px) !important; }
     body.theme-y2k .hero-left .hero-main-row { transform: translateY(3px) !important; }
+    /* 三条激励语与整卡上下居中对齐，行距略舒展 */
+    body.theme-y2k .hero-right { justify-content: center !important; padding-bottom: 0 !important; }
+    body.theme-y2k .desktop-hero .desktop-quote .quote-line { line-height: 1.9 !important; }
     body.theme-y2k .hero-refresh {
-      position: absolute !important; right: 5px !important; bottom: 5px !important;
+      position: absolute !important; right: 2px !important; bottom: 2px !important;
       top: auto !important; width: 30px !important; height: 30px !important;
     }
+  }
+}
+</style>
+
+<style id="hami-v548-layout">
+/* v548：桌面内容区固定宽度靠左（与 1080px 参考图两列版式一致）。
+   窗口再宽也不重排列数、卡片不左右漂移；顶栏右边界同步固定。手机/平板 <1024 完全不受影响。 */
+@media (min-width: 1024px) {
+  body.theme-y2k .main, body.hami-force-desktop .main {
+    right: max(0px, calc(100vw - var(--sidebar-w) - 928px)) !important;
+    width: auto !important;
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+  }
+  .hami-cmd-bar {
+    right: max(0px, calc(100vw - var(--sidebar-w) - 928px)) !important;
+    width: auto !important;
   }
 }
 </style>
