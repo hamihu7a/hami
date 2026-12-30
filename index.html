@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-30-548"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-30-549"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -31159,6 +31159,46 @@ window.renderFinanceAnalysis = function (month) {
     '}',
   ].join('\r\n');
   document.head.appendChild(css);
+  var css9 = document.createElement("style");
+  css9.id = "inj9-css";
+  css9.textContent = [
+    '#panel-injection .inj9-needle{padding:11px 12px 10px;}',
+    '#panel-injection .inj7-n-frac em{font-size:10.5px;margin-left:5px;}',
+    '#panel-injection .inj7-n-side .inj7-n-lab{font-size:12px;}',
+    '#panel-injection .inj7-n-side .inj7-n-sub{font-size:10.5px;}',
+    '#panel-injection .inj9-syrbox{margin-top:9px;}',
+    '#panel-injection .inj9-syr{display:block;width:100%;height:auto;}',
+    '#panel-injection .inj9-n-foot{margin-top:4px;font-size:10.5px;color:#b18b99;white-space:nowrap;}',
+    '/* v549 曲线：放大到 1:1 像素，横向滚动 + 拖动条 */',
+    '#panel-injection .inj9-chart{display:flex;align-items:stretch;border:1px solid #f7e9ef;border-radius:14px;background:linear-gradient(180deg,#fffafc,#fff);overflow:hidden;}',
+    '#panel-injection .inj9-ycol{flex:none;width:40px;background:#fffafc;border-right:1px solid #f7e9ef;}',
+    '#panel-injection .inj9-ycol svg{display:block;width:40px;height:auto;}',
+    '#panel-injection .inj9-scroll{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scrollbar-width:thin;scrollbar-color:#edbdd0 #fdf5f8;}',
+    '#panel-injection .inj9-scroll::-webkit-scrollbar{height:6px;}',
+    '#panel-injection .inj9-scroll::-webkit-scrollbar-thumb{background:#edbdd0;border-radius:9px;}',
+    '#panel-injection .inj9-scroll svg{display:block;max-width:none;height:auto;}',
+    '#panel-injection .inj9-chartbar{display:flex;align-items:center;gap:8px;margin-top:8px;}',
+    '#panel-injection .inj9-chartbar input[type=range]{flex:1;min-width:0;height:22px;accent-color:#df8fab;cursor:pointer;}',
+    '#panel-injection .inj9-chartbar span{font-size:10px;color:#b18b99;white-space:nowrap;}',
+    '#panel-injection .inj5-chart-tip{font-size:10.5px;min-height:24px;padding:4px 8px;}',
+    '/* v549 三个 tab 并排不转行 */',
+    '#panel-injection .inj9-tabs{flex-wrap:nowrap;gap:5px;}',
+    '#panel-injection .inj9-tabs .inj5-tab{flex:1 1 0;min-width:0;padding:6px 2px;font-size:11px;white-space:nowrap;text-align:center;overflow:hidden;}',
+    '/* v549 精简后小字一律单行 */',
+    '#panel-injection .inj9-kpis .k-sub{font-size:10px;white-space:nowrap;}',
+    '#panel-injection .inj9-wsum .ws{font-size:9.5px;white-space:nowrap;}',
+    '#panel-injection .inj9-wsum .wl{font-size:10px;white-space:nowrap;}',
+    '#panel-injection .inj9-stage .inj5-stage-top{font-size:11.5px;}',
+    '#panel-injection .inj9-stage{margin-top:9px;padding:8px 11px;}',
+    '#panel-injection .inj5-range{font-size:10px;padding:2px 7px;white-space:nowrap;}',
+    '#panel-injection .inj5-goal-top{font-size:10.5px;}',
+    '@media (max-width:640px){',
+    ' #panel-injection .inj9-tabs .inj5-tab{font-size:10.5px;padding:6px 1px;}',
+    ' #panel-injection .inj9-kpis .k-sub{font-size:9.5px;}',
+    ' #panel-injection .inj9-wsum .ws{font-size:9px;}',
+    '}',
+  ].join('\r\n');
+  document.head.appendChild(css9);
 
   var WD = ['周日','周一','周二','周三','周四','周五','周六'];
   var TAGS = ['食欲下降','恶心','腹泻','便秘','呕吐','消化不良','腹痛','注射部位反应','疲乏','头晕','睡眠变化','情绪波动','口渴','无不适'];
@@ -31317,14 +31357,37 @@ window.renderFinanceAnalysis = function (month) {
     };
   }
 
+  // v549：真正的针筒造型，筒身按本档针数分格，已打刻度填色
+  function syringeSvg(n, done) {
+    var W = 320, H = 84, X0 = 30, Y0 = 18, BW = 240, BH = 46;
+    var cw = BW / n, o = [];
+    o.push('<svg class="inj9-syr" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="针筒刻度 ' + done + '/' + n + '">');
+    o.push('<defs><linearGradient id="inj9Fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#eda9c1"/><stop offset="100%" stop-color="#d785a4"/></linearGradient></defs>');
+    o.push('<rect x="2" y="' + (Y0 + 8) + '" width="5" height="' + (BH - 16) + '" rx="2" fill="#e9c9d7"/>');
+    o.push('<rect x="7" y="' + (Y0 + BH / 2 - 2) + '" width="' + (X0 - 7) + '" height="4" rx="2" fill="#e9c9d7"/>');
+    o.push('<rect x="' + X0 + '" y="' + Y0 + '" width="' + BW + '" height="' + BH + '" rx="7" fill="#fff" stroke="#e6b8cc" stroke-width="2"/>');
+    for (var i = 0; i < n; i++) {
+      var x = X0 + i * cw, rx = (x + 1.5).toFixed(1), rw = (cw - 3).toFixed(1), mx = (x + cw / 2).toFixed(1);
+      if (i < done) o.push('<rect x="' + rx + '" y="' + (Y0 + 2) + '" width="' + rw + '" height="' + (BH - 4) + '" fill="url(#inj9Fill)"/>');
+      else if (i === done) o.push('<rect x="' + rx + '" y="' + (Y0 + 2) + '" width="' + rw + '" height="' + (BH - 4) + '" fill="#fff0f6" stroke="#dba3bd" stroke-width="1.4" stroke-dasharray="3 3"/>');
+      if (i > 0) o.push('<line x1="' + x.toFixed(1) + '" y1="' + Y0 + '" x2="' + x.toFixed(1) + '" y2="' + (Y0 + BH) + '" stroke="#e9c3d5" stroke-width="1.4"/>');
+      o.push('<line x1="' + mx + '" y1="' + Y0 + '" x2="' + mx + '" y2="' + (Y0 + 5) + '" stroke="' + (i < done ? '#fff' : '#e0b3c8') + '" stroke-width="1.4"/>');
+      o.push('<text x="' + mx + '" y="' + (Y0 + BH + 13) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + (i < done ? '#c27e9c' : '#c9a7b5') + '">' + (i + 1) + '</text>');
+    }
+    o.push('<path d="M' + (X0 + BW) + ' ' + (Y0 + BH / 2 - 7) + ' L' + (X0 + BW + 14) + ' ' + (Y0 + BH / 2 - 2.5) + ' L' + (X0 + BW + 14) + ' ' + (Y0 + BH / 2 + 2.5) + ' L' + (X0 + BW) + ' ' + (Y0 + BH / 2 + 7) + ' Z" fill="#e9c9d7"/>');
+    o.push('<line x1="' + (X0 + BW + 14) + '" y1="' + (Y0 + BH / 2) + '" x2="' + (W - 6) + '" y2="' + (Y0 + BH / 2) + '" stroke="#d6a9bd" stroke-width="2" stroke-linecap="round"/>');
+    o.push('<text x="' + (X0 + BW + 20) + '" y="' + (Y0 + BH + 13) + '" font-size="10" fill="#c9a7b5">针头</text>');
+    o.push('</svg>');
+    return o.join('');
+  }
+
   function renderChart(series, shots, startW, endW) {
-    if (!series.length) return '<div class="inj5-empty">还没有「打针期间」的体重记录，去体重记录里称一次，这里会自动画出曲线～</div>';
-    var W = 560, H = 224, L = 42, R = 14, T = 16, B = 34;
+    if (!series.length) return '<div class="inj5-empty">还没有体重记录～</div>';
+    var W = Math.max(900, series.length * 108), H = 240, L = 10, R = 12, T = 18, B = 34;
     var iw = W - L - R, ih = H - T - B;
     var vals = series.map(function (x) { return x.v; });
     var minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
     var goal = num(store.weightGoal);
-    // Y 轴只跟随真实体重范围：目标体重离得远时不拉扁曲线，目标进度在下方进度条单独展示
     var span = Math.max(1.5, maxV - minV), pad = span * 0.22;
     var lo = Math.floor((minV - pad) * 2) / 2, hi = Math.ceil((maxV + pad) * 2) / 2;
     if (hi - lo < 2) hi = lo + 2;
@@ -31332,34 +31395,30 @@ window.renderFinanceAnalysis = function (month) {
     var total = Math.max(1, diffDays(to, from) || 0);
     function X(d) { return L + ((diffDays(d, from) || 0) / total) * iw; }
     function Y(v) { return T + (1 - (v - lo) / (hi - lo)) * ih; }
-    var out = [];
-    out.push('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="打针以来体重变化曲线">');
-    // 网格与 Y 轴刻度
+    var out = [], yax = [];
+    out.push('<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="打针以来体重变化曲线">');
+    yax.push('<svg viewBox="0 0 40 ' + H + '" width="40" height="' + H + '" role="img" aria-label="体重刻度">');
     for (var g = 0; g <= 3; g++) {
       var gv = lo + (hi - lo) * g / 3, gy = Y(gv);
       out.push('<line x1="' + L + '" y1="' + gy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + gy.toFixed(1) + '" stroke="#f4e4ea" stroke-width="1" stroke-dasharray="3 4"/>');
-      out.push('<text x="' + (L - 7) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#b295a1">' + fmtNum(gv) + '</text>');
+      yax.push('<text x="36" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="#b295a1">' + fmtNum(gv) + '</text>');
     }
-    // 首针基线
     if (startW != null) {
       var sy = Y(startW);
       out.push('<line x1="' + L + '" y1="' + sy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + sy.toFixed(1) + '" stroke="#eaaac0" stroke-width="1.2" stroke-dasharray="5 4"/>');
-      out.push('<text x="' + (L + 5) + '" y="' + Math.min(T + ih - 4, sy + 14).toFixed(1) + '" text-anchor="start" font-size="10" fill="#c4829d">首针基线 ' + fmtNum(startW) + '斤</text>');
+      out.push('<text x="' + (L + 5) + '" y="' + Math.min(T + ih - 4, sy + 14).toFixed(1) + '" text-anchor="start" font-size="12" fill="#c4829d">首针 ' + fmtNum(startW) + '</text>');
     }
-    // 目标体重线（在区间内才画）
     if (goal != null && goal > 0 && goal >= lo && goal <= hi) {
       var ty = Y(goal);
       out.push('<line x1="' + L + '" y1="' + ty.toFixed(1) + '" x2="' + (W - R) + '" y2="' + ty.toFixed(1) + '" stroke="#8CBC9E" stroke-width="1.2" stroke-dasharray="5 4"/>');
-      out.push('<text x="' + (W - R - 2) + '" y="' + (ty - 4).toFixed(1) + '" text-anchor="end" font-size="10" fill="#7FA88C">目标 ' + fmtNum(goal) + '斤</text>');
+      out.push('<text x="' + (W - R - 2) + '" y="' + (ty - 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="#7FA88C">目标 ' + fmtNum(goal) + '</text>');
     }
-    // 注射日竖线
     shots.forEach(function (s) {
       if (s.date < from || s.date > to) return;
       var sx = X(s.date);
       out.push('<line x1="' + sx.toFixed(1) + '" y1="' + T + '" x2="' + sx.toFixed(1) + '" y2="' + (T + ih) + '" stroke="#f0b8cb" stroke-width="1.2" stroke-dasharray="2 3"/>');
       out.push('<path d="M' + (sx - 4).toFixed(1) + ' ' + (T - 2) + ' L' + (sx + 4).toFixed(1) + ' ' + (T - 2) + ' L' + sx.toFixed(1) + ' ' + (T + 4) + ' Z" fill="#df8fab"/>');
     });
-    // 7 日移动均线
     var ma = series.map(function (pt, i) {
       var win = [], j;
       for (j = Math.max(0, i - 6); j <= i; j++) win.push(series[j].v);
@@ -31374,24 +31433,49 @@ window.renderFinanceAnalysis = function (month) {
       out.push('<polyline points="' + mpts.join(' ') + '" fill="none" stroke="#8CBC9E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>');
       out.push('<polyline points="' + pts.join(' ') + '" fill="none" stroke="#df8fab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>');
     }
-    // 数据点（可点击查看详情）
     series.forEach(function (pt, i) {
-      var cx = X(pt.date), cy = Y(pt.v);
-      var last = i === series.length - 1;
+      var cx = X(pt.date), cy = Y(pt.v), last = i === series.length - 1;
       out.push('<circle class="inj5-pt" data-i="' + i + '" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (last ? 5 : 3.6) + '" fill="' + (last ? '#d27c9b' : '#fff') + '" stroke="#d27c9b" stroke-width="2" style="cursor:pointer;"/>');
     });
-    // X 轴日期刻度（最多 5 个，含起止）
+    var tickN = Math.min(series.length, Math.max(2, Math.round(W / 120)));
     var ticks = [];
-    var tickN = Math.min(5, series.length);
     for (var t = 0; t < tickN; t++) ticks.push(series[Math.round(t * (series.length - 1) / Math.max(1, tickN - 1))].date);
     ticks.forEach(function (d) {
-      out.push('<text x="' + X(d).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10.5" fill="#b295a1">' + fmtMD(d) + '</text>');
+      out.push('<text x="' + X(d).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="12" fill="#b295a1">' + fmtMD(d) + '</text>');
     });
-    out.push('</svg>');
-    return '<div class="inj5-chart-wrap">' + out.join('') + '</div>'
-      + '<div class="inj5-chart-tip" id="inj5-chart-tip">点图上的圆点看当天体重 · 粉线＝每日晨重，绿线＝7日均价，粉三角＝打针日</div>';
+    out.push('</svg>'); yax.push('</svg>');
+    return '<div class="inj9-chart"><div class="inj9-ycol">' + yax.join('') + '</div>'
+      + '<div class="inj9-scroll" id="inj9-scroll">' + out.join('') + '</div></div>'
+      + '<div class="inj9-chartbar"><span>最早</span><input type="range" id="inj9-bar" min="0" max="100" value="0" aria-label="左右拖动查看曲线"><span>最新</span></div>'
+      + '<div class="inj5-chart-tip" id="inj5-chart-tip">点圆点看当天体重</div>';
   }
 
+  function bindChartScroll(root) {
+    var sc = root.querySelector('#inj9-scroll'), bar = root.querySelector('#inj9-bar');
+    if (!sc || !bar) return;
+    function sync() {
+      var max = Math.max(0, sc.scrollWidth - sc.clientWidth);
+      bar.max = max; bar.value = sc.scrollLeft;
+    }
+    sync();
+    sc.scrollLeft = sc.scrollWidth;
+    sync();
+    bar.addEventListener('input', function () { sc.scrollLeft = Number(bar.value); });
+    sc.addEventListener('scroll', function () { bar.value = sc.scrollLeft; });
+    window.addEventListener('resize', sync);
+    var drag = null;
+    sc.addEventListener('pointerdown', function (e) {
+      if (e.target.closest && e.target.closest('.inj5-pt')) return;
+      drag = { x: e.clientX, l: sc.scrollLeft };
+    });
+    sc.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      sc.scrollLeft = drag.l - (e.clientX - drag.x);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
+      sc.addEventListener(t, function () { drag = null; });
+    });
+  }
   function render() {
     migrateChanges539();
     var root = document.getElementById(ROOT_ID);
@@ -31422,7 +31506,7 @@ window.renderFinanceAnalysis = function (month) {
     html.push('<div class="inj5-hero">'
       + '<div class="inj5-hero-top"><div>'
       + '<h2><span class="inj5-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4"/><path d="M15 5l4 4-9 9-4 1 1-4z"/><path d="M6 18l-3 3"/></svg></span>替尔泊肽 · 减重管理</h2>'
-      + '<div class="inj5-hero-sub">每周 1 针 · 每 ' + p.stepWeeks + ' 周升一档 · 记录每针与体重变化'
+      + '<div class="inj5-hero-sub">每周 1 针 · 每 ' + p.stepWeeks + ' 周升档'
       + '<details class="inj7-details"><summary>查看方案说明</summary><div class="inj7-dbody">每周皮下注射 1 次，2.5mg 起始 ' + p.stepWeeks + ' 周，之后每 ' + p.stepWeeks + ' 周递增 2.5mg，维持 5 / 10 / 15mg；记录每一针、每一次身体变化与打针以来的体重趋势。是否递增由医生结合减重效果与胃肠道耐受决定。</div></details></div>'
       + '</div><div class="inj5-hero-actions">'
       + '<button class="inj5-btn inj5-btn-main" type="button" data-act="shot">＋ 记一针</button>'
@@ -31435,31 +31519,20 @@ window.renderFinanceAnalysis = function (month) {
     var doneInStage = shots.filter(function (s) { return s.date >= escInfo.curStart; }).length;
     var fracNow = Math.min(doneInStage, stageShots);
     var nextShotNo = shots.length + 1;
-    var penRow = [];
-    for (var pi = 0; pi < stageShots; pi++) {
-      var pcls = pi < fracNow ? ' done' : (pi === fracNow ? ' now' : '');
-      penRow.push('<span class="inj7-pen' + pcls + '" title="本档第 ' + (pi + 1) + ' 针">'
-        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
-        + '<rect x="7" y="9" width="9" height="6" rx="1.5"/><path d="M4 12h3M3 10v4"/><path d="M16 12h5"/><path d="M10 10.5v3M12.5 10.5v3"/></svg></span>');
-    }
-    html.push('<div class="inj7-needle">'
-      + '<div class="inj7-n-top"><div class="inj7-n-frac"><b>' + fracNow + '</b><span>/ ' + stageShots + '</span><em>本档已打针数</em></div>'
+    var syr = syringeSvg(stageShots, fracNow);
+    html.push('<div class="inj7-needle inj9-needle">'
+      + '<div class="inj7-n-top"><div class="inj7-n-frac"><b>' + fracNow + '</b><span>/ ' + stageShots + '</span><em>本档已打</em></div>'
       + '<div class="inj7-n-side"><div class="inj7-n-lab">下一针 · 第 ' + nextShotNo + ' 针</div>'
-      + '<div class="inj7-n-sub">' + fmtMD(nextDate) + ' · 还有 ' + (nextIn == null ? '—' : Math.max(0, nextIn)) + ' 天（每 ' + p.intervalDays + ' 天 1 针）</div>'
-      + '<div class="inj7-n-total">总疗程 <b>' + shots.length + ' / ' + totalShots + '</b> 针</div></div></div>'
-      + '<div class="inj7-n-row">' + penRow.join('') + '</div>'
-      + '<div class="inj7-n-foot"><span>本档 <b>' + stageShots + ' 针</b> = ' + p.stepWeeks + ' 周 · 当前 ' + fmtDose(escInfo.curDose) + '</span>'
-      + '<span>下一档 <b>' + (escInfo.maxed ? '按医嘱维持' : fmtDose(escInfo.nextDose)) + '</b>' + (escInfo.maxed ? '' : ' · ' + fmtYMD(escInfo.nextDate)) + '</span></div></div>');
+      + '<div class="inj7-n-sub">' + fmtMD(nextDate) + ' · ' + (nextIn == null ? '—' : Math.max(0, nextIn)) + ' 天后</div></div></div>'
+      + '<div class="inj9-syrbox">' + syr + '</div>'
+      + '<div class="inj9-n-foot">' + fmtDose(escInfo.curDose) + ' · ' + shots.length + '/' + totalShots + ' 针' + (escInfo.maxed ? '' : ' · 升 ' + fmtDose(escInfo.nextDose)) + '</div></div>');
 
     var stageDays = escInfo.stepDays, passed = Math.min(stageDays, escInfo.elapsedDays);
-    var stageTxt = escInfo.maxed ? '已达最大剂量 ' + fmtDose(escInfo.curDose) + ' · 按医嘱维持'
-      : ('当前 ' + fmtDose(escInfo.curDose) + (escInfo.curDose === 2.5 ? ' 起始适应期' : ' 维持期') + ' · 下一档 ' + fmtDose(escInfo.nextDose));
-    html.push('<div class="inj5-stage">'
-      + '<div class="inj5-stage-top"><span>' + stageTxt + '</span><span>本档已过 <b>' + passed + '</b> / ' + stageDays + ' 天</span></div>'
+    var stageTxt = escInfo.maxed ? ('已达 ' + fmtDose(escInfo.curDose)) : (fmtDose(escInfo.curDose) + ' → ' + fmtDose(escInfo.nextDose));
+    html.push('<div class="inj5-stage inj9-stage">'
+      + '<div class="inj5-stage-top"><span>' + stageTxt + '</span><span>本档 <b>' + passed + '</b> / ' + stageDays + ' 天</span></div>'
       + '<div class="inj5-stage-bar"><div class="inj5-stage-fill" style="width:' + Math.max(3, Math.round(passed / stageDays * 100)) + '%"></div></div>'
-      + '<div class="inj5-stage-meta"><span>本档起始 ' + fmtYMD(escInfo.curStart) + '（第' + escInfo.curNo + '针）</span><span>'
-      + (escInfo.maxed ? '不再递增' : ('下次提升 ' + fmtYMD(escInfo.nextDate) + ' · 还有 ' + (escInfo.daysLeft == null ? '—' : (escInfo.daysLeft < 0 ? ('已过' + (-escInfo.daysLeft) + '天') : (escInfo.daysLeft === 0 ? '就是今天' : escInfo.daysLeft + ' 天')))))
-      + '</span></div></div></div>');
+      + '</div></div>');
 
     // ①-3 v547 每 7 天：这一针 → 下一针的体重变化（手机端第二重点）
     function segW(ds, shotW) {
@@ -31497,35 +31570,35 @@ window.renderFinanceAnalysis = function (month) {
     var olderHtml = shown.length > 4
       ? '<details class="inj7-details"><summary>查看更早的 ' + (shown.length - 4) + ' 段</summary><div class="inj7-dbody">' + shown.slice(4).map(segCard).join('') + '</div></details>' : '';
     html.push('<div class="inj7-week">'
-      + '<div class="inj7-week-head"><div class="inj7-week-title"><span class="d"></span>每 ' + p.intervalDays + ' 天 · 这一针 → 下一针</div>'
-      + '<div class="inj7-week-sub">看每一针之间的体重变化</div></div>'
+      + '<div class="inj7-week-head"><div class="inj7-week-title"><span class="d"></span>每 ' + p.intervalDays + ' 天 · 针间变化</div>'
+      + '<div class="inj7-week-sub">' + segs.length + ' 段</div></div>'
       + '<div class="inj7-week-list">' + segHtml + '</div>' + olderHtml + '</div>');
 
     // ② 4 张核心 KPI
     var dueCls = (nextIn != null && nextIn <= 2) ? ' due' : '';
     var k1v = nextDate ? fmtMD(nextDate) : '—';
-    var k1s = nextIn == null ? '还没有打针记录' : (nextIn < 0 ? ('已逾期 ' + (-nextIn) + ' 天，尽快补打或咨询医生') : (nextIn === 0 ? '就是今天 · ' + weekdayOf(nextDate) : ('还有 ' + nextIn + ' 天 · ' + weekdayOf(nextDate))));
-    html.push('<div class="inj5-kpis">'
+    var k1s = nextIn == null ? '待记录' : (nextIn < 0 ? ('逾期 ' + (-nextIn) + ' 天') : (nextIn === 0 ? '就是今天' : ('还有 ' + nextIn + ' 天')));
+    html.push('<div class="inj5-kpis inj9-kpis">'
       + '<div class="inj5-kpi' + dueCls + '"><div class="k-lab">下次打针</div><div class="k-val">' + k1v + '</div><div class="k-sub">' + esc(k1s) + '</div></div>'
-      + '<div class="inj5-kpi"><div class="k-lab">累计针数 · 疗程</div><div class="k-val">' + shots.length + '<small>针</small></div><div class="k-sub">首针 ' + fmtYMD(firstDay) + ' · 已过去 ' + durationDays + ' 天（' + fmtNum(Math.round(durationDays / 7 * 10) / 10) + ' 周）</div></div>'
-      + '<div class="inj5-kpi' + (escInfo.maxed ? ' good' : '') + '"><div class="k-lab">当前剂量 · 下次提升</div><div class="k-val">' + fmtDose(escInfo.curDose) + '</div><div class="k-sub">' + (escInfo.maxed ? '已达最大剂量 15mg' : ('距 ' + fmtDose(escInfo.nextDose) + ' 还有 ' + (escInfo.daysLeft == null ? '—' : (escInfo.daysLeft < 0 ? '已到窗口' : escInfo.daysLeft + ' 天')) + ' · ' + fmtMD(escInfo.nextDate))) + '</div></div>'
-      + '<div class="inj5-kpi' + (delta != null && delta < 0 ? ' good' : '') + '"><div class="k-lab">打针以来体重变化</div><div class="k-val">' + (delta == null ? '—' : (fmtDelta(delta) + '<small>斤</small>')) + '</div><div class="k-sub">' + (startW != null && endW != null ? (fmtNum(startW) + ' → ' + fmtNum(endW) + ' 斤 · ' + (series.length ? fmtMD(series[0].date) + '→' + fmtMD(series[series.length - 1].date) : '—')) : '打针日暂无体重') + '</div></div>'
+      + '<div class="inj5-kpi"><div class="k-lab">累计针数</div><div class="k-val">' + shots.length + '<small>针</small></div><div class="k-sub">已 ' + durationDays + ' 天</div></div>'
+      + '<div class="inj5-kpi' + (escInfo.maxed ? ' good' : '') + '"><div class="k-lab">当前剂量</div><div class="k-val">' + fmtDose(escInfo.curDose) + '</div><div class="k-sub">' + (escInfo.maxed ? '15mg 维持' : ('升 ' + fmtDose(escInfo.nextDose) + ' · ' + (escInfo.daysLeft == null ? '—' : (escInfo.daysLeft < 0 ? '已到窗口' : escInfo.daysLeft + ' 天')))) + '</div></div>'
+      + '<div class="inj5-kpi' + (delta != null && delta < 0 ? ' good' : '') + '"><div class="k-lab">打针以来变化</div><div class="k-val">' + (delta == null ? '—' : (fmtDelta(delta) + '<small>斤</small>')) + '</div><div class="k-sub">' + (startW != null && endW != null ? (fmtNum(startW) + ' → ' + fmtNum(endW)) : '待记录') + '</div></div>'
       + '</div>');
 
     // ③ 打针以来的体重变化（明确起止日期 + 区间 + 曲线 + 目标进度）
     html.push('<div class="inj5-card">'
       + '<div class="inj5-card-head"><div class="inj5-card-title"><span class="inj5-dot"></span>打针以来的体重变化</div>'
-      + '<span class="inj5-range">' + fmtYMD(firstDay) + '（第1针） → ' + fmtYMD(today) + ' · 共 ' + durationDays + ' 天</span></div>'
-      + '<div class="inj5-wsum">'
-      + '<div class="inj5-wbox"><div class="wl">首针起始体重</div><div class="wv">' + (startW == null ? '—' : fmtNum(startW) + '<small>斤</small>') + '</div><div class="ws">' + fmtYMD(firstDay) + ' · 第1针当天</div></div>'
-      + '<div class="inj5-wbox"><div class="wl">' + fmtMD(curW ? curW.date : today) + ' 最新体重</div><div class="wv">' + (endW == null ? '—' : fmtNum(endW) + '<small>斤</small>') + '</div><div class="ws">区间最低 ' + (minW == null ? '—' : fmtNum(minW)) + ' / 最高 ' + (maxW == null ? '—' : fmtNum(maxW)) + ' 斤</div></div>'
-      + '<div class="inj5-wbox"><div class="wl">累计变化</div><div class="wv ' + (delta == null ? '' : (delta < 0 ? 'down' : (delta > 0 ? 'up' : ''))) + '">' + (delta == null ? '—' : (fmtDelta(delta) + '<small>斤</small>')) + '</div><div class="ws">' + (delta == null ? '待记录体重' : (delta < 0 ? '已减重 ' + fmtNum(-delta) + ' 斤，继续加油' : (delta > 0 ? '较首针回升 ' + fmtNum(delta) + ' 斤，看 7 日均线' : '与首针持平'))) + '</div></div>'
+      + '<span class="inj5-range">' + fmtYMD(firstDay) + ' → ' + fmtYMD(today) + ' · ' + durationDays + ' 天</span></div>'
+      + '<div class="inj5-wsum inj9-wsum">'
+      + '<div class="inj5-wbox"><div class="wl">首针</div><div class="wv">' + (startW == null ? '—' : fmtNum(startW) + '<small>斤</small>') + '</div></div>'
+      + '<div class="inj5-wbox"><div class="wl">最新</div><div class="wv">' + (endW == null ? '—' : fmtNum(endW) + '<small>斤</small>') + '</div></div>'
+      + '<div class="inj5-wbox"><div class="wl">累计</div><div class="wv ' + (delta == null ? '' : (delta < 0 ? 'down' : (delta > 0 ? 'up' : ''))) + '">' + (delta == null ? '—' : (fmtDelta(delta) + '<small>斤</small>')) + '</div></div>'
       + '</div>'
       + renderChart(series, shots, startW, endW)
       + '<details class="inj7-details"><summary>查看曲线说明</summary><div class="inj7-dbody">首针日 ' + fmtYMD(firstDay) + '，距今已 ' + durationDays + ' 天；'
       + (escInfo.maxed ? '已达最大剂量。' : ('按说明书每 ' + p.stepWeeks + ' 周递增一次，距离下次提升至 ' + fmtDose(escInfo.nextDose) + ' 还有 ' + (escInfo.daysLeft == null ? '—' : Math.max(0, escInfo.daysLeft)) + ' 天（' + fmtYMD(escInfo.nextDate) + '）。'))
-      + ' 每日 1–3 斤波动多来自水分、进食与排便，减重效果建议看 7 日均价与每周同条件晨起空腹称重。</div></details>'
-      + (goal && startW != null && endW != null ? ('<div class="inj5-goal"><div class="inj5-goal-top"><span>减重目标进度：<b>' + fmtNum(startW) + ' 斤 → ' + fmtNum(goal) + ' 斤</b></span><span>已完成 <b>' + goalPct + '%</b> · 还差 <b>' + fmtNum(Math.max(0, r1(endW - goal))) + ' 斤</b></span></div><div class="inj5-goal-bar"><div class="inj5-goal-fill" style="width:' + goalPct + '%"></div></div></div>') : '')
+      + ' 每日 1–3 斤波动多来自水分、进食与排便，减重效果建议看 7 日均价与每周同条件晨起空腹称重。区间最低 ' + (minW == null ? '—' : fmtNum(minW)) + ' / 最高 ' + (maxW == null ? '—' : fmtNum(maxW)) + ' 斤。</div></details>'
+      + (goal && startW != null && endW != null ? ('<div class="inj5-goal"><div class="inj5-goal-top"><span><b>' + fmtNum(startW) + ' → ' + fmtNum(goal) + ' 斤</b></span><span><b>' + goalPct + '%</b> · 差 <b>' + fmtNum(Math.max(0, r1(endW - goal))) + '</b> 斤</span></div><div class="inj5-goal-bar"><div class="inj5-goal-fill" style="width:' + goalPct + '%"></div></div></div>') : '')
       + '</div>');
 
     // ④ 剂量递增时间轴
@@ -31538,7 +31611,7 @@ window.renderFinanceAnalysis = function (month) {
       stepHtml.push('<div class="inj5-step' + cls + '"><div class="sd">' + fmtDose(d) + '</div><div class="sw">第 ' + (i * p.stepWeeks * 7 / p.intervalDays + 1) + ' 针起</div><div class="sdate">' + fmtYMD(stDate) + '</div><span class="stag">' + tag + '</span></div>');
     });
     html.push('<div class="inj5-card">'
-      + '<div class="inj5-card-head"><div class="inj5-card-title"><span class="inj5-dot"></span>标准剂量递增节奏</div><span class="inj5-range">每档 ≥ ' + p.stepWeeks + ' 周 · 每次 +2.5mg</span></div>'
+      + '<div class="inj5-card-head"><div class="inj5-card-title"><span class="inj5-dot"></span>剂量递增</div><span class="inj5-range">每档 +2.5mg</span></div>'
       + '<div class="inj5-steps">' + stepHtml.join('') + '</div>'
       + '<details class="inj7-details"><summary>查看剂量递增与漏打说明</summary><div class="inj7-dbody">2.5mg 仅用于起始适应，不是维持剂量；推荐维持剂量为 5 / 10 / 15mg。是否递增、何时递增由医生结合减重效果与胃肠道耐受决定，不耐受可维持原剂量或回退。若漏打：4 天（96 小时）内补注，超过则跳过本次、按原计划进行下一针；改期需保证两次间隔 ≥ 72 小时。</div></details>'
       + '</div>');
@@ -31553,9 +31626,9 @@ window.renderFinanceAnalysis = function (month) {
         + '<span class="inj5-lv ' + esc(c.level || 'mild') + '">' + esc(LEVELS[c.level] || '轻微') + '</span></div>'
         + (tg ? '<div class="inj5-tags">' + tg + '</div>' : '')
         + (c.note ? '<div class="inj5-chg-note">' + esc(c.note) + '</div>' : '')
-        + '<div class="inj5-chg-meta">' + (wv != null ? ('当天体重 ' + fmtNum(wv) + ' 斤 · ') : '') + (c.fromNote ? '由原备注自动归入' : '手动记录') + '</div>'
+        + '<div class="inj5-chg-meta">' + (wv != null ? (fmtNum(wv) + ' 斤 · ') : '') + (c.fromNote ? '原备注' : '手动') + '</div>'
         + '<button class="inj5-del" type="button" data-act="delchg" data-id="' + esc(c.id) + '">删</button></div>';
-    }).join('') : '<div class="inj5-empty">还没有身体变化记录。点上方「＋ 记身体变化」，记下每针后的食欲、恶心、排便、部位反应和感受～</div>';
+    }).join('') : '<div class="inj5-empty">还没有身体变化记录，点「＋ 记身体变化」开始～</div>';
 
     var shotHtml = shots.length ? shots.slice().reverse().map(function (s, ri) {
       var idx = shots.length - 1 - ri;
@@ -31578,14 +31651,14 @@ window.renderFinanceAnalysis = function (month) {
         + '<span>下次：<b>' + fmtMD(nd) + '</b></span></div>'
         + (s.note ? '<div class="inj5-shot-note">备注：' + esc(s.note) + '</div>' : '')
         + (s.records.length > 1 ? '<div class="inj5-shot-note"><span class="inj5-dup">同日同剂量 ' + s.records.length + ' 条原始记录已合并为 1 针</span></div>' : '')
-        + (related.length ? ('<div class="inj5-shot-sub"><b>这一针后的身体变化（' + related.length + ' 条）：</b><br>'
+        + (related.length ? ('<div class="inj5-shot-sub"><b>本针变化 ' + related.length + ' 条</b><br>'
           + (relTags.map(function (t) { return '<span class="inj5-tag' + (t === '无不适' ? ' calm' : '') + '">' + esc(t) + '</span>'; }).join(''))
           + (relNotes.length ? ('<br>' + esc(relNotes.join('；'))) : '') + '</div>') : '')
         + '<div class="inj5-ops"><button class="inj5-op" type="button" data-act="change" data-shot="' + s.no + '">＋ 记本针变化</button>'
         + '<button class="inj5-op" type="button" data-act="editshot" data-id="' + esc(s.main.id) + '">编辑</button>'
         + '<button class="inj5-op danger" type="button" data-act="delshot" data-id="' + esc(s.main.id) + '">删这一针</button></div>'
         + '</div>';
-    }).join('') : '<div class="inj5-empty">还没有打针记录，点右上角「＋ 记一针」开始吧～</div>';
+    }).join('') : '<div class="inj5-empty">还没有打针记录，点「＋ 记一针」开始～</div>';
 
     var guideHtml = '<div class="inj5-guide">'
       + '<h4>怎么用（说明书口径）</h4><ul>'
@@ -31604,10 +31677,10 @@ window.renderFinanceAnalysis = function (month) {
       + '<div class="inj5-src">资料依据：国家药监局核准《替尔泊肽注射液说明书》（穆峰达®，2025-08-20 修订）及礼来 Zepbound® 处方信息；发生率来自 2 型糖尿病 3 期安慰剂对照试验汇总。</div></div>';
 
     html.push('<div class="inj5-card" id="inj5-tabs-card">'
-      + '<div class="inj5-tabs">'
-      + '<button class="inj5-tab active" type="button" data-act="tab" data-tab="chg">每针身体变化 (' + chgs.length + ')</button>'
-      + '<button class="inj5-tab" type="button" data-act="tab" data-tab="shots">打针历史 (' + shots.length + ' 针)</button>'
-      + '<button class="inj5-tab" type="button" data-act="tab" data-tab="guide">用药要点 / 副作用速查</button>'
+      + '<div class="inj5-tabs inj9-tabs">'
+      + '<button class="inj5-tab active" type="button" data-act="tab" data-tab="chg">身体变化 ' + chgs.length + '</button>'
+      + '<button class="inj5-tab" type="button" data-act="tab" data-tab="shots">打针历史 ' + shots.length + '</button>'
+      + '<button class="inj5-tab" type="button" data-act="tab" data-tab="guide">用药速查</button>'
       + '</div><div id="inj5-tab-chg">' + chgHtml + '</div>'
       + '<div id="inj5-tab-shots" style="display:none;">' + shotHtml + '</div>'
       + '<div id="inj5-tab-guide" style="display:none;">' + guideHtml + '</div>'
@@ -31615,6 +31688,7 @@ window.renderFinanceAnalysis = function (month) {
 
     root.innerHTML = html.join('');
     bindChartTips(root, series, startW);
+    bindChartScroll(root);
   }
 
   function bindChartTips(root, series, startW) {
