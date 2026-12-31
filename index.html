@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-30-551"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-30-552"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -31226,18 +31226,19 @@ window.renderFinanceAnalysis = function (month) {
     '#panel-injection .inj5-range{font-size:10px;padding:2px 7px;white-space:nowrap;}',
     '#panel-injection .inj5-goal-top{font-size:10.5px;}',
     '/* ===== v550：全景/放大、5 针纵向递增、反转行 ===== */',
-    '#panel-injection .inj10-zoom{display:flex;gap:6px;margin-bottom:8px;}',
+    '#panel-injection .inj10-zoom{display:flex;align-items:center;gap:6px;margin-bottom:8px;}',
+    '#panel-injection .inj10-zoom-lab{flex:0 0 auto;min-width:40px;text-align:center;font-size:10px;font-weight:800;color:#b0949f;}',
     '#panel-injection .inj10-zoom button{flex:1;min-width:0;border:1px solid #f2d9e3;background:#fff8fb;color:#a57487;border-radius:10px;padding:6px 3px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;font-family:inherit;}',
     '#panel-injection .inj10-zoom button.on{background:#df8fab;color:#fff;border-color:#df8fab;}',
     '#panel-injection .inj10-mini{border:1px solid #f7e9ef;border-radius:14px;background:linear-gradient(180deg,#fffafc,#fff);padding:8px;overflow:hidden;}',
     '#panel-injection .inj10-mini svg{display:block;width:100%;height:auto;}',
     '#panel-injection .inj10-mini-cap{font-size:10.5px;color:#b18b99;text-align:center;white-space:nowrap;margin-top:4px;}',
-    '#panel-injection .inj10-dose-note{font-size:10.5px;color:#9c7585;white-space:nowrap;margin:0 0 8px;padding:5px 8px;background:#fdf5f8;border-radius:8px;}',
-    '#panel-injection .inj10-steps{display:flex;flex-direction:column;gap:5px;}',
-    '#panel-injection .inj10-step{display:grid;grid-template-columns:38px minmax(0,1fr) 26px;align-items:center;gap:4px;background:#fdf8fa;border:1px solid #f3e2e9;border-radius:11px;padding:6px 7px;min-width:0;}',
+    '#panel-injection .inj10-dose-note{font-size:10.5px;color:#9c7585;white-space:nowrap;margin:0 0 6px;padding:4px 8px;background:#fdf5f8;border-radius:8px;}',
+    '#panel-injection .inj10-steps{display:flex;flex-direction:column;gap:4px;}',
+    '#panel-injection .inj10-step{display:grid;grid-template-columns:38px minmax(0,1fr) auto 26px;align-items:center;gap:4px;background:#fdf8fa;border:1px solid #f3e2e9;border-radius:11px;padding:4px 8px;min-width:0;}',
     '#panel-injection .inj10-step .sd{font-size:10.5px;font-weight:800;color:#a28993;font-variant-numeric:tabular-nums;white-space:nowrap;}',
     '#panel-injection .inj10-step .sw{font-size:10px;color:#9c7585;white-space:nowrap;}',
-    '#panel-injection .inj10-step .sdate{display:none;}',
+    '#panel-injection .inj10-step .sdate{font-size:9.5px;color:#b0949f;white-space:nowrap;justify-self:end;}',
     '#panel-injection .inj10-step .stag{font-size:9px;font-weight:700;text-align:center;padding:2px 0;border-radius:99px;background:#f3e8ed;color:#b0949f;white-space:nowrap;}',
     '#panel-injection .inj10-step.done{background:#f5faf7;border-color:#e8f4ed;}',
     '#panel-injection .inj10-step.done .sd{color:#7FA88C;}',
@@ -31291,8 +31292,9 @@ window.renderFinanceAnalysis = function (month) {
     var p = store.injectionPlan || {};
     return {
       intervalDays: (Number(p.intervalDays) >= 1 && Number(p.intervalDays) <= 21) ? Number(p.intervalDays) : 7,
-      stepWeeks: (Number(p.stepWeeks) >= 1 && Number(p.stepWeeks) <= 12) ? Number(p.stepWeeks) : 5,
-      penTotal: (Number(p.penTotal) >= 1 && Number(p.penTotal) <= 12) ? Number(p.penTotal) : 5,
+      // v552：主人明确「一支打 5 针」，旧存档 / 云端旧快照里的 4 针一律不得复活
+      stepWeeks: 5,
+      penTotal: 5,
       startDate: p.startDate || ''
     };
   }
@@ -31451,7 +31453,9 @@ window.renderFinanceAnalysis = function (month) {
 
   function renderChart(series, shots, startW, endW) {
     if (!series.length) return '<div class="inj5-empty">还没有体重记录～</div>';
-    var W = Math.max(900, series.length * 108), H = 240, L = 10, R = 12, T = 18, B = 34;
+    // v552：缩放级别 0.5~3，替代「全景缩略」——左右拖动 + 放大/缩窄按键 + 鼠标滚轮
+    var _z = Math.max(0.5, Math.min(3, Number(window.__injZoomLevel) || 1));
+    var W = Math.max(420, Math.round(900 * _z)), H = 240, L = 10, R = 12, T = 18, B = 34;
     var iw = W - L - R, ih = H - T - B;
     var vals = series.map(function (x) { return x.v; });
     var minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
@@ -31514,16 +31518,11 @@ window.renderFinanceAnalysis = function (month) {
     });
     out.push('</svg>'); yax.push('</svg>');
     var curveMain = out.join('');
-    var curveMini = curveMain
-      .replace('width="' + W + '" height="' + H + '"', 'width="100%"')
-      .replace(/<defs>[\s\S]*?<\/defs>/, '')
-      .replace('fill="url(#inj5Area)"', 'fill="none"');
-    var miniCap = '全部 ' + (diffDays(to, from) || 0) + ' 天 · ' + fmtNum(vals[0]) + ' → ' + fmtNum(vals[vals.length - 1]) + ' 斤';
-    return '<div class="inj10-zoom"><button type="button" data-zoom="full" class="on">放大 · 可拖</button><button type="button" data-zoom="mini">全景 · 缩略</button></div>'
+    var pct = Math.round(_z * 100) + '%';
+    return '<div class="inj10-zoom"><button type="button" data-zoom="out">− 缩窄</button><span class="inj10-zoom-lab">' + pct + '</span><button type="button" data-zoom="in">＋ 放大</button></div>'
       + '<div class="inj9-chart" id="inj9-chart"><div class="inj9-ycol">' + yax.join('') + '</div>'
       + '<div class="inj9-scroll" id="inj9-scroll">' + curveMain + '</div></div>'
       + '<div class="inj9-chartbar"><span>最早</span><input type="range" id="inj9-bar" min="0" max="100" value="0" aria-label="左右拖动查看曲线"><span>最新</span></div>'
-      + '<div class="inj10-mini" id="inj10-mini" style="display:none;">' + curveMini + '<div class="inj10-mini-cap">' + miniCap + '</div></div>'
       + '<div class="inj5-chart-tip" id="inj5-chart-tip">点圆点看当天体重</div>';
   }
 
@@ -31552,25 +31551,21 @@ window.renderFinanceAnalysis = function (month) {
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
       sc.addEventListener(t, function () { drag = null; });
     });
-    var zFull = root.querySelector('[data-zoom="full"]'), zMini = root.querySelector('[data-zoom="mini"]');
-    var miniBox = root.querySelector('#inj10-mini'), chartBox = root.querySelector('#inj9-chart');
-    var barBox = root.querySelector('.inj9-chartbar');
-    if (zFull && zMini && miniBox && chartBox) {
-      function setMode(m) {
-        var isMini = m === 'mini';
-        zFull.classList.toggle('on', !isMini);
-        zMini.classList.toggle('on', isMini);
-        chartBox.style.display = isMini ? 'none' : 'flex';
-        if (barBox) barBox.style.display = isMini ? 'none' : 'flex';
-        miniBox.style.display = isMini ? 'block' : 'none';
-        if (!isMini) sc.scrollLeft = sc.scrollWidth;
-        sync();
-      }
-      zFull.addEventListener('click', function () { setMode('full'); });
-      zMini.addEventListener('click', function () { setMode('mini'); });
-      window.__injZoom = setMode;
-      setMode('full');
+    // v552：放大/缩窄按键 + 鼠标滚轮缩放；缩放后重绘并重新绑定拖动
+    var zOut = root.querySelector('[data-zoom="out"]'), zIn = root.querySelector('[data-zoom="in"]');
+    function setZoom(z) {
+      var nz = Math.max(0.5, Math.min(3, Math.round(z * 20) / 20));
+      if (Math.abs(nz - (Number(window.__injZoomLevel) || 1)) < 0.01) return;
+      window.__injZoomLevel = nz;
+      try { render(); } catch (e) {}
     }
+    if (zOut) zOut.addEventListener('click', function () { setZoom((Number(window.__injZoomLevel) || 1) - 0.25); });
+    if (zIn) zIn.addEventListener('click', function () { setZoom((Number(window.__injZoomLevel) || 1) + 0.25); });
+    sc.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      setZoom((Number(window.__injZoomLevel) || 1) * (e.deltaY > 0 ? 0.9 : 1.1));
+    }, { passive: false });
+    window.__injZoom = setZoom;
   }
   function render() {
     migrateChanges539();
@@ -32023,8 +32018,8 @@ window.renderFinanceAnalysis = function (month) {
       + '<div class="inj5-msub">默认 7 天 1 针、每档 5 针（5 周）、每支 5 针，第 4 针后余量可打第 5 针。若医生给了不同节奏，可在这里调整，时间轴与倒计时会同步重算。</div>'
       + '<label>首针日期（留空则自动取第一针）</label><input type="date" id="injf-start" value="' + esc(p.startDate || (shots.length ? shots[0].date : '')) + '">'
       + '<div class="inj5-row"><div><label>注射间隔（天）</label><input type="number" min="1" max="21" id="injf-int" value="' + p.intervalDays + '"></div>'
-      + '<div><label>每档递增周数</label><input type="number" min="1" max="12" id="injf-week" value="' + p.stepWeeks + '"></div></div>'
-      + '<div class="inj5-row"><div><label>每支针数</label><input type="number" min="1" max="12" id="injf-pen" value="' + p.penTotal + '"></div>'
+      + '<div><label>每档递增周数（固定 5）</label><input type="number" min="1" max="12" id="injf-week" value="' + p.stepWeeks + '" disabled></div></div>'
+      + '<div class="inj5-row"><div><label>每支针数（固定 5）</label><input type="number" min="1" max="12" id="injf-pen" value="' + p.penTotal + '" disabled></div>'
       + '<div><label>目标体重（斤）</label><input type="number" step="0.1" id="injf-goal" value="' + (num(store.weightGoal) != null ? fmtNum(store.weightGoal) : '') + '"></div></div>'
       + '<div class="inj5-btns"><button type="button" class="inj5-cancel" id="inj5-cancel">取消</button><button type="button" class="inj5-save" id="inj5-save">保存</button></div>';
     m.style.display = 'flex';
@@ -32701,6 +32696,50 @@ body.theme-y2k .desktop-hero .desktop-quote .quote-line { color: var(--c-text-2)
     body.theme-y2k .desktop-hero .desktop-quote .quote-line:last-child { margin-bottom: 0 !important; }
     body.theme-y2k .hero-vline { min-height: 76px !important; }
   }
+}
+</style>
+<style id="hami-v552-tight">
+/* ===== v552：主人 6 张截图圈出的大片空白统一收紧 ===== */
+/* 1) 手机 hero：双栏 min-height / padding-bottom / 上下居中造成的三条空白压掉；<1024 生效，桌面沿用 v551 */
+@media (max-width: 1023px) {
+  body.theme-y2k .desktop-hero { padding: 10px 12px !important; }
+  body.theme-y2k .hero-layout { min-height: 0 !important; align-items: center !important; }
+  body.theme-y2k .hero-left { gap: 6px !important; }
+  body.theme-y2k .hero-right { padding-bottom: 0 !important; justify-content: center !important; }
+  body.theme-y2k .desktop-hero .desktop-quote .quote-line { line-height: 1.6 !important; margin-bottom: 2px !important; }
+}
+/* 2) 提升计划：卡片与打卡行整体压薄，不再一条条大留白 */
+.pq-wrap { padding: 8px 10px !important; }
+.pq-groups { gap: 6px !important; }
+.pq-group { padding: 7px 9px 8px !important; }
+.plan-zone { margin-top: 8px !important; }
+.plan-zone-title { padding-bottom: 5px !important; margin-bottom: 6px !important; }
+.plan-habit-grid { gap: 6px !important; }
+.plan-habit { padding: 8px 10px !important; gap: 5px !important; }
+.plan-hrow { padding: 6px 4px 6px 2px !important; }
+/* v540 白名单后保健品只剩 1 项，v479-two 仍硬留两列 → 右半张卡全空白；唯一列跨满 */
+.v479-two > .v479-col:only-child { grid-column: 1 / -1 !important; }
+/* 3) 可支配余额：标签与金额同行，白框内右侧空白收掉；右下提示不再占位 */
+body.theme-y2k #account-disposable-display { flex-direction: row !important; align-items: baseline !important; gap: 10px !important; padding: 8px 12px !important; position: relative !important; }
+body.theme-y2k #account-deposit-saved-tip { position: absolute !important; right: 10px !important; bottom: 6px !important; margin: 0 !important; align-self: auto !important; }
+#account-disposable-card { padding: 12px !important; }
+/* 4) 目标体重：手机也三列均衡，右侧不再是空白；输入加宽防 140/180 裁成 14/18 */
+@media (max-width: 768px) {
+  #weight-goal-row.goal-row { grid-template-columns: 44px minmax(0,1fr) minmax(0,1fr) !important; gap: 6px !important; padding: 7px 8px !important; }
+  #weight-goal-row .goal-info { grid-column: 3 !important; grid-row: 1 !important; flex-direction: column !important; align-items: flex-end !important; justify-content: center !important; gap: 3px !important; border-top: none !important; padding-top: 0 !important; margin: 0 !important; text-align: right !important; font-size: 10.5px !important; white-space: nowrap !important; }
+  #weight-goal-row input { width: 58px !important; }
+}
+/* 5) 经期：历史记录标题不再拉出一整条空行，记录卡压薄 */
+.period-section-title { display: inline-block !important; align-self: flex-start !important; padding: 2px 9px !important; background: #fdf0f5 !important; border-radius: 8px !important; font-size: 11px !important; }
+.period-card-list { gap: 6px !important; }
+.period-card { padding: 8px 44px 8px 10px !important; }
+/* 6) 打针：卡片压薄；手机卡头不再无谓转行；剂量递增由日期填回中间列 */
+#panel-injection .inj5-card { padding: 10px 11px !important; }
+#panel-injection .inj5-card-head { margin-bottom: 8px !important; }
+#panel-injection .inj5-wsum { margin-bottom: 8px !important; gap: 6px !important; }
+@media (max-width: 640px) {
+  #panel-injection .inj5-card-head { flex-direction: row !important; align-items: center !important; gap: 6px !important; }
+  #panel-injection .inj5-range { font-size: 9.5px !important; padding: 2px 6px !important; }
 }
 </style>
 </body></html>
