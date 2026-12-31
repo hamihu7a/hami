@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-31-554"><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="hami-build" content="2026-12-31-555"><script>
 /* v151 one-shot recover: write 9.18-10.05 records straight into localStorage */
 (function(){
  try{
@@ -16332,7 +16332,7 @@ function updateClock() {
  // 填入顶部 hero 卡片的 时间 / 日期 / 星期
  try {
  const clockEl = document.getElementById('hero-time');
- if (clockEl) clockEl.textContent = period + ' ' + hours + ':' + m;
+ if (clockEl) clockEl.innerHTML = '<span class="hero-tp">' + period + '</span> <span class="hero-hm">' + hours + ':' + m + '</span>';
  const dateEl = document.getElementById('hero-date');
  if (dateEl) dateEl.textContent = String(now.getFullYear()).slice(2) + '.' + String(now.getMonth()+1).padStart(2,'0') + '.' + String(now.getDate()).padStart(2,'0');
  const weekEl = document.getElementById('hero-week');
@@ -32824,5 +32824,119 @@ body.theme-y2k #account-deposit-saved-tip { position: absolute !important; right
 .inj10-legend .lg-ma{width:16px;height:0;border-top:2.4px solid #8CBC9E;}
 .inj10-legend .lg-shot{width:12px;height:0;border-top:2px dashed #f0b8cb;}
 .inj10-legend .lg-goal{width:16px;height:0;border-top:2px dashed #8CBC9E;}
+</style>
+<style id="hami-v555-hero-mobile">
+/* ===== v555：手机窄容器两行版式 =====
+   第一行：左＝时间（傍晚 / 18:49 竖排放大），右＝三个倒计时环（放大撑满）；两者上下等高
+   第二行：三条激励语整行铺满放在下面；竖线不再出现。桌面 >=1024 条件不命中，一像素不动。 */
+@container hero (max-width: 325px) {
+  body.theme-y2k .hero-layout {
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    gap: 8px 8px !important;
+    align-items: stretch !important;
+    min-height: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  body.theme-y2k .hero-left { display: contents !important; }
+  body.theme-y2k .hero-left .hero-main-row {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    transform: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-width: 0 !important;
+  }
+  body.theme-y2k .hero-left .hero-time-col {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 100% !important;
+    min-height: 100% !important;
+  }
+  body.theme-y2k .desktop-hero .desktop-time {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    height: 100% !important;
+    font-size: clamp(24px, 14.1cqw, 34px) !important;
+    line-height: 1 !important;
+    letter-spacing: 0 !important;
+    white-space: nowrap !important;
+  }
+  body.theme-y2k .desktop-hero .desktop-time .hero-tp {
+    font-size: clamp(10px, 5.2cqw, 12.5px) !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0.2px !important;
+    color: #8A6E7B !important;
+    margin-bottom: 1px !important;
+    text-shadow: none !important;
+  }
+  body.theme-y2k .desktop-hero .desktop-time .hero-hm {
+    font-size: 1em !important;
+    font-weight: 800 !important;
+    line-height: 1.04 !important;
+    letter-spacing: -0.5px !important;
+    font-variant-numeric: tabular-nums !important;
+    text-shadow: none !important;
+  }
+  body.theme-y2k .desktop-hero.has-custom-bg .desktop-time .hero-tp { color: #FFFFFF !important; text-shadow: 0 1px 3px rgba(40,20,30,0.65) !important; }
+  body.theme-y2k .desktop-hero.has-custom-bg .desktop-time .hero-hm { text-shadow: 0 1px 3px rgba(40,20,30,0.65) !important; }
+  body.theme-y2k .hero-vline { display: none !important; }
+  body.theme-y2k .hero-year-ring {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.theme-y2k .hero-mini-rings {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    gap: 2px !important;
+  }
+  body.theme-y2k .desktop-hero .hm-ring { min-width: 0 !important; }
+  body.theme-y2k .desktop-hero .hm-ring-wrap {
+    width: clamp(26px, 16.7cqw, 40px) !important;
+    height: clamp(26px, 16.7cqw, 40px) !important;
+  }
+  body.theme-y2k .desktop-hero .hm-pct { font-size: clamp(8px, 4.7cqw, 10.6px) !important; letter-spacing: -0.2px !important; }
+  body.theme-y2k .desktop-hero .hm-lab { font-size: clamp(9px, 4.8cqw, 11.5px) !important; margin-top: 3px !important; }
+  body.theme-y2k .desktop-hero .hm-lab-x { display: none !important; }
+  body.theme-y2k .hero-right {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    min-width: 0 !important;
+    padding: 7px 0 0 !important;
+    border-top: 1px dashed #F4DCE6 !important;
+  }
+  body.theme-y2k .desktop-hero .desktop-quote .quote-line {
+    font-size: clamp(10.4px, 5.6cqw, 12.5px) !important;
+    line-height: 1.55 !important;
+    margin-bottom: 2px !important;
+    letter-spacing: 0 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    text-wrap: wrap !important;
+    word-break: keep-all !important;
+    overflow-wrap: anywhere !important;
+  }
+  body.theme-y2k .desktop-hero .desktop-quote .quote-line:last-child { margin-bottom: 0 !important; }
+}
 </style>
 </body></html>
